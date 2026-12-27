@@ -1,0 +1,34 @@
+/**
+ * Artwork is a list of simple primitives, so the same drawing can be painted
+ * on the game canvas and as SVG in the library.
+ * Coordinates use the drawing's own units: origin top-left, y pointing down.
+ */
+export type Shape =
+  /** filled path: data, 'e' for the even-odd rule, opacity */
+  | ['p', string, ('e' | '')?, number?]
+  /** cut-out: shows the background, strength 0–1 */
+  | ['c', string, number?]
+  /** cut line: data, width */
+  | ['k', string, number]
+  /** drawn line: data, width, opacity */
+  | ['s', string, number, number?]
+  /** soft glow: centre x, centre y, radius, [position, opacity] stops */
+  | ['g', number, number, number, [number, number][]]
+  /** centred text: string, x, baseline y, size, painted as cut-out or ink */
+  | ['t', string, number, number, number, ('cut' | 'ink')?];
+
+/** A measured stretch of a drawing: axis plus start/end as fractions of its box. */
+export type Span = ['x' | 'y', number, number];
+
+export interface Art {
+  w: number;
+  h: number;
+  s: Shape[];
+  /** default measured span */
+  m?: Span;
+  /** named measured spans, e.g. shoulder, wingspan */
+  ms?: Record<string, Span>;
+}
+
+export type Params = Record<string, unknown> & { k: string };
+export type ArtRef = string | Params;
