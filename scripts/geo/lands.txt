@@ -1,0 +1,38 @@
+# R:<region polygon>[+…] or C:<country>[+…] | shown name | group | familiarity[=published]+dir | fact | note
+R:SOUTH AMERICA | South America | continents and peninsulas | 3+ns | Once joined to Africa; the two coasts still fit together. | with Tierra del Fuego
+R:AFRICA | Africa | continents and peninsulas | 3+ns | The only continent crossed by the equator and by both tropics.
+R:EUROPE | Europe | continents and peninsulas | 3+ns | Has no clear border: it is one big land with Asia. | from the North Cape to Crete
+R:ASIA | Asia | continents and peninsulas | 3+ns | Has the highest and the lowest land on Earth. | with the Arctic islands
+R:NORTH AMERICA+Central America | North America | continents and peninsulas | 3+ns | Reaches from tropical Panama almost to the North Pole. | with Greenland
+R:AUSTRALIA | Australia, the continent | continents and peninsulas | 2+ew | Moves about seven centimetres north every year.
+R:ANTARCTICA | Antarctica | continents and peninsulas | 3 | The coldest, windiest and driest continent.
+R:Scandinavia | Scandinavian Peninsula | continents and peninsulas | 2=~1850 km | Rises almost a centimetre a year since its ice melted.
+C:Spain+Portugal+Andorra | Iberian Peninsula | continents and peninsulas | 2+ew | Its name may come from the river Ebro, the ancient Iberus. | mainland
+R:Arabian Peninsula | Arabian Peninsula | continents and peninsulas | 2=~2600 km(2200-2600) | The largest peninsula in the world.
+C:North Korea+South Korea | Korean Peninsula | continents and peninsulas | 2=~1100 km+ns | Both Koreas together, from the northern border to the southern coast. | with Jeju
+R:Kamchatka Peninsula | Kamchatka Peninsula | continents and peninsulas | 2=~1200 km+ns | Has about 300 volcanoes and salmon-fishing bears.
+R:Baja California Peninsula | Baja California Peninsula | continents and peninsulas | 1=~1220 km | Grey whales swim here from the Arctic to have their young.
+R:Malay Peninsula | Malay Peninsula | continents and peninsulas | 1=~1130 km | The southern tip of the Asian mainland.
+R:Yucatan Peninsula | Yucatán Peninsula | continents and peninsulas | 2=~700 km | The asteroid that ended the age of the dinosaurs hit its edge.
+R:Crimean Peninsula | Crimean Peninsula | continents and peninsulas | 1=~320 km+ew | Joined to the mainland by a neck of land only a few kilometres wide.
+R:Yamal Peninsula | Yamal Peninsula | continents and peninsulas | 1=~700 km+ns | Its name means "end of the land".
+R:Antarctic Peninsula | Antarctic Peninsula | continents and peninsulas | 1=~1300 km | The warmest part of Antarctica points towards South America.
+R:Alaska Peninsula | Alaska Peninsula | continents and peninsulas | 1=~800 km | Brown bears gather by the dozen at its salmon rivers.
+R:Cape York Peninsula | Cape York Peninsula | continents and peninsulas | 1=~490 km | The northern tip of Australia.
+R:Jutland | Jutland | continents and peninsulas | 1=~400 km | The birthplace of LEGO.
+R:Patagonia | Patagonia | continents and peninsulas | 2=~2600 km(2000-2600)+ns | Has glaciers, penguins and the largest dinosaurs ever found.
+R:Sahara | Sahara | deserts and plateaus | 3=~4800 km(4800-5600)+ew | About 6,000 years ago it was green, with lakes and hippos.
+R:Gobi Desert | Gobi Desert | deserts and plateaus | 3=~1600 km | The first dinosaur nests with eggs became famous here.
+R:Kalahari Desert | Kalahari | deserts and plateaus | 2=~1600 km+ns | Meerkats and the San people have lived here for thousands of years.
+R:Rub' al Khali | Rub' al Khali | deserts and plateaus | 1=~1000 km(1000-1200) | The Empty Quarter: the largest sea of sand in the world.
+R:Atacama Desert | Atacama Desert | deserts and plateaus | 2=~1050 km(1000-1120)+ns | The driest desert outside the polar regions.
+R:Namib | Namib | deserts and plateaus | 2=~1900 km+ns | Beetles here collect their drinking water from fog.
+R:Taklamakan | Taklamakan | deserts and plateaus | 1=~960 km+ew | The Silk Road had to go around it.
+R:Great Victoria Desert | Great Victoria Desert | deserts and plateaus | 1=~770 km(700-850)+ew | The largest desert in Australia.
+R:Thar Desert | Thar Desert | deserts and plateaus | 1=~800 km(720-920) | The desert with the most people living in it.
+R:Dasht-e Lut | Lut Desert | deserts and plateaus | 1=~480 km | Satellites measured ground hotter than 80 °C here.
+R:Etosha pan | Etosha Pan | deserts and plateaus | 1=~130 km | A white salt pan so large that astronauts can see it.
+R:Tibetan Plateau | Tibetan Plateau | deserts and plateaus | 2=~2500 km+ew | On average higher than the top of Mont Blanc's neighbours: 4,500 metres.
+R:Colorado Plateau | Colorado Plateau | deserts and plateaus | 1=~800 km(600-800) | The Grand Canyon is cut into it.
+R:Great Plains | Great Plains | deserts and plateaus | 2=~3000 km+ns | Around 30 million bison once lived here.
+R:Pantanal | Pantanal | deserts and plateaus | 1=~600 km | The largest tropical wetland, full of caimans.

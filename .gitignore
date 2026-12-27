@@ -5,3 +5,6 @@ src/generated/
 .DS_Store
 .vite/
 test-results/
+__pycache__/
+scripts/geo/*-lines.txt
+scripts/geo/natural-earth/

@@ -1,0 +1,141 @@
+# name(s) in Natural Earth or @lon,lat | shown name | familiarity | fact
+Greenland | Greenland | 3 | The largest island on Earth; four fifths of it are covered by ice.
+New Guinea | New Guinea | 2 | The second largest island, shared by two countries.
+Borneo | Borneo | 3 | Three countries share it, and wild orangutans live here.
+Madagascar | Madagascar, the island | 2 | Broke away from India about 88 million years ago.
+Baffin Island | Baffin Island | 2 | The largest island of Canada, with cliffs higher than a kilometre.
+Sumatra | Sumatra | 3 | The only place where tigers, rhinos, elephants and orangutans live together.
+Honshu | Honshu | 2 | The main island of Japan, home of Tokyo and Mount Fuji.
+Victoria Island | Victoria Island | 1 | Has a lake with an island that has a lake with an island.
+Great Britain | Great Britain | 3 | The largest island in Europe.
+Ellesmere Island | Ellesmere Island | 1 | The northernmost island of Canada; its fossils include swamp forests.
+Sulawesi | Sulawesi | 2 | One of its caves holds a painting more than 50,000 years old.
+South Island | South Island, New Zealand | 3 | The Southern Alps run along almost its whole length.
+Java | Java | 3 | The island with the most people on Earth: over 150 million.
+North Island | North Island, New Zealand | 2 | The home of Hobbiton and of many hot springs.
+Luzon | Luzon | 2 | The largest island of the Philippines.
+Newfoundland | Newfoundland | 2 | Icebergs drift past its shores every spring.
+Cuba | Cuba, the main island | 2 | The smallest bird in the world lives here.
+Iceland | Iceland, the main island | 2 | Grows two centimetres wider every year.
+Mindanao | Mindanao | 1 | The home of the giant Philippine eagle.
+Ireland | Ireland, the island | 2 | No snakes live here in the wild.
+Hokkaidō | Hokkaido | 3 | The snowy north of Japan.
+Hispaniola | Hispaniola | 2 | Two countries share it: Haiti and the Dominican Republic.
+Sakhalin | Sakhalin | 1 | A long, thin island off Russia's Pacific coast.
+Sri Lanka | Sri Lanka, the main island | 1 | Shaped like a drop falling from India.
+Mainland Tasmania | Tasmania | 3 | The only place where Tasmanian devils live in the wild.
+Devon Island | Devon Island | 1 | The largest island on Earth that nobody lives on.
+Tierra del Fuego | Tierra del Fuego | 2 | Its name means "land of fire", after the fires sailors saw here.
+Kyushu | Kyushu | 2 | Has one of Japan's most active volcanoes.
+Taiwan | Taiwan, the island | 3 | Has more than 250 peaks higher than 3,000 metres.
+Hainan Island | Hainan | 1 | China's tropical holiday island.
+Vancouver Island | Vancouver Island | 2 | Some of its trees are over a thousand years old.
+Timor | Timor | 1 | Split between Indonesia and Timor-Leste.
+Sicily | Sicily | 3 | The largest island of the Mediterranean Sea.
+Sardinia | Sardinia | 3 | More people here reach the age of 100 than almost anywhere else.
+Shikoku | Shikoku | 1 | Pilgrims walk around it from temple to temple.
+Seram Island | Seram | 1 | One of the Spice Islands, where cloves and nutmeg came from.
+New Britain | New Britain | 1 | A chain of volcanoes lies along its northern coast.
+Spitsbergen | Spitsbergen | 2 | A vault inside its mountain keeps seeds from all over the world.
+Kotelny | Kotelny | 1 | Mammoth tusks lie frozen in its ground.
+Cyprus | Cyprus, the island | 2 | The third largest island of the Mediterranean.
+Puerto Rico | Puerto Rico | 3 | Its tiny coquí frogs are astonishingly loud.
+Jamaica | Jamaica, the island | 1 | Grows some of the most expensive coffee in the world.
+Corsica | Corsica | 3 | The birthplace of Napoleon.
+Crete | Crete | 3 | In legend, the Minotaur lived here in his maze.
+Wrangel Island | Wrangel Island | 1 | The last mammoths on Earth lived here 4,000 years ago.
+Prince Edward Island | Prince Edward Island | 2 | The home of "Anne of Green Gables".
+Bali | Bali | 3 | More than ten thousand temples stand on it.
+Lombok | Lombok | 2 | Between it and Bali, Asia's animals end and Australia's begin.
+Flores@121,-8.6 | Flores | 2 | Tiny humans, nicknamed hobbits, lived here until about 50,000 years ago.
+Trinidad | Trinidad | 2 | Has a lake made of natural asphalt.
+Chiloé Island | Chiloé | 1 | Known for its wooden churches and houses on stilts.
+Kangaroo Island | Kangaroo Island | 2 | Its bees are a pure strain found nowhere else.
+Fraser Island | K'gari | 2 | The largest sand island in the world, also called Fraser Island.
+Long Island@-73,40.8 | Long Island | 3 | Two boroughs of New York City lie on it.
+Mallorca | Mallorca | 3 | The largest of the Balearic Islands.
+Menorca | Menorca | 2 | Mayonnaise is said to come from here.
+Ibiza | Ibiza | 3 | Famous for its music and its nights.
+Tenerife | Tenerife | 3 | The highest mountain of Spain stands here.
+Gran Canaria | Gran Canaria | 3 | Its sand dunes look like a piece of the Sahara.
+Fuerteventura | Fuerteventura | 2 | The oldest of the Canary Islands.
+Lanzarote | Lanzarote | 2 | A restaurant here grills with the heat of a volcano.
+La Palma | La Palma | 2 | A volcano erupted here for 85 days in 2021.
+Madeira Island | Madeira | 3 | The birthplace of Cristiano Ronaldo.
+São Miguel Island | São Miguel | 1 | The largest island of the Azores; people cook stew in its hot ground.
+Zanzibar Archipelago | Zanzibar | 3 | The birthplace of Freddie Mercury.
+Socotra | Socotra | 2 | Dragon's blood trees look like giant umbrellas here.
+Réunion | Réunion | 2 | One of the most active volcanoes on Earth stands here.
+Mauritius Island | Mauritius, the main island | 1 | Off its coast the sea seems to have an underwater waterfall.
+Hawaii@-155.5,19.6 | Hawaiʻi, the Big Island | 3 | Its lava keeps adding new land.
+Maui | Maui | 3 | Named after a hero who, legend says, caught the Sun.
+Oahu | Oʻahu | 2 | Surfers wait here for some of the biggest waves in winter.
+Kauai | Kauaʻi | 2 | Many scenes of "Jurassic Park" were filmed here.
+Tahiti | Tahiti | 3 | European sailors first saw people surfing here.
+Moorea | Moʻorea | 1 | The heart-shaped neighbour of Tahiti.
+Viti Levu | Viti Levu | 1 | The largest island of Fiji.
+Vanua Levu | Vanua Levu | 1 | The second largest island of Fiji.
+Guadalcanal | Guadalcanal | 1 | One of the longest battles of the Pacific War was fought here.
+Guam | Guam | 2 | An American island closer to Japan than to Hawaii.
+Okinawa Island | Okinawa | 2 | The home of karate.
+Jeju@126.55,33.38 | Jeju | 2 | Its women divers hunt shellfish without air tanks.
+Phuket | Phuket | 3 | The largest island of Thailand.
+Singapore@103.82,1.35 | Singapore, the main island | 1=50 km | A causeway links it to Malaysia.
+Penang@100.24,5.38 | Penang | 1 | Known for its street food.
+Langkawi@99.78,6.36 | Langkawi | 1 | Its name means "reddish-brown eagle".
+Komodo@119.47,-8.57 | Komodo | 2 | The home of the largest lizard in the world.
+Sumbawa | Sumbawa | 1 | The largest eruption in recorded history happened here in 1815.
+Sumba | Sumba | 1 | Once a year hundreds of riders fight here with wooden spears.
+Palawan Island | Palawan | 2 | A river flows underground here for eight kilometres.
+Cebu@123.75,10.35 | Cebu | 1 | Magellan was killed on a small island beside it.
+Bohol | Bohol | 1 | More than 1,200 hills shaped like chocolate drops stand here.
+Lesbos | Lesbos | 2 | A petrified forest millions of years old lies here.
+Rhodes | Rhodes | 3 | A giant bronze statue once stood at its harbour.
+Corfu@19.8,39.6 | Corfu | 2 | One of the greenest islands of Greece.
+Naxos@25.5,37.06 | Naxos | 1 | An unfinished marble giant lies in one of its old quarries.
+Santorini@25.43,36.4 | Santorini | 3 | The rim of a volcano that blew up about 3,600 years ago.
+Euboea@23.9,38.5 | Euboea | 1 | The sea changes direction several times a day beside it.
+Malta | Malta, the main island | 1 | Its knights once defended it against a huge fleet.
+Elba@10.25,42.78 | Elba | 2 | Napoleon was sent here, and escaped.
+Gotland | Gotland | 1 | The largest island of Sweden, with thousands of Viking coins in its soil.
+Bornholm@14.92,55.13 | Bornholm | 1 | A Danish island that lies closer to Sweden than to Denmark.
+Saaremaa | Saaremaa | 1 | A meteorite made a round lake here about 3,500 years ago.
+Rügen@13.4,54.43 | Rügen | 1 | The largest island of Germany, famous for its white chalk cliffs.
+Sylt@8.33,54.9 | Sylt | 1 | A thin German island that storms keep nibbling at.
+Isle of Man@-4.55,54.23 | Isle of Man | 2 | Motorcycles race on its normal roads every summer.
+Isle of Wight@-1.3,50.68 | Isle of Wight | 2 | One of the best places in Europe to find dinosaurs.
+Skye@-6.25,57.3 | Isle of Skye | 2 | Dinosaurs left their footprints on its beaches.
+Lewis@-6.65,58.15 | Lewis and Harris | 1 | One island with two names, and with the Lewis chessmen.
+Anglesey@-4.35,53.28 | Anglesey | 1 | Has the village with the longest name in Europe.
+Orkney@-3.1,59.0 | Mainland, Orkney | 1 | A stone village here is older than the pyramids.
+Shetland@-1.35,60.3 | Mainland, Shetland | 1 | The small, shaggy ponies come from here.
+Jersey@-2.13,49.21 | Jersey | 2 | Jersey cows and jersey sweaters are named after it.
+Kodiak Island | Kodiak Island | 1 | The largest brown bears live here.
+St. Lawrence Island | St. Lawrence Island | 1 | From here you can see Russia on a clear day.
+Cape Breton Island | Cape Breton Island | 1 | Alexander Graham Bell spent his summers here.
+Anticosti Island | Anticosti | 1 | Has far more deer than people.
+Southampton Island | Southampton Island | 1 | About as large as Switzerland, with a single village.
+Banks Island | Banks Island | 1 | More musk oxen live here than almost anywhere else.
+Galápagos@-91.1,-0.5 | Isabela, Galápagos | 1 | Shaped like a seahorse and made of six volcanoes.
+Easter@-109.35,-27.12 | Easter Island | 3 | Almost a thousand stone giants stand and lie here.
+Marajó | Marajó | 1 | An island in the mouth of the Amazon, about as large as Switzerland.
+East Falkland | East Falkland | 1 | Penguins far outnumber its people.
+South Georgia | South Georgia | 1 | Hundreds of thousands of king penguins breed here.
+Barbados@-59.55,13.17 | Barbados, the island | 1 | Made of coral, not of volcanoes.
+Martinique@-61.0,14.65 | Martinique | 1 | In 1902 a volcano destroyed its largest town in minutes.
+Curaçao@-68.95,12.17 | Curaçao | 2 | The blue drink made from orange peel comes from here.
+Aruba@-69.97,12.5 | Aruba | 2 | Its divi-divi trees all lean the way the wind blows.
+Andros | Andros, Bahamas | 1 | Has more blue holes than any other place.
+Grand Bahama | Grand Bahama | 1 | Pirates are said to have lured ships onto its reefs.
+Cozumel@-86.93,20.43 | Cozumel | 1 | Divers come here for one of the clearest seas in the world.
+Middle Andaman | Great Andaman | 1 | Three islands so close together that maps often draw them as one.
+Great Nicobar Island | Great Nicobar | 1 | The southernmost point of India is here.
+Bahrain@50.55,26.03 | Bahrain, the main island | 1 | A single tree has stood alone in its desert for 400 years.
+Djerba@10.9,33.8 | Djerba | 1 | In the Odyssey, the lotus-eaters may have lived here.
+Bioko | Bioko | 1 | Belongs to Equatorial Guinea, but lies closer to Cameroon.
+Tristan@-12.28,-37.11 | Tristan da Cunha | 2 | The most remote island that people live on.
+Saint Helena@-5.71,-15.96 | Saint Helena | 2 | Napoleon spent his last years here.
+Kerguelen@69.5,-49.3 | Grande Terre, Kerguelen | 1 | Nicknamed the Desolation Island; its cabbage saved sailors from scurvy.
+Tongatapu | Tongatapu | 1 | The main island of Tonga, with a gateway of three giant stones.
+Stewart Island / Rakiura | Stewart Island | 1 | More kiwis than people live here.
+Alexander Island | Alexander Island | 1 | The largest island of Antarctica.

@@ -30,8 +30,12 @@ interface Glyph {
 }
 export const glyphs = glyphData as unknown as Record<string, Glyph>;
 
-/** Outlines of real places: [width, height, path], longest side 1000. Loaded with the data. */
-export type GeoOutline = [number, number, string];
+/**
+ * Outlines of real places: [width, height, path], longest side 1000. Two more
+ * numbers mark the stretch of the map that the published size covers.
+ * Loaded separately from the program.
+ */
+export type GeoOutline = [w: number, h: number, path: string, from?: number, to?: number];
 let geo: Record<string, GeoOutline> = {};
 export const setGeo = (outlines: Record<string, GeoOutline>): void => {
   geo = outlines;
@@ -66,6 +70,10 @@ export const hasArt = (ref: ArtRef): boolean => (typeof ref === 'string' ? ref.s
 
 /** Which stretch of the drawing the measurement describes. */
 export function measuredSpan(art: Art, ref: ArtRef, dimension: Dimension): Span {
+  if (typeof ref !== 'string' && ref.k === 'geo') {
+    const o = geo[ref.id as string];
+    return [ref.ax as 'x' | 'y', o?.[3] ?? 0, o?.[4] ?? 1];
+  }
   const name = typeof ref === 'string' ? ref.split(':')[1] : (ref as Params).span;
   if (name && art.ms?.[name as string]) return art.ms[name as string];
   if (typeof ref !== 'string' && ref.ax) return [ref.ax as 'x' | 'y', 0, 1];

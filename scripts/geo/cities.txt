@@ -1,0 +1,19 @@
+# selector | name | familiarity[=published]+dir | fact | note
+A:Germany:Berlin | Berlin | 3=45 km+ew | Has more bridges than Venice. | the city limits
+A:France:Paris | Paris | 3=18 km+ew | Six thousand years of quarrying left tunnels under a large part of it. | with its two large parks
+A:Austria:Wien | Vienna | 3=29 km+ew | Even vineyards lie inside the city. | the city limits
+A:Germany:Hamburg | Hamburg | 2+ew | The first real hamburger did not come from here, but its name did. | the city limits without the islands
+R:United Kingdom:Greater London | Greater London | 3+ew | Almost half of it is green or water. | the city limits
+A:India:Delhi | Delhi | 3=51.9 km+ns | Has been a capital city again and again for a thousand years. | the Delhi territory
+A:China:Beijing | Beijing | 2=~176 km+ns | The Chinese capital also contains mountains and pieces of the Great Wall. | the whole municipality
+A:China:Shanghai | Shanghai | 2=~120 km+ns | Its magnetic train reaches 431 km/h, at least on some days. | the whole municipality
+A:China:Chongqing | Chongqing | 1=~470 km+ew | A city on paper, but about as large as Austria. | the whole municipality
+A:South Korea:Seoul | Seoul | 2=36.8 km+ew | About one in five South Koreans lives here. | the city limits
+A:Hungary:Budapest | Budapest | 2=29 km+ew | Buda and Pest were two cities until 1873. | the city limits
+A:Mexico:Distrito Federal | Mexico City | 2+ns | Sinks by up to half a metre a year, because it was built on a lake. | the city limits
+A:United States of America:District of Columbia | Washington, D.C. | 2+ns | No building here may be much taller than its street is wide. | the District of Columbia
+H:Hong Kong S.A.R. | Hong Kong | 2+ew | Has more skyscrapers than any other city. | with its islands
+I:@-73.97,40.78 | Manhattan | 3=21.6 km | Its name comes from the Lenape people who lived here first. | the island
+A:Kenya:Nairobi | Nairobi | 1+ew | Wild lions live in a national park inside the city. | the city limits
+A:Malaysia:Kuala Lumpur | Kuala Lumpur | 1+ns | Its name means "muddy river mouth". | the city limits
+A:Belgium:Brussels | Brussels | 1+ns | The capital of Belgium and, in practice, of the European Union. | the Capital Region

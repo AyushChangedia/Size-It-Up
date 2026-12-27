@@ -1,0 +1,141 @@
+# selector | shown name | group | familiarity | fact     selector: A:<admin>:<name[+name…]> admin-1 unit, R:<admin>:<region>, U:<map unit>
+A:United States of America:Alabama | Alabama | US states | 2 | The rocket that took people to the Moon was developed here.
+A:United States of America:Alaska | Alaska | US states | 3+ns | Bought from Russia in 1867 for about two cents an acre.
+A:United States of America:Arizona | Arizona | US states | 3 | Its Grand Canyon is about a mile deep.
+A:United States of America:Arkansas | Arkansas | US states | 2 | In one of its parks you can dig for diamonds and keep what you find.
+A:United States of America:California | California | US states | 3 | The tallest and the heaviest trees on Earth grow here.
+A:United States of America:Colorado | Colorado | US states | 3 | More than fifty of its peaks are higher than 14,000 feet.
+A:United States of America:Connecticut | Connecticut | US states | 2 | The first nuclear submarine was built here.
+A:United States of America:Delaware | Delaware | US states | 2 | The first state to approve the American constitution.
+A:United States of America:Florida | Florida | US states | 3 | The only place where alligators and crocodiles live side by side.
+A:United States of America:Georgia | Georgia, US state | US states | 2 | Coca-Cola was invented here in 1886.
+A:United States of America:Hawaii | Hawaii, US state | US states | 3 | The only American state made entirely of islands.
+A:United States of America:Idaho | Idaho | US states | 2 | Grows about a third of America's potatoes.
+A:United States of America:Illinois | Illinois | US states | 2 | The first skyscraper was built here, in Chicago.
+A:United States of America:Indiana | Indiana | US states | 2 | Home of the Indianapolis 500 car race.
+A:United States of America:Iowa | Iowa | US states | 2 | Rivers form both its eastern and its western border.
+A:United States of America:Kansas | Kansas | US states | 3 | Dorothy's home in "The Wizard of Oz".
+A:United States of America:Kentucky | Kentucky | US states | 2 | The longest known cave in the world lies beneath it.
+A:United States of America:Louisiana | Louisiana | US states | 2 | Its swamps are home to about two million wild alligators.
+A:United States of America:Maine | Maine | US states | 2 | Most of America's lobsters are caught here.
+A:United States of America:Maryland | Maryland | US states | 2 | Its official sport is jousting, the fight of knights on horseback.
+A:United States of America:Massachusetts | Massachusetts | US states | 2 | Basketball and volleyball were both invented here.
+A:United States of America:Michigan | Michigan | US states | 2 | Two peninsulas joined by one long bridge.
+A:United States of America:Minnesota | Minnesota | US states | 2 | Calls itself the Land of 10,000 Lakes, and has even more.
+A:United States of America:Mississippi | Mississippi | US states | 2 | The teddy bear got its name after a hunt here in 1902.
+A:United States of America:Missouri | Missouri | US states | 2 | The ice-cream cone became famous here at the 1904 World's Fair.
+A:United States of America:Montana | Montana | US states | 2 | The first Tyrannosaurus rex was found here.
+A:United States of America:Nebraska | Nebraska | US states | 2 | Every spring hundreds of thousands of cranes rest on one of its rivers.
+A:United States of America:Nevada | Nevada | US states | 3 | The driest of all American states.
+A:United States of America:New Hampshire | New Hampshire | US states | 1 | One of its mountains held the record for the strongest wind for decades.
+A:United States of America:New Jersey | New Jersey | US states | 2 | Edison's workshop was here when he made his light bulb.
+A:United States of America:New Mexico | New Mexico | US states | 2 | Its official state question is: red or green chilli?
+A:United States of America:New York | New York State | US states | 3 | Reaches from the Atlantic Ocean to Niagara Falls.
+A:United States of America:North Carolina | North Carolina | US states | 2 | The Wright brothers made their first powered flight here.
+A:United States of America:North Dakota | North Dakota | US states | 2 | The middle of North America is said to lie here.
+A:United States of America:Ohio | Ohio | US states | 2 | The birthplace of Neil Armstrong and of seven presidents.
+A:United States of America:Oklahoma | Oklahoma | US states | 2 | The first parking meter was put up here, in 1935.
+A:United States of America:Oregon | Oregon | US states | 2 | Its Crater Lake is the deepest lake in the United States.
+A:United States of America:Pennsylvania | Pennsylvania | US states | 2 | The Declaration of Independence was signed here.
+A:United States of America:Rhode Island | Rhode Island | US states | 2 | The smallest American state.
+A:United States of America:South Carolina | South Carolina | US states | 2 | The home of the Carolina Reaper, once the hottest chilli in the world.
+A:United States of America:South Dakota | South Dakota | US states | 2 | Four presidents look down from its Mount Rushmore.
+A:United States of America:Tennessee | Tennessee | US states | 2 | The home of country music, and of Elvis.
+A:United States of America:Texas | Texas | US states | 3 | Larger than France.
+A:United States of America:Utah | Utah | US states | 2 | Its Great Salt Lake is so salty that you float.
+A:United States of America:Vermont | Vermont | US states | 1 | Makes more maple syrup than any other American state.
+A:United States of America:Virginia | Virginia | US states | 2 | Eight American presidents were born here, more than in any other state.
+A:United States of America:Washington | Washington, US state | US states | 2 | Boeing, Starbucks and Amazon all began here.
+A:United States of America:West Virginia | West Virginia | US states | 1 | Broke away from Virginia during the Civil War.
+A:United States of America:Wisconsin | Wisconsin | US states | 1 | Makes more cheese than any other American state.
+A:United States of America:Wyoming | Wyoming | US states | 2 | Most of Yellowstone, the first national park, lies here.
+A:India:Andhra Pradesh | Andhra Pradesh | Indian states | 2 | India's space rockets start from one of its islands.
+A:India:Arunachal Pradesh | Arunachal Pradesh | Indian states | 1 | The first place in India to see the sun rise.
+A:India:Assam | Assam | Indian states | 2 | Most of the world's one-horned rhinos live in one of its parks.
+A:India:Bihar | Bihar | Indian states | 2 | The Buddha is said to have found enlightenment here.
+A:India:Chhattisgarh | Chhattisgarh | Indian states | 1 | Almost half of it is covered by forest.
+A:India:Goa | Goa | Indian states | 3 | The smallest Indian state, famous for its beaches.
+A:India:Gujarat | Gujarat | Indian states | 2 | The last wild Asiatic lions live here.
+A:India:Haryana | Haryana | Indian states | 1 | Three famous battles were fought in its town of Panipat.
+A:India:Himachal Pradesh | Himachal Pradesh | Indian states | 1 | A narrow railway climbs through more than 100 tunnels to its capital.
+A:India:Jharkhand | Jharkhand | Indian states | 1 | Its name means "land of forests".
+A:India:Karnataka | Karnataka | Indian states | 2 | The centre of India's computer industry and of its silk.
+A:India:Kerala | Kerala | Indian states | 3 | Houseboats glide along its palm-lined backwaters.
+A:India:Madhya Pradesh | Madhya Pradesh | Indian states | 1 | Its forests are the setting of "The Jungle Book".
+A:India:Maharashtra | Maharashtra | Indian states | 2 | Bollywood films are made here.
+A:India:Manipur | Manipur | Indian states | 1 | Islands of plants float on its Loktak Lake.
+A:India:Meghalaya | Meghalaya | Indian states | 1 | One of the wettest places on Earth; its name means "home of the clouds".
+A:India:Mizoram | Mizoram | Indian states | 1 | More than four fifths of it are forest.
+A:India:Nagaland | Nagaland | Indian states | 1 | Its festival of all its peoples is named after the hornbill.
+A:India:Odisha | Odisha | Indian states | 1 | Its Sun Temple is shaped like a giant chariot with stone wheels.
+A:India:Punjab | Punjab, Indian state | Indian states | 2 | The Golden Temple of the Sikhs stands here.
+A:India:Rajasthan | Rajasthan | Indian states | 2 | India's largest state, with palaces, forts and the Thar Desert.
+A:India:Sikkim | Sikkim | Indian states | 1 | The third highest mountain on Earth stands on its border.
+A:India:Tamil Nadu | Tamil Nadu | Indian states | 2 | More than 30,000 temples stand here.
+A:India:Telangana | Telangana | Indian states | 1 | The home of Hyderabad and its famous biryani.
+A:India:Tripura | Tripura | Indian states | 1 | Surrounded by Bangladesh on three sides.
+A:India:Uttar Pradesh | Uttar Pradesh | Indian states | 2 | The Taj Mahal stands here, and more people live here than in Brazil.
+A:India:Uttarakhand | Uttarakhand | Indian states | 1 | The Ganges begins here at the foot of a glacier.
+A:India:West Bengal | West Bengal | Indian states | 1 | Tigers swim through its mangrove forests.
+A:Canada:Alberta | Alberta | regions of the world | 2 | One of the best places on Earth to find dinosaurs.
+A:Canada:British Columbia | British Columbia | regions of the world | 2 | Rare white "spirit bears" live in its rainforest.
+A:Canada:Manitoba | Manitoba | regions of the world | 1 | Polar bears gather near its town of Churchill every autumn.
+A:Canada:New Brunswick | New Brunswick | regions of the world | 1 | The only Canadian province with two official languages.
+A:Canada:Northwest Territories | Northwest Territories | regions of the world | 1 | One of the best places in the world to see the northern lights.
+A:Canada:Nova Scotia | Nova Scotia | regions of the world | 2 | The highest tides on Earth rise on its shores.
+A:Canada:Nunavut | Nunavut | regions of the world | 1 | Larger than Mexico, but home to only about 40,000 people.
+A:Canada:Ontario | Ontario | regions of the world | 2 | Has about 250,000 lakes.
+A:Canada:Québec | Quebec | regions of the world | 3 | Makes about 70 percent of the world's maple syrup.
+A:Canada:Saskatchewan | Saskatchewan | regions of the world | 1 | None of its borders follows a river, a mountain or a coast.
+A:Canada:Yukon | Yukon | regions of the world | 1 | The Klondike gold rush of 1896 began here.
+A:Australia:New South Wales | New South Wales | regions of the world | 2 | Sydney was founded here in 1788.
+A:Australia:Northern Territory | Northern Territory | regions of the world | 2 | The great red rock Uluru stands here.
+A:Australia:Queensland | Queensland | regions of the world | 2 | The Great Barrier Reef lies off its coast.
+A:Australia:South Australia | South Australia | regions of the world | 1 | In its town of Coober Pedy many people live underground.
+A:Australia:Victoria | Victoria, Australian state | regions of the world | 2 | Little penguins walk ashore here every evening.
+A:Australia:Western Australia | Western Australia | regions of the world | 2 | Covers about a third of Australia.
+U:England | England | regions of the world | 3 | No place in it is more than 113 kilometres from the sea.
+U:Scotland | Scotland | regions of the world | 3 | Its national animal is the unicorn.
+U:Wales | Wales | regions of the world | 3 | Has more than 400 castles.
+U:Northern Ireland | Northern Ireland | regions of the world | 2 | The Titanic was built here.
+A:Germany:Bayern | Bavaria | regions of the world | 3 | The home of the Oktoberfest and of Neuschwanstein Castle.
+A:Germany:Baden-Württemberg | Baden-Württemberg | regions of the world | 1 | The first car with a petrol engine was built here.
+A:Germany:Sachsen | Saxony | regions of the world | 1 | The first porcelain made in Europe came from here.
+A:Germany:Schleswig-Holstein | Schleswig-Holstein | regions of the world | 1 | Lies between two seas.
+A:Germany:Saarland | Saarland | regions of the world | 1 | Germans love to use it for comparing sizes.
+A:Germany:Hessen | Hesse | regions of the world | 1 | The birthplace of the Brothers Grimm.
+A:Germany:Nordrhein-Westfalen | North Rhine-Westphalia | regions of the world | 1 | The German state with the most people.
+R:Italy:Toscana | Tuscany | regions of the world | 3 | Leonardo da Vinci was born here, and the Leaning Tower stands here.
+R:Italy:Lombardia | Lombardy | regions of the world | 1 | Its capital, Milan, is a world capital of fashion.
+R:Italy:Apulia | Apulia | regions of the world | 1 | The heel of the Italian boot.
+R:Italy:Valle d'Aosta | Aosta Valley | regions of the world | 1 | Italy's smallest region has its highest mountains.
+R:France:Bretagne | Brittany | regions of the world | 2 | Around 3,000 standing stones line up in its village of Carnac.
+R:France:Normandie | Normandy | regions of the world | 2 | The home of Camembert cheese and of Mont-Saint-Michel.
+R:France:Provence-Alpes-Côte-d'Azur | Provence and the French Riviera | regions of the world | 2 | Lavender fields, the city of Nice and the southern Alps.
+R:Spain:Cataluña | Catalonia | regions of the world | 2 | Its people build human towers up to ten levels high.
+R:Spain:Andalucía | Andalusia | regions of the world | 2 | The home of flamenco.
+R:Spain:Galicia | Galicia | regions of the world | 1 | The Way of Saint James ends here.
+R:Spain:País Vasco | Basque Country | regions of the world | 1 | Its language is not related to any other we know.
+U:Flemish Region | Flanders | regions of the world | 1 | Its painters made oil painting famous 600 years ago.
+U:Walloon Region | Wallonia | regions of the world | 1 | The Battle of Waterloo was fought here.
+A:Austria:Tirol | Tyrol | regions of the world | 2 | The Winter Olympics came here twice, in 1964 and 1976.
+A:Netherlands:Zeeland | Zeeland | regions of the world | 1 | New Zealand is named after it.
+A:China:Xizang | Tibet | regions of the world | 3 | The highest region on Earth.
+A:China:Xinjiang | Xinjiang | regions of the world | 1 | The place farthest from any ocean lies here.
+A:China:Inner Mongol | Inner Mongolia | regions of the world | 1 | A long strip of grassland and desert along China's northern border.
+A:China:Sichuan | Sichuan | regions of the world | 2 | Most wild giant pandas live here.
+A:China:Yunnan | Yunnan | regions of the world | 1 | Terraced rice fields climb its mountains like stairs.
+A:China:Guangdong | Guangdong | regions of the world | 1 | More people live here than in Japan.
+A:Brazil:Amazonas | Amazonas, Brazilian state | regions of the world | 1 | Brazil's largest state, almost all of it rainforest.
+A:Brazil:Mato Grosso | Mato Grosso | regions of the world | 1 | Many jaguars live in its wetlands.
+A:Brazil:São Paulo | São Paulo, Brazilian state | regions of the world | 1 | About one in five Brazilians lives here.
+A:Brazil:Rio de Janeiro | Rio de Janeiro, Brazilian state | regions of the world | 1 | Home of the world's most famous carnival.
+A:Brazil:Bahia | Bahia | regions of the world | 1 | Portuguese ships first reached Brazil here, in 1500.
+A:Mexico:Chihuahua | Chihuahua, Mexican state | regions of the world | 2 | The smallest dogs in the world are named after it.
+A:Mexico:Yucatán | Yucatán, Mexican state | regions of the world | 2 | The Maya pyramid of Chichén Itzá stands here.
+A:Russia:Sakha (Yakutia) | Yakutia | regions of the world | 1 | Almost as large as India, and one of the coldest places people live in.
+A:Russia:Kaliningrad | Kaliningrad Region | regions of the world | 1 | A piece of Russia between Poland and Lithuania.
+A:Russia:Chukchi Autonomous Okrug | Chukotka | regions of the world | 1 | The part of Russia that is closest to America.
+A:Argentina:Santa Cruz | Santa Cruz, Argentine province | regions of the world | 1 | People left the prints of hundreds of hands in a cave here.
+A:South Africa:KwaZulu-Natal | KwaZulu-Natal | regions of the world | 1 | The home of the Zulu people.
+A:South Africa:Western Cape | Western Cape | regions of the world | 1 | African penguins live on its beaches.

@@ -1,0 +1,56 @@
+London, United Kingdom | Paris, France | 3 | The train under the sea needs a little over two hours.
+London, United Kingdom | New York, United States of America | 3 | Concorde once flew it in less than three hours.
+New York, United States of America | Los Angeles, United States of America | 3 | Walking it without a single break would take about a month.
+Tokyo, Japan | Osaka, Japan | 2 | The bullet train needs less than two and a half hours.
+Sydney, Australia | Melbourne, Australia | 2 | One of the busiest flight routes in the world.
+Sydney, Australia | Perth, Australia | 2 | Farther than from London to Moscow, but inside one country.
+London, United Kingdom | Sydney, Australia | 3 | In 1919 the first flight from Britain to Australia took 28 days.
+Moscow, Russia | Vladivostok, Russia | 2 | The train between them travels for about a week.
+Cairo, Egypt | Cape Town, South Africa | 2 | Almost the whole length of Africa.
+Paris, France | Dakar, Senegal | 1 | A famous desert rally once ran between them.
+Rome, Italy | Athens, Greece | 2 | The two great capitals of the ancient world.
+Madrid, Spain | Barcelona, Spain | 2 | The fast train needs about two and a half hours.
+Beijing, China | Shanghai, China | 2 | The fastest trains cover it in about four and a half hours.
+Hong Kong, China | Singapore, Singapore | 1 | Both are small, crowded and among the busiest harbours on Earth.
+Delhi, India | Mumbai, India | 2 | The fast trains take one night.
+Delhi, India | Agra, India | 2 | Many visitors travel this way to see the Taj Mahal.
+Kolkata, India | Mumbai, India | 1 | From one coast of India to the other.
+Chennai, India | Bangalore, India | 1 | From the sea up to a city 900 metres above it.
+Vienna, Austria | Bratislava, Slovakia | 2 | Two capitals so close together that a boat links them.
+Helsinki, Finland | Tallinn, Estonia | 1 | Ferries cross all day between these two capitals.
+Washington, D.C., United States of America | New York, United States of America | 2 | Philadelphia and Baltimore lie between them.
+Boston, United States of America | New York, United States of America | 2 | The baseball teams of both cities are old rivals.
+San Francisco, United States of America | Los Angeles, United States of America | 3 | A road along the cliffs of the Pacific links them.
+Las Vegas, United States of America | Los Angeles, United States of America | 2 | The Mojave Desert lies between them.
+Chicago, United States of America | New Orleans, United States of America | 1 | The way that jazz and the blues took to the north.
+Miami, United States of America | Havana, Cuba | 2 | Swimmers have crossed the sea between Cuba and Florida.
+Toronto, Canada | Vancouver, Canada | 2 | The train journey takes four days.
+Rio de Janeiro, Brazil | Sao Paulo, Brazil | 2 | The two largest cities of Brazil.
+Buenos Aires, Argentina | Ushuaia, Argentina | 1 | From the capital to one of the southernmost cities in the world.
+Honolulu, United States of America | San Francisco, United States of America | 2 | Nothing but ocean lies between them.
+Auckland, New Zealand | Sydney, Australia | 2 | They look close on a globe, but the flight takes three hours.
+Seoul, South Korea | Pyongyang, North Korea | 2 | Two capitals, one peninsula and a closed border between them.
+Berlin, Germany | Munich, Germany | 2 | Fast trains need about four hours.
+Hamburg, Germany | Munich, Germany | 1 | Almost from the sea to the Alps.
+Berlin, Germany | Paris, France | 2 | A direct high-speed train has linked the two capitals since 2024.
+Zurich, Switzerland | Geneva, Switzerland | 1 | From the German-speaking to the French-speaking side of Switzerland.
+Rome, Italy | Milan, Italy | 2 | The fast train needs about three hours.
+Rome, Italy | Naples, Italy | 1 | The ancient road between them is more than 2,000 years old.
+Edinburgh, United Kingdom | London, United Kingdom | 2 | The famous Flying Scotsman train has run between them since 1862.
+Liverpool, United Kingdom | Manchester, United Kingdom | 1 | The first railway between two cities opened here in 1830.
+Edinburgh, United Kingdom | Glasgow, United Kingdom | 1 | You can commute between Scotland's two largest cities.
+Amsterdam, Netherlands | Brussels, Belgium | 2 | The train between the two capitals needs less than two hours.
+Stockholm, Sweden | Oslo, Norway | 1 | Two capitals on the same peninsula.
+Budapest, Hungary | Vienna, Austria | 2 | Once the twin capitals of one empire, both on the Danube.
+Medina, Saudi Arabia | Makkah, Saudi Arabia | 1 | Muhammad and his followers made this journey in the year 622.
+Nairobi, Kenya | Mombasa, Kenya | 1 | The old railway between them was called the Lunatic Express.
+Johannesburg, South Africa | Cape Town, South Africa | 2 | One of the world's most luxurious trains runs between them.
+Istanbul, Turkey | Athens, Greece | 1 | Across the Aegean Sea.
+Dubai, United Arab Emirates | London, United Kingdom | 2 | About seven hours in a plane.
+Tokyo, Japan | San Francisco, United States of America | 2 | Straight across the northern Pacific.
+Santiago, Chile | Buenos Aires, Argentina | 1 | The Andes stand in the way.
+Reykjavik, Iceland | New York, United States of America | 1 | Vikings sailed most of this way a thousand years ago.
+Lisbon, Portugal | Madrid, Spain | 2 | The two capitals of the Iberian Peninsula.
+Dublin, Ireland | London, United Kingdom | 2 | The Irish Sea lies between them.
+Bangkok, Thailand | Singapore, Singapore | 1 | A railway runs down the whole Malay Peninsula.
+Quito, Ecuador | Galapagos | 0 | -

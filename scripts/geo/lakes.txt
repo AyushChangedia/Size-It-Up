@@ -1,0 +1,53 @@
+# NE names joined with + or name@lon,lat | shown name | familiarity | fact
+Lake Superior | Lake Superior | 3=563 km | The largest freshwater lake by surface, about as large as Austria.
+Lake Huron+Georgian Bay+North Channel+Saginaw Bay | Lake Huron | 2=332 km | Holds the largest island inside any lake.
+Lake Michigan | Lake Michigan | 3=494 km | The only one of the Great Lakes that lies entirely in the United States.
+Lake Erie | Lake Erie | 3=388 km | Its water flows on over the Niagara Falls.
+Lake Ontario | Lake Ontario | 3=311 km | Toronto lies on its shore.
+Lake Victoria | Lake Victoria | 3=337 km | The largest lake in Africa, shared by three countries.
+Lake Tanganyika | Lake Tanganyika | 2=~670 km | The longest freshwater lake in the world.
+Lake Malawi | Lake Malawi | 2=~575 km | More kinds of fish live in it than in any other lake.
+Lake Baikal | Lake Baikal | 3=636 km | Holds about a fifth of the world's liquid fresh water.
+Great Bear Lake | Great Bear Lake | 2=~320 km | The largest lake that lies entirely in Canada.
+Great Slave Lake+McLeod Bay | Great Slave Lake | 1=480 km | The deepest lake in North America.
+Lake Winnipeg | Lake Winnipeg | 1=~425 km | What is left of a giant lake from the Ice Age.
+Lake Ladoga | Lake Ladoga | 2=219 km | The largest lake in Europe; seals live in it.
+Lake Onega | Lake Onega | 1=245 km | Has a wooden church with 22 domes on one of its islands.
+Lago Titicaca | Lake Titicaca | 3=190 km | People live here on floating islands made of reeds.
+Lago de Nicaragua | Lake Nicaragua | 1 | Two volcanoes rise out of it and form an island.
+Lake Turkana* | Lake Turkana | 1=~250 km | The largest desert lake; its colour gave it the name Jade Sea.
+Lake Albert | Lake Albert, Africa | 1 | One of the great lakes at the source of the Nile.
+Lake Kivu | Lake Kivu | 1 | So much gas is dissolved in it that power plants burn it.
+Lake Tana | Lake Tana | 1=~80 km | The Blue Nile starts here.
+Vänern | Vänern | 1 | The largest lake in Sweden.
+Vättern | Vättern | 1=135 km | A long Swedish lake, clear enough to drink from.
+Lake Peipus+Lake Pskov | Lake Peipus | 1=143 km | Knights fought on its ice in the year 1242.
+Lake Geneva | Lake Geneva | 3 | Its fountain shoots water 140 metres into the air.
+Bodensee | Lake Constance | 2=63 km | Germany, Austria and Switzerland share it.
+Lake Balaton | Lake Balaton | 2=77 km | The "Hungarian Sea", only three metres deep on average.
+@10.67,45.65 | Lake Garda | 2=51.6 km | The largest lake in Italy.
+Lough Neagh | Lough Neagh | 1=30 km | Legend says a giant dug it out and threw the earth into the sea.
+Issyk-Kul* | Issyk-Kul | 1 | Never freezes, although snowy mountains stand around it.
+Qinghai Hu* | Qinghai Lake | 1 | China's largest lake, more than three kilometres above the sea.
+Nam Co | Namtso | 1 | A holy salt lake at 4,700 metres in Tibet.
+Lake Van* | Lake Van | 1 | One fish lives in its soapy water and climbs up the rivers.
+Lake Urmia* | Lake Urmia | 1 | Tiny brine shrimp and algae can turn it red.
+Dead Sea* | Dead Sea | 3=~50 km | The lowest lake on Earth; you cannot sink in it.
+Sea of Galilee | Sea of Galilee | 2=21 km | The lowest freshwater lake on Earth.
+Great Salt Lake* | Great Salt Lake | 2=~120 km | Pelicans nest here, although no fish live in it.
+Lake Tahoe | Lake Tahoe | 2=35 km | One of the deepest and clearest lakes in North America.
+Yellowstone Lake | Yellowstone Lake | 1 | Hot springs bubble on its floor.
+Lake Okeechobee | Lake Okeechobee | 1 | Almost nowhere deeper than a giraffe is tall.
+Lake Taupo | Lake Taupō | 2 | Fills the hole left by a gigantic volcanic eruption.
+Lake Wakatipu | Lake Wakatipu | 1 | Its level rises and falls about every 25 minutes, like breathing.
+Danau Toba | Lake Toba | 2 | Lies in the crater of the largest eruption of the last two million years.
+Tonlé Sap | Tonlé Sap | 1 | Its river turns around and flows backwards every rainy season. | in the dry season
+Lake Volta* | Lake Volta | 1 | The reservoir with the largest surface on Earth.
+Lake Kariba* | Lake Kariba | 1 | The reservoir that holds the most water on Earth.
+Lake Eyre North*+Lake Eyre South* | Lake Eyre | 2 | Australia's lowest point, filled with water only now and then.
+Khövsgöl Nuur | Lake Khövsgöl | 1 | Mongolia's "blue pearl"; trucks drive over its ice in winter.
+Mälaren | Mälaren | 1=120 km | Stockholm lies where it meets the sea.
+Salton Sea* | Salton Sea | 1 | Made by accident in 1905, when a canal burst.
+Lake Winnipesaukee | Lake Winnipesaukee | 1=34 km | A mail boat has delivered letters to its islands since 1892.
+Tai Hu | Lake Tai | 1 | Its strangely shaped stones decorate Chinese gardens.
+Poyang Hu | Poyang Lake | 1 | Almost all Siberian cranes spend the winter here.
