@@ -90,7 +90,7 @@ export class Game {
     while (!m.gap && s.gaps.length <= n) s.gaps.push(nextGap(s.gaps, this.rng));
     const kind = m.quantity;
     const curated = s.mode === 'challenge' && this.rng() < 0.7 ? this.data.surprises : undefined;
-    const match = findMatch({ pool: this.pool(s.mode, s.categories), used, history: this.history, rng: this.rng, gap: m.gap ?? s.gaps[n], bounds: m.bounds, recent: recent.slice(-4), sizeOf: (o) => stageSize(o, kind), curated });
+    const match = findMatch({ pool: this.pool(s.mode, s.categories), used, history: this.history, rng: this.rng, gap: m.gap ?? s.gaps[n], bounds: m.bounds, recent: recent.slice(-4), sizeOf: (o) => stageSize(o, kind), curated, known: n === 0 ? 5 : 4 });
     if (!match.ok) {
       s.exhausted = match.reason;
       this.persist(s);

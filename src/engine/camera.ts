@@ -55,8 +55,9 @@ const gapOf = (st: Stage) => clamp(st.w * 0.06, 20, 90);
  * Camera for the game board. Near the start the yardstick keeps its size on
  * screen while the other shape grows or shrinks under the finger; once
  * something would leave the board, the view zooms out instead.
+ * `fill` (0–1) moves from that resizing view to one that fills the board.
  */
-export function frame(st: Stage, reference: Body, refSize: number, target: Body, size: number, startSize: number): View {
+export function frame(st: Stage, reference: Body, refSize: number, target: Body, size: number, startSize: number, fill = 0): View {
   const r = extent(reference, refSize);
   const t = extent(target, size);
   const fit = fitScale(st, r, t);
@@ -64,7 +65,7 @@ export function frame(st: Stage, reference: Body, refSize: number, target: Body,
   // A shape that shrinks away leaves room: zoom in on the yardstick, up to most of the board.
   const alone = fitScale(st, r, { w: 0, h: 0 }) * 0.8;
   const zoomIn = clamp((refSize / size) ** 0.4, 1, Math.max(2.2, alone / base));
-  const wanted = base * zoomIn;
+  const wanted = (base * zoomIn) ** (1 - fill) * fit ** fill;
   const scale = Math.min(fit, wanted);
   const gap = gapOf(st);
   const slot = Math.min(MIN_SLOT, (st.w - 2 * st.side - gap) * 0.3);

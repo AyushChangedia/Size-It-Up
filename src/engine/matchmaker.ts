@@ -38,6 +38,8 @@ export interface MatchRequest {
   sizeOf?: (o: GameObject) => number;
   /** hand-picked pairs to prefer */
   curated?: readonly Surprise[];
+  /** how well known the two must be together, 2–6: a rare find is paired with something everybody knows */
+  known?: number;
 }
 
 const FAMILIAR = [0, 0.42, 0.85, 1.15];
@@ -55,7 +57,7 @@ function rootOf(name: string): string {
  * that have not appeared in this session. Objects that were never seen come first.
  */
 export function findMatch(req: MatchRequest): Match {
-  const { pool, used, history, rng, recent = [] } = req;
+  const { pool, used, history, rng, recent = [], known = 4 } = req;
   const size = req.sizeOf ?? ((o: GameObject) => o.meters);
   const free = pool.filter((o) => !used.has(o.id));
   if (free.length < 2) return { ok: false, reason: 'session' };
@@ -103,7 +105,7 @@ export function findMatch(req: MatchRequest): Match {
       if (!allowed(a, b)) return 0;
       const g = gapOf(a, b);
       if (g < min || g > max || (!sameGroup && a.group === b.group)) return 0;
-      if (!sameGroup && (a.familiarity + b.familiarity < 3 || rootOf(a.name) === rootOf(b.name))) return 0;
+      if (!sameGroup && (a.familiarity + b.familiarity < known || rootOf(a.name) === rootOf(b.name))) return 0;
       const crowd = byCategory.get(b.category)?.length ?? 1;
       return fresh(b) * rarity(b) * novelty(b) * (a.category === b.category ? 0.35 : 1) / Math.sqrt(crowd);
     });
@@ -122,9 +124,10 @@ export function findMatch(req: MatchRequest): Match {
   return { ok: false, reason: 'history' };
 }
 
-/** The better-known object is usually the yardstick. */
+/** The better-known object is usually the yardstick, and an obscure one never is next to a famous one. */
 function orient(a: GameObject, b: GameObject, rng: Rng): Pair {
-  const lead = a.familiarity === b.familiarity ? 0.5 : a.familiarity > b.familiarity ? 0.85 : 0.15;
+  const more = Math.min(a.familiarity, b.familiarity) === 1 ? 1 : 0.88;
+  const lead = a.familiarity === b.familiarity ? 0.5 : a.familiarity > b.familiarity ? more : 1 - more;
   return rng() < lead ? { reference: a, target: b } : { reference: b, target: a };
 }
 

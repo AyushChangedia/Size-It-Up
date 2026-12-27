@@ -26,7 +26,9 @@ const COSMIC: [number, number, string][] = [
 const BIG_METRIC: [number, number, string][] = [[1e9, 1e9, 'million km'], [2 * AU, AU, 'AU'], ...COSMIC];
 const BIG_IMPERIAL: [number, number, string][] = [[1e6 * 1609.344, 1e6 * 1609.344, 'million mi'], [2 * AU, AU, 'AU'], ...COSMIC];
 
-const ladder = (system: System) => (system === 'metric' ? [...METRIC, ...BIG_METRIC] : [...IMPERIAL, ...BIG_IMPERIAL]);
+/** [smallest size shown in this unit, unit in metres, name] */
+export type Step = [min: number, factor: number, unit: string];
+export const ladder = (system: System): Step[] => (system === 'metric' ? [...METRIC, ...BIG_METRIC] : [...IMPERIAL, ...BIG_IMPERIAL]);
 
 /** Round to significant digits without floating-point noise. */
 export const sig = (x: number, digits = 3): number => (x === 0 || !Number.isFinite(x) ? 0 : Number(x.toPrecision(digits)));
@@ -42,7 +44,9 @@ export interface Shown {
   unit: string;
   text: string;
 }
-const shown = (value: string, unit: string): Shown => ({ value, unit, text: `${value} ${unit}` });
+/** "1 tonne", but "2 tonnes" and "1 million tonnes" */
+export const unitFor = (value: string, unit: string): string => (value === '1' && /^(tonnes|light-years|US tons)$/.test(unit) ? unit.slice(0, -1) : unit);
+const shown = (value: string, unit: string): Shown => ({ value, unit, text: `${value} ${unitFor(value, unit)}` });
 
 /** "24 m", "9.4 µm", "105,700 light-years": a friendly size with `digits` significant digits. */
 export function formatLength(meters: number, system: System = 'metric', digits = 3): Shown {
@@ -52,7 +56,7 @@ export function formatLength(meters: number, system: System = 'metric', digits =
 }
 
 /** The largest unit in which the rounded number is still big enough: 0.9996 m reads as 1 m, not 100 cm. */
-function climb(steps: [min: number, factor: number, unit: string][], x: number, digits: number): [number, number, string] {
+function climb(steps: Step[], x: number, digits: number): Step {
   let step = steps[0];
   for (const s of steps) if (sig(x / s[1], digits) >= (s[0] / s[1]) * (1 - 1e-12)) step = s;
   return step;
@@ -67,10 +71,12 @@ export function formatPublished(value: number, unit: string, meters: number, sys
 }
 export const digitsOf = (value: number): number => String(value).replace(/^0?\.0*/, '').replace('.', '').replace(/0+$/, '').length || 1;
 
+const MASS_METRIC: Step[] = [[0, 1e-9, 'µg'], [1e-6, 1e-6, 'mg'], [1e-3, 1e-3, 'g'], [1, 1, 'kg'], [1e3, 1e3, 'tonnes'], [1e9, 1e9, 'million tonnes'], [1e12, 1e12, 'billion tonnes']];
+const MASS_IMPERIAL: Step[] = [[0, 1e-9, 'µg'], [1e-6, 1e-6, 'mg'], [1e-3, 1e-3, 'g'], [0.0142, 0.028349523125, 'oz'], [0.45359237, 0.45359237, 'lb'], [1814.36948, 907.18474, 'US tons'], [907.18474e6, 907.18474e6, 'million US tons'], [907.18474e9, 907.18474e9, 'billion US tons']];
+export const massLadder = (system: System): Step[] => (system === 'metric' ? MASS_METRIC : MASS_IMPERIAL);
+
 export function formatMass(kg: number, system: System = 'metric', digits = 3): Shown {
-  const metric: [number, number, string][] = [[0, 1e-9, 'µg'], [1e-6, 1e-6, 'mg'], [1e-3, 1e-3, 'g'], [1, 1, 'kg'], [1e3, 1e3, 'tonnes'], [1e9, 1e9, 'million tonnes'], [1e12, 1e12, 'billion tonnes']];
-  const imperial: [number, number, string][] = [[0, 1e-9, 'µg'], [1e-6, 1e-6, 'mg'], [1e-3, 1e-3, 'g'], [0.0142, 0.028349523125, 'oz'], [0.45359237, 0.45359237, 'lb'], [1814.36948, 907.18474, 'US tons'], [907.18474e6, 907.18474e6, 'million US tons'], [907.18474e9, 907.18474e9, 'billion US tons']];
-  const step = climb(system === 'metric' ? metric : imperial, kg, digits);
+  const step = climb(massLadder(system), kg, digits);
   return shown(group(kg / step[1], digits), step[2]);
 }
 
