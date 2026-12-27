@@ -36,6 +36,9 @@ export const disc = ({ t, style = 'coin', inner, hole }: P): Art => {
     s[0] = ['p', poly(range(72).map((i): Pt => { const a = (i / 72) * Math.PI * 2; const r = i % 2 ? 455 : 500; return [500 + r * Math.cos(a), 500 + r * Math.sin(a)]; }))];
   } else if (style === 'drum') {
     s.push(['k', circle(500, 500, 455), 12], ...range(10).map((i): Shape => { const a = (i / 10) * Math.PI * 2; return ['c', circle(500 + 478 * Math.cos(a), 500 + 478 * Math.sin(a), 13), 1]; }));
+  } else if (style === 'iris') {
+    for (const i of range(28)) { const a = (i / 28) * Math.PI * 2; const r = i % 2 ? 430 : 360; s.push(['k', line(500 + Math.cos(a) * 225, 500 + Math.sin(a) * 225, 500 + Math.cos(a) * r, 500 + Math.sin(a) * r), 11]); }
+    s.push(['c', circle(500, 500, 180), 1]);
   } else if (style === 'patch') {
     s.push(['k', circle(500, 500, 420), 12]);
   }
@@ -51,6 +54,9 @@ export const ball = ({ style = 'plain', t }: P): Art => {
   if (style === 'number') s.push(['c', circle(500, 500, 235), 1], ['t', String(t ?? 8), 500, 610, 320, 'ink']);
   if (style === 'marble') s.push(['k', 'M150 640C320 300 620 760 860 340', 60], ['k', 'M250 780C420 520 640 840 800 610', 26]);
   if (style === 'golf') for (const y of range(9)) for (const x of range(9)) { const px = 100 + x * 100 + (y % 2) * 50; const py = 100 + y * 100; if (Math.hypot(px - 500, py - 500) < 440) s.push(['c', circle(px, py, 24), 0.55]); }
+  if (style === 'eye') s.push(['c', circle(500, 500, 235), 1], ['p', circle(500, 500, 205)], ['c', circle(500, 500, 95), 1], ['p', circle(545, 455, 30)]);
+  if (style === 'beach') s.push(['k', 'M430 330C250 360 90 480 20 620M430 330C400 180 420 80 500 0M430 330C600 270 800 280 970 370M430 330C560 470 640 700 610 985M430 330C300 520 240 760 270 950', 20], ['p', circle(430, 330, 48)]);
+  if (style === 'coconut') s.push(['c', circle(395, 395, 52), 1], ['c', circle(590, 370, 52), 1], ['c', circle(505, 560, 58), 1], ['k', 'M110 760C300 860 480 890 700 850M60 640C130 700 200 740 290 770M760 760C830 700 880 640 910 570M880 440C870 330 830 240 770 180M130 330C180 230 260 150 350 110', 16]);
   if (style === 'yarn') s.push(['k', 'M60 400C300 200 700 200 940 420', 14], ['k', 'M20 540C300 340 700 340 980 560', 14], ['k', 'M70 690C320 480 680 480 930 700', 14], ['k', 'M400 20C250 300 260 700 420 980', 14], ['k', 'M600 20C750 300 740 700 580 980', 14]);
   return { w: 1000, h: 1000, s };
 };
@@ -262,6 +268,7 @@ export const cylinder = ({ d = 14.5, h = 50.5, style = 'battery', t }: P): Art =
   else if (style === 'drum') s.push(['p', rect(0, 0, W, H, m * 0.04)], ...[0.03, 0.33, 0.66, 0.97].map((y): Shape => ['k', line(0, H * y, W, H * y), m * 0.025]));
   else if (style === 'tank') s.push(['p', `M0 ${H * 0.1}Q0 0 ${W / 2} 0Q${W} 0 ${W} ${H * 0.1}V${H}H0z`], ...[0.12, 0.34, 0.56, 0.78].map((y): Shape => ['k', line(0, H * y, W, H * y), m * 0.015]));
   else if (style === 'roll') s.push(['p', rect(0, 0, W, H, m * 0.03)], ['k', line(W * 0.75, 0, W * 0.75, H), m * 0.02]);
+  else if (style === 'case') s.push(['p', rect(0, 0, W, H, m * 0.08)], ['k', line(0, H * 0.4, W, H * 0.4), m * 0.05]);
   else s.push(['p', rect(0, 0, W, H, m * 0.06)]);
   if (t) s.push(['t', String(t), W / 2, H * 0.62, Math.min(W * 0.34, H * 0.3), 'cut']);
   return { w: W, h: H, s };
