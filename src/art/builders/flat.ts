@@ -180,6 +180,10 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t }: P): Art => {
   } else if (style === 'billiard') {
     body(m * 0.05);
     s.push(['c', rect(m * 0.08, m * 0.08, W - m * 0.16, H - m * 0.16), 0.75], ...[[0.045, 0.08], [0.5, 0.05], [0.955, 0.08], [0.045, 0.92], [0.5, 0.95], [0.955, 0.92]].map(([x, y]): Shape => ['c', circle(W * x, H * y, m * 0.05), 1]));
+  } else if (style === 'trampoline') {
+    const q = H * 0.09;
+    const leg = (x: number): Shape => ['s', `M${W * x} ${q}V${H - q / 2}H${W * (x + 0.24)}V${q}`, q];
+    s.push(['p', rect(0, 0, W, q * 2.1, q)], ['k', line(W * 0.05, q * 1.05, W * 0.95, q * 1.05), q * 0.4], leg(0.05), leg(0.71));
   } else if (style === 'net') {
     body();
     range(Math.round((W / m) * 6)).forEach((i) => s.push(['k', line(((i + 1) * m) / 6, H * 0.08, ((i + 1) * m) / 6, H), m * 0.03]));

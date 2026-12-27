@@ -22,7 +22,7 @@ function Demo({ data }: { data: Dataset }) {
     let last = 0;
     let frame = 0;
     const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
-    const [a, b] = [Math.log10(1.1), Math.log10(yours.meters)];
+    const [a, b] = [Math.log10(2.1), Math.log10(yours.meters)];
     const draw = () => {
       if (!w) return;
       const c = calm() ? 3 : t % 5.4;
@@ -74,11 +74,11 @@ export function Tutorial({ data, starting, onClose }: { data?: Dataset; starting
       {data ? <Demo data={data} /> : <div className="demo" />}
       <ol className="steps">
         <li><strong>The white shape has its true size.</strong> Use it as your yardstick.</li>
-        <li><strong>Drag the yellow shape bigger or smaller.</strong> Pinching, scrolling, the ruler and the arrow keys work too.</li>
+        <li><strong>Drag the yellow shape bigger or smaller.</strong> <span className="with-touch">Pinching and the ruler work too.</span><span className="with-mouse">The mouse wheel, the ruler and the arrow keys work too.</span></li>
         <li><strong>Submit your guess.</strong> The closer you are, the more points you get, up to 1,000 a round.</li>
       </ol>
-      <p className="note">Next to a mountain an ant is only a dot. A magnifier then shows what it is, and the ruler tells you how small it has become: each long mark is ten times the one before.</p>
-      <button type="button" className="main-button" onClick={() => onClose(true)}>{starting ? 'Start playing' : 'Play Classic'}</button>
+      <p className="note">Things too small to see get a magnifier. On the ruler, each long mark is ten times the one before.</p>
+      <div className="tutorial-foot"><button type="button" className="main-button" onClick={() => onClose(true)}>{starting ? 'Start playing' : 'Play Classic'}</button></div>
     </Dialog>
   );
 }

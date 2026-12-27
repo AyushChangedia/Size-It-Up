@@ -82,6 +82,8 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 const TINY = 26;
 /** Height of the magnifier's centre above the ground, in radii. */
 const STEM = 2.1;
+/** How far the magnifier has faded in, 0–1. */
+const magnified = (w: number, h: number) => clamp((TINY - Math.max(w, h)) / 8, 0, 1);
 
 export const stageFor = (w: number, h: number, head = 0): Stage => ({ w, h, top: Math.max(head, clamp(h * 0.14, 42, 62)), bottom: clamp(h * 0.12, 36, 60), side: clamp(w * 0.05, 18, 72) });
 
@@ -96,9 +98,12 @@ export function place(s: Scene): Placed {
   const room = extent(s.target, big).w * view.scale;
   const [axis, a, b] = s.target.span;
   // Two sizes of one shape share the start of their measured stretch, or their middle when height counts.
+  // Under a magnifier it is always the middle, where the lens has room.
   const inside = (size: number): Box => {
-    const w = extent(s.target, size).w * view.scale;
-    return boxOf(s.target, size, view.targetX + (axis === 'x' ? Math.min(a, b) : 0.5) * (room - w));
+    const e = extent(s.target, size);
+    const [w, h] = [e.w * view.scale, e.h * view.scale];
+    const anchor = axis === 'x' ? Math.min(a, b) : 0.5;
+    return boxOf(s.target, size, view.targetX + (anchor + (0.5 - anchor) * magnified(w, h)) * (room - w));
   };
   const target = inside(s.size);
   const tiny = Math.max(target.w, target.h) < TINY;
@@ -185,7 +190,7 @@ function body(ctx: CanvasRenderingContext2D, art: Art, b: Box, ground: number, i
   const m = Math.max(b.w, b.h);
   if (m >= 1.2) drawArt(ctx, art, b.x, b.y, b.k, { ink, paper: COLOR.void });
   if (m >= TINY) return;
-  const show = clamp((TINY - m) / 8, 0, 1);
+  const show = magnified(b.w, b.h);
   const cx = b.x + b.w / 2;
   const cy = ground - lens * STEM;
   if (m < 4) {

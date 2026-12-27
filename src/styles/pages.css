@@ -83,6 +83,9 @@ select { min-block-size: 52px; padding: 0 40px 0 16px; border: 0; border-radius:
 .switch:focus-visible { border-radius: 17px; }
 
 .demo { inline-size: 100%; block-size: clamp(170px, 30svh, 240px); border-radius: 16px; background: var(--void); }
+.tutorial-foot { position: sticky; inset-block-end: 0; display: grid; margin-block-end: -28px; padding-block: 4px 24px; background: linear-gradient(transparent, var(--coal) 10px); }
+.with-touch { display: none; }
+@media (hover: none) { .with-touch { display: inline; } .with-mouse { display: none; } }
 .steps { display: grid; gap: 10px; counter-reset: step; }
 .steps li { position: relative; padding-inline-start: 40px; counter-increment: step; }
 .steps li::before { content: counter(step); position: absolute; inset: 1px auto auto 0; inline-size: 26px; block-size: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--slate); font-weight: 680; font-size: 0.9rem; }
