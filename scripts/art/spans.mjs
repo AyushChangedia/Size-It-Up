@@ -30,6 +30,7 @@ export const spans = {
   'statue-of-liberty': { figure: y(0, 0.54), total: y(0, 1) }, 'christ-redeemer': { figure: y(0, 0.79), total: y(0, 1), armspan: x(0, 1) }, 'statue-of-unity': { figure: y(0, 0.758), total: y(0, 1) },
   'stag-beetle': { body: x(0, 1) }, 'horn-beetle': { body: x(0, 1) }, cockroach: { body: x(0, 0.79) }, flea: { body: x(0, 1) }, axolotl: { body: x(0, 1) }, millipede: { body: x(0, 0.95) }, onion: { bulb: x(0, 1) },
   kidneys: { length: y(0, 0.81) }, 'heart-organ': { length: y(0.3, 1) }, lungs: { height: y(0.14, 1) },
+  trex: { hip: up(0.36) }, spinosaurus: { sail: y(0, 0.5) }, dromaeosaur: { hip: up(0.27) },
   ladder: { up: y(0, 1) }, corn: { cob: y(0, 1) },
   bat: { wingspan: x(0, 1) }, hummingbird: { length: x(0.28, 1) }, dove: { wingspan: x(0, 1) },
   peacock: { total: x(0, 1) }, bicycle: { length: x(0, 1) }, frog: { body: y(0, 1) }, scorpion: { body: x(0, 1) },

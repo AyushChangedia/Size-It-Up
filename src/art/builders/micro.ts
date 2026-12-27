@@ -33,7 +33,9 @@ export const molecule = ({ at = [[0, 0, 1], [0.8, 0.5, 0.6], [-0.8, 0.5, 0.6]], 
   const Y = (y: number) => (y - y0) * k;
   for (const [i, j] of b as Pt[]) s.push(['s', line(X(A[i][0]), Y(A[i][1]), X(A[j][0]), Y(A[j][1])), Math.min(A[i][2], A[j][2]) * k * 0.4]);
   A.forEach(([x, y, r], i) => { s.push(['p', circle(X(x), Y(y), r * k)]); if (style === 'fill' && i) s.push(['k', circle(X(x), Y(y), r * k), Math.max(6, r * k * 0.09)]); });
-  return { w: (x1 - x0) * k, h: (y1 - y0) * k, s, m: ['x', 0, 1] };
+  // "centres" measures from the middle of the leftmost atom to the middle of the rightmost one.
+  const cx = A.map((p) => (p[0] - x0) / (x1 - x0));
+  return { w: (x1 - x0) * k, h: (y1 - y0) * k, s, m: ['x', 0, 1], ms: { centres: ['x', Math.min(...cx), Math.max(...cx)] } };
 };
 
 /** Folded proteins and other molecular machines as lumpy blobs. */

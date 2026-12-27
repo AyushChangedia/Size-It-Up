@@ -3,6 +3,7 @@ import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const n2 = (v: number) => Math.round(v * 10) / 10;
 
 /** Coins, plates, records, mirrors and other round flat things. */
 export const disc = ({ t, style = 'coin', inner, hole }: P): Art => {
@@ -36,6 +37,13 @@ export const disc = ({ t, style = 'coin', inner, hole }: P): Art => {
     s[0] = ['p', poly(range(72).map((i): Pt => { const a = (i / 72) * Math.PI * 2; const r = i % 2 ? 455 : 500; return [500 + r * Math.cos(a), 500 + r * Math.sin(a)]; }))];
   } else if (style === 'drum') {
     s.push(['k', circle(500, 500, 455), 12], ...range(10).map((i): Shape => { const a = (i / 10) * Math.PI * 2; return ['c', circle(500 + 478 * Math.cos(a), 500 + 478 * Math.sin(a), 13), 1]; }));
+  } else if (style === 'whorl') {
+    // A spiral saw of teeth: Helicoprion's lower jaw.
+    const n = 34;
+    s.length = 0;
+    s.push(['p', `M${range(n * 2).map((i) => { const a = (i / (n * 2)) * Math.PI * 2; const r = i % 2 ? 430 : 500; return `${n2(500 + Math.cos(a) * r)} ${n2(500 + Math.sin(a) * r)}`; }).join('L')}z`]);
+    const turn = (off: number): string => `M${range(110).map((i) => { const a = (i / 110) * Math.PI * 2 * 3.1 + off; const r = 60 + 330 * (i / 110); return `${n2(500 + Math.cos(a) * r)} ${n2(500 + Math.sin(a) * r)}`; }).join('L')}`;
+    s.push(['k', turn(0), 26], ['c', circle(500, 500, 58), 1]);
   } else if (style === 'iris') {
     for (const i of range(28)) { const a = (i / 28) * Math.PI * 2; const r = i % 2 ? 430 : 360; s.push(['k', line(500 + Math.cos(a) * 225, 500 + Math.sin(a) * 225, 500 + Math.cos(a) * r, 500 + Math.sin(a) * r), 11]); }
     s.push(['c', circle(500, 500, 180), 1]);
@@ -403,12 +411,12 @@ export const goal = ({ w = 7.32, h = 2.44, style = 'football' }: P): Art => {
   return { w: W, h: H, s };
 };
 
-export const hexmirror = ({ rings = 2, hole = true, frac = 1 }: P): Art => {
+export const hexmirror = ({ rings = 2, hole = true, frac = 1, round = false }: P): Art => {
   const s: Shape[] = [];
   const r = 1000 / ((2 * rings + 1) * Math.sqrt(3)) / frac;
   const pts: Pt[] = [];
   for (let a = -rings; a <= rings; a++) for (let b = -rings; b <= rings; b++) if (Math.abs(a + b) <= rings) pts.push([Math.sqrt(3) * r * (a + b / 2), 1.5 * r * b]);
   const H = (3 * rings + 2) * r;
-  for (const [x, y] of pts) if (!hole || Math.hypot(x, y) > r * 0.5) s.push(['p', ngon(500 + x, H / 2 + y, r * 0.97, 6, 30)]);
+  for (const [x, y] of pts) if (!hole || Math.hypot(x, y) > r * 0.5) s.push(['p', round ? circle(500 + x, H / 2 + y, r * 0.84) : ngon(500 + x, H / 2 + y, r * 0.97, 6, 30)]);
   return { w: 1000, h: H, s };
 };
