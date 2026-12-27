@@ -2,7 +2,7 @@ import { extent } from '../engine/camera';
 import type { SizeRound } from '../engine/session';
 import { stageSize } from '../engine/session';
 import type { GameObject } from '../engine/types';
-import { formatLength, formatMass, formatPublished, waterCubeMass, type System } from '../engine/units';
+import { formatBeside, formatLength, formatMass, formatPublished, waterCubeMass, type System } from '../engine/units';
 import { Loop } from '../lib/loop';
 import { sound } from '../lib/sound';
 import { createValue } from '../lib/value';
@@ -25,9 +25,14 @@ export type Phase = 'guess' | 'reveal' | 'done';
 /** Size as shown to players: published figures keep their own unit and precision. */
 export function sizeText(o: GameObject, kind: Quantity, system: System): string {
   if (kind === 'mass') return `${o.mass?.approx ? 'about ' : ''}${formatMass(o.kg ?? 0, system).text}`;
-  return `${o.approx ? 'about ' : ''}${formatPublished(o.value, o.unit, o.meters, system).text}`;
+  return `${o.approx ? 'about ' : ''}${formatPublished(o.value, o.unit, o.meters, system, o.approx).text}`;
 }
-export const guessText = (size: number, kind: Quantity, system: System): string => (kind === 'mass' ? formatMass(waterCubeMass(size), system) : formatLength(size, system)).text;
+/** A guess, written in the unit of the real figure when it stands beside one. */
+export function guessText(size: number, kind: Quantity, system: System, beside?: GameObject): string {
+  if (kind === 'mass') return formatMass(waterCubeMass(size), system).text;
+  if (!beside) return formatLength(size, system).text;
+  return formatBeside(size, formatPublished(beside.value, beside.unit, beside.meters, system, beside.approx).unit, system).text;
+}
 
 /** Everything that moves during one round: the guess, its animation and the reveal. */
 export class Board {
@@ -193,7 +198,7 @@ export class Board {
     const [r, a] = [extent(scene.reference, this.refSize), extent(scene.target, this.actual)];
     const keep = Math.min(this.guess, this.actual * Math.max(3.2, (0.8 * Math.max(r.w, r.h)) / Math.max(a.w, a.h)));
     scene.also = this.guess > this.actual ? 10 ** mix(Math.log10(this.guess), Math.log10(keep), t) : undefined;
-    scene.label = phase === 'done' ? sizeText(this.target, this.kind, this.system) : guessText(size, this.kind, this.system);
+    scene.label = phase === 'done' ? sizeText(this.target, this.kind, this.system) : guessText(size, this.kind, this.system, this.target);
     return scene;
   }
 }

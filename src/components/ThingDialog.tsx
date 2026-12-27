@@ -29,7 +29,7 @@ export function ThingDialog({ data, o, onClose }: { data: Dataset; o: GameObject
   const { system } = useSettings();
   const y = yardstickFor(o, data);
   const { dimension, detail } = measuredText(o);
-  const range = o.range?.map((v) => formatPublished(v, o.unit, (v / o.value) * o.meters, system).text);
+  const range = o.range?.map((v) => formatPublished(v, o.unit, (v / o.value) * o.meters, system, true).text);
   return (
     <Dialog title={o.name} onClose={onClose} wide className="thing-dialog">
       {y && <Comparison left={y} right={o} system={system} />}

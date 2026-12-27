@@ -31,6 +31,7 @@ export function StageCanvas({ board, label, valueText }: Props) {
       board.saturated = placed.view.saturated;
       paint(ctx, scene, placed);
       canvas.dataset.grip = `${Math.round(placed.grip.x)},${Math.round(placed.grip.y)}`;
+      canvas.dataset.ground = `${Math.round(placed.view.ground)}`;
     };
     const measure = () => {
       const r = canvas.getBoundingClientRect();

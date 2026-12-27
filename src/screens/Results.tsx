@@ -1,12 +1,13 @@
 import { ArtSvg } from '../art/ArtSvg';
 import { resolveArt } from '../art';
+import { Comparison } from '../components/Comparison';
 import { CountUp } from '../components/CountUp';
 import { MODES, categoryName } from '../engine/modes';
 import { MAX_POINTS, TIER_LABEL } from '../engine/scoring';
 import { roundPoints, summarize, type Round, type Session } from '../engine/session';
 import type { Dataset } from '../engine/types';
 import type { System } from '../engine/units';
-import { plural, verdict } from '../lib/words';
+import { actualLabel, plural, verdict } from '../lib/words';
 import { guessText, sizeText } from '../stage/board';
 import { leaveGame, startGame } from '../state/game';
 import { useSettings } from '../state/settings';
@@ -24,6 +25,7 @@ export function Results({ data, session, record }: { data: Dataset; session: Ses
   const s = summarize(session);
   const mode = MODES[session.mode];
   const best = s.best && describe(s.best.round, data, system);
+  const pair = s.best?.round.kind === 'size' ? [data.byId.get(s.best.round.reference), data.byId.get(s.best.round.target)] : [];
   const rounds = session.rounds.length;
   return (
     <main className="results">
@@ -38,6 +40,12 @@ export function Results({ data, session, record }: { data: Dataset; session: Ses
           <button type="button" className="main-button" onClick={() => void startGame(session.mode, session.categories)}>Play again</button>
           <button type="button" className="quiet-button" onClick={leaveGame}>Change mode</button>
         </div>
+        {pair[0] && pair[1] && s.best && roundPoints(s.best.round) > 0 && (
+          <figure>
+            <Comparison left={pair[0]} right={pair[1]} system={system} />
+            <figcaption><strong>Your best round:</strong> {pair[1].name} next to {pair[0].name}</figcaption>
+          </figure>
+        )}
       </section>
 
       <dl className="tally">
@@ -57,7 +65,7 @@ export function Results({ data, session, record }: { data: Dataset; session: Ses
               <li key={i} data-best={s.best?.index === i}>
                 <span className="recap-art">{d.art}</span>
                 <div className="recap-text">
-                  <h3>{d.title}</h3>
+                  <h3>{d.title}{d.versus && <small> vs {d.versus}</small>}</h3>
                   <p>{d.text}</p>
                   <p className="note">{d.verdict}</p>
                 </div>
@@ -74,7 +82,7 @@ export function Results({ data, session, record }: { data: Dataset; session: Ses
   );
 }
 
-function describe(r: Round, data: Dataset, system: System): { title: string; text: string; verdict: string; art: React.ReactNode } {
+function describe(r: Round, data: Dataset, system: System): { title: string; versus?: string; text: string; verdict: string; art: React.ReactNode } {
   if (r.kind === 'concept') {
     const c = data.concepts.find((x) => x.id === r.concept);
     return { title: c?.name ?? 'Trick question', text: c ? c.options[c.answer] : '', verdict: r.points ? 'Trick question, answered correctly' : 'Trick question, missed', art: <span className="recap-mark">?</span> };
@@ -86,7 +94,8 @@ function describe(r: Round, data: Dataset, system: System): { title: string; tex
   const ratio = (r.score?.ratio ?? 1) ** (mass ? 3 : 1);
   return {
     title: target.name,
-    text: `${sizeText(target, r.kind, system)}. You said ${guessText(r.guess ?? 0, r.kind, system)}, next to ${reference.name}.`,
+    versus: reference.name,
+    text: `You said ${guessText(r.guess ?? 0, r.kind, system, target)}. ${actualLabel(target, r.kind)}: ${sizeText(target, r.kind, system)}.`,
     verdict: `${verdict(ratio, mass ? 'mass' : target.dimension)}${r.score ? `, ${TIER_LABEL[r.score.tier].toLowerCase()}` : ''}`,
     art: <ArtSvg art={resolveArt(target.art, target.id)} paper="var(--void)" />,
   };

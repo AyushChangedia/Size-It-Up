@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AU, formatLength, formatMass, formatPublished, formatRatio, LIGHT_YEAR, sig, TO_KG, TO_METERS, waterCubeEdge, waterCubeMass } from '../../src/engine/units';
+import { AU, formatBeside, formatLength, formatMass, formatPublished, formatRatio, LIGHT_YEAR, sig, TO_KG, TO_METERS, waterCubeEdge, waterCubeMass } from '../../src/engine/units';
 
 describe('conversion factors', () => {
   it('match their definitions', () => {
@@ -44,8 +44,28 @@ describe('formatPublished', () => {
     expect(formatPublished(42.67, 'mm', 0.04267, 'metric').text).toBe('42.67 mm');
   });
   it('converts for imperial readers and keeps the precision', () => {
-    expect(formatPublished(8849, 'm', 8849, 'imperial').text).toBe('5.499 mi');
+    // The figures quoted for Everest, the Eiffel Tower, Burj Khalifa, Earth and a penny.
+    expect(formatPublished(8849, 'm', 8849, 'imperial').text).toBe('29,032 ft');
+    expect(formatPublished(330, 'm', 330, 'imperial').text).toBe('1,083 ft');
+    expect(formatPublished(828, 'm', 828, 'imperial').text).toBe('2,717 ft');
+    expect(formatPublished(12756, 'km', 12_756_000, 'imperial').text).toBe('7,926 mi');
+    expect(formatPublished(19.05, 'mm', 0.01905, 'imperial').text).toBe('0.75 in');
     expect(formatPublished(1.71, 'm', 1.71, 'imperial').text).toBe('5.61 ft');
+  });
+  it('does not make rounded figures look exact', () => {
+    expect(formatPublished(25, 'm', 25, 'imperial', true).text).toBe('82 ft');
+    expect(formatPublished(1000, 'km', 1e6, 'imperial', true).text).toBe('620 mi');
+    expect(formatPublished(8, 'cm', 0.08, 'imperial', true).text).toBe('3.1 in');
+  });
+  it('turns figures published in inches into metric ones', () => {
+    expect(formatPublished(65, 'in', 1.651, 'metric').text).toBe('1.65 m');
+    expect(formatPublished(9.5, 'in', 0.2413, 'metric').text).toBe('24.1 cm');
+  });
+  it('writes a guess in the unit of the real figure', () => {
+    expect(formatBeside(8200, 'm', 'metric').text).toBe('8,200 m');
+    expect(formatBeside(0.9, 'km', 'metric').text).toBe('90 cm');
+    expect(formatBeside(900, 'km', 'metric').text).toBe('0.9 km');
+    expect(formatBeside(LIGHT_YEAR * 1.2e5, 'light-years', 'metric').text).toBe('120,000 light-years');
   });
 });
 

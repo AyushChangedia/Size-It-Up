@@ -73,12 +73,15 @@ export interface Placed {
   guess?: Box;
   /** where the grip sits */
   grip: { x: number; y: number };
+  /** radius of the magnifier: smaller on low boards */
+  lens: number;
 }
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-const LENS = 44;
 /** Shapes smaller than this (in pixels) get a magnifier. */
 const TINY = 26;
+/** Height of the magnifier's centre above the ground, in radii. */
+const STEM = 2.1;
 
 export const stageFor = (w: number, h: number, head = 0): Stage => ({ w, h, top: Math.max(head, clamp(h * 0.14, 42, 62)), bottom: clamp(h * 0.12, 36, 60), side: clamp(w * 0.05, 18, 72) });
 
@@ -99,14 +102,15 @@ export function place(s: Scene): Placed {
   };
   const target = inside(s.size);
   const tiny = Math.max(target.w, target.h) < TINY;
+  const lens = clamp((view.ground - stage.top) / (STEM + 1), 18, 44);
   const grip = tiny
-    ? { x: target.x + target.w / 2 + LENS * 0.8, y: view.ground - 92 - LENS * 0.8 }
+    ? { x: target.x + target.w / 2 + lens * 0.8, y: view.ground - lens * (STEM + 0.8) }
     : { x: Math.min(s.w - 16, target.x + target.w + 9), y: Math.max(16, Math.min(target.y - 9, view.ground - 34)) };
-  return { stage, view, reference: boxOf(s.reference, s.refSize, view.refX), target, guess: s.guess ? inside(s.guess) : undefined, grip };
+  return { stage, view, reference: boxOf(s.reference, s.refSize, view.refX), target, guess: s.guess ? inside(s.guess) : undefined, grip, lens };
 }
 
 export function paint(ctx: CanvasRenderingContext2D, s: Scene, p: Placed = place(s)): void {
-  const { view } = p;
+  const { view, lens } = p;
   const accent = s.accent ?? COLOR.volt;
   ctx.fillStyle = COLOR.void;
   ctx.fillRect(0, 0, s.w, s.h);
@@ -114,16 +118,16 @@ export function paint(ctx: CanvasRenderingContext2D, s: Scene, p: Placed = place
 
   const { target } = p;
   const guess = p.guess && p.guess.w < s.w * 40 && p.guess.h < s.h * 40 ? p.guess : undefined;
-  body(ctx, s.reference.art, p.reference, view.ground, COLOR.chalk);
+  body(ctx, s.reference.art, p.reference, view.ground, COLOR.chalk, lens);
   // The outline of the guess lies behind a smaller truth and in front of a larger one.
   const before = !!guess && guess.w > target.w;
   if (guess && before) ghost(ctx, s, guess, view.ground);
-  body(ctx, s.target.art, target, view.ground, accent);
+  body(ctx, s.target.art, target, view.ground, accent, lens);
   if (guess && !before) ghost(ctx, s, guess, view.ground);
 
   if (s.grip) grip(ctx, s, p, accent);
-  const a = caption(ctx, s, s.reference, p.reference, view.ground, s.refLabel, COLOR.chalk);
-  if (s.label !== undefined) caption(ctx, s, s.target, target, view.ground, s.label, accent, a, s.grip ? p.grip : undefined);
+  const a = caption(ctx, s, s.reference, p.reference, view.ground - lens * (STEM + 1), s.refLabel, COLOR.chalk);
+  if (s.label !== undefined) caption(ctx, s, s.target, target, view.ground - lens * (STEM + 1), s.label, accent, a, s.grip ? p.grip : undefined);
   if (s.entered !== undefined && s.entered < 1) {
     ctx.globalAlpha = 1 - s.entered;
     ctx.fillStyle = COLOR.void;
@@ -177,13 +181,13 @@ function text(ctx: CanvasRenderingContext2D, t: string, x: number, y: number, co
 }
 
 /** One object on the ground, or a dot with a magnifier when it is too small to see. */
-function body(ctx: CanvasRenderingContext2D, art: Art, b: Box, ground: number, ink: string): void {
+function body(ctx: CanvasRenderingContext2D, art: Art, b: Box, ground: number, ink: string, lens: number): void {
   const m = Math.max(b.w, b.h);
   if (m >= 1.2) drawArt(ctx, art, b.x, b.y, b.k, { ink, paper: COLOR.void });
   if (m >= TINY) return;
   const show = clamp((TINY - m) / 8, 0, 1);
   const cx = b.x + b.w / 2;
-  const cy = ground - 92;
+  const cy = ground - lens * STEM;
   if (m < 4) {
     ctx.fillStyle = ink;
     ctx.beginPath();
@@ -195,17 +199,17 @@ function body(ctx: CanvasRenderingContext2D, art: Art, b: Box, ground: number, i
   ctx.strokeStyle = ink;
   ctx.lineWidth = 1.25;
   ctx.beginPath();
-  ctx.moveTo(cx, cy + LENS);
+  ctx.moveTo(cx, cy + lens);
   ctx.lineTo(cx, ground - Math.max(b.h, 5) - 4);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(cx, cy, LENS, 0, 7);
+  ctx.arc(cx, cy, lens, 0, 7);
   ctx.fillStyle = COLOR.coal;
   ctx.fill();
   ctx.save();
   ctx.clip();
-  const fit = 58 / Math.hypot(art.w, art.h) * Math.SQRT2 * 0.86;
-  drawArt(ctx, art, cx - (art.w * fit) / 2, cy - 4 - (art.h * fit) / 2, fit, { ink, paper: COLOR.coal }, show);
+  const fit = (lens * 1.6) / Math.hypot(art.w, art.h);
+  drawArt(ctx, art, cx - (art.w * fit) / 2, cy - lens * 0.09 - (art.h * fit) / 2, fit, { ink, paper: COLOR.coal }, show);
   ctx.restore();
   ctx.stroke();
   const zoom = fit / b.k;
@@ -214,21 +218,21 @@ function body(ctx: CanvasRenderingContext2D, art: Art, b: Box, ground: number, i
   const w = ctx.measureText(note).width + 14;
   ctx.fillStyle = COLOR.void;
   ctx.beginPath();
-  ctx.roundRect(cx - w / 2, cy + LENS - 10, w, 19, 9.5);
+  ctx.roundRect(cx - w / 2, cy + lens - 10, w, 19, 9.5);
   ctx.fill();
   ctx.strokeStyle = COLOR.line;
   ctx.stroke();
-  text(ctx, note, cx, cy + LENS + 3.5, COLOR.ash, 11.5, 500, 'center');
+  text(ctx, note, cx, cy + lens + 3.5, COLOR.ash, 11.5, 500, 'center');
   ctx.restore();
 }
 
 interface Mark { left: number; right: number; y: number }
 
 /** Dimension line along the measured stretch, with its size above the shape. */
-function caption(ctx: CanvasRenderingContext2D, s: Scene, b: Body, box: Box, ground: number, label: string, color: string, before?: Mark, avoid?: { x: number; y: number }): Mark {
+function caption(ctx: CanvasRenderingContext2D, s: Scene, b: Body, box: Box, lensTop: number, label: string, color: string, before?: Mark, avoid?: { x: number; y: number }): Mark {
   const [axis, p, q] = b.span;
   const tiny = Math.max(box.w, box.h) < TINY;
-  let top = tiny ? ground - 92 - LENS : box.y;
+  let top = tiny ? lensTop : box.y;
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
   if (!tiny) {

@@ -12,7 +12,8 @@
 .play-score small { font-size: 0.78rem; font-stretch: 100%; font-weight: 450; color: var(--ash); margin-block-start: 3px; }
 
 .round { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; }
-.board { position: relative; min-block-size: 0; }
+.board { position: relative; min-block-size: 0; container-type: size; }
+@container (max-height: 300px) { .ask span { display: none; } }
 .stage-canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; touch-action: none; cursor: ew-resize; }
 .stage-canvas[data-phase="reveal"], .stage-canvas[data-phase="done"] { cursor: default; }
 .stage-canvas:focus-visible { outline-offset: -3px; border-radius: 0; }
@@ -51,7 +52,7 @@
 .hold-button:active { background: var(--volt); color: #0b0c02; }
 .knobs .main-button { grid-column: 1 / -1; inline-size: 100%; min-block-size: 56px; }
 
-.outcome { display: grid; gap: 14px; padding: 6px max(18px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-bottom)); overflow-y: auto !important; max-block-size: 64svh; user-select: text; -webkit-user-select: text; overscroll-behavior: contain; }
+.outcome { --foot: max(14px, env(safe-area-inset-bottom)); display: grid; gap: 14px; padding: 6px max(18px, env(safe-area-inset-left)) var(--foot); overflow-y: auto !important; max-block-size: 64svh; user-select: text; -webkit-user-select: text; overscroll-behavior: contain; }
 .outcome-score { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 16px; }
 .outcome h2 { font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.4rem); }
 .tier { color: var(--ash); grid-row: 2; }
@@ -66,7 +67,7 @@
 .outcome .why { font-weight: 600; }
 .sources { font-size: 0.86rem; color: var(--ash); }
 .sources svg { display: inline-block; vertical-align: -1px; margin-inline-start: 4px; }
-.outcome-next { position: sticky; inset-block-end: 0; margin-block-start: 2px; background: linear-gradient(transparent, var(--ground) 14px); padding-block-start: 14px; }
+.outcome-next { position: sticky; inset-block-end: calc(-1 * var(--foot)); margin-block: 2px calc(-1 * var(--foot)); background: linear-gradient(transparent, var(--ground) 14px); padding-block: 14px var(--foot); }
 .outcome-next .main-button { inline-size: 100%; min-block-size: 56px; }
 
 @media (min-width: 900px) {
@@ -83,17 +84,30 @@
   .points small { display: inline; }
   .outcome dl { grid-template-columns: auto auto 1fr; gap: 44px; }
   .outcome dd { font-size: 1.6rem; }
-  .outcome-next { position: static; background: none; padding: 0; }
+  .outcome-next { position: static; background: none; padding: 0; margin: 0; }
 }
+@media (max-width: 379px) { .mode-name { display: none; } }
+@media (max-height: 640px) { .outcome { max-block-size: 56svh; } }
+
+/* Phones held sideways: the board on the left, everything else on the right. */
 @media (max-height: 520px) and (min-width: 600px) {
-  .ask span { display: none; }
-  .controls { grid-template-columns: minmax(110px, 1fr) minmax(300px, 2fr) minmax(110px, 1fr); gap: 14px; padding-block-end: 8px; }
-  .caption.yours { order: 3; text-align: end; }
-  .knobs { grid-column: 2; order: 2; padding-block: 2px; gap: 6px; }
-  .knobs .main-button { min-block-size: 44px; }
-  .dial-canvas { block-size: 44px; }
-  .hold-button { block-size: 44px; }
-  .outcome { max-block-size: 58svh; }
+  .play-bar { padding-block: 4px; }
+  .round { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) clamp(290px, 42%, 420px); }
+  .deck { max-block-size: none; overflow-y: auto; align-content: center; border-inline-start: 1.5px solid var(--line); }
+  .deck:has(.fold[data-open="true"] .outcome) { align-content: stretch; }
+  .controls { grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 8px max(14px, env(safe-area-inset-right)) 8px 14px; }
+  .caption.yours { order: 0; text-align: start; flex-direction: row; }
+  .caption.yours .value { justify-content: flex-start; }
+  .knobs { grid-column: 1 / -1; order: 0; padding-block: 4px 6px; }
+  .knobs .main-button, .outcome-next .main-button { min-block-size: 48px; }
+  .outcome { --foot: 10px; grid-template-columns: minmax(0, 1fr); gap: 10px; max-block-size: none; block-size: 100%; padding: 8px max(16px, env(safe-area-inset-right)) var(--foot) 16px; }
+  .outcome-score { grid-template-columns: 1fr auto; }
+  .points { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: 1.8rem; }
+  .points small { display: block; }
+  .outcome h2 { font-size: 1.5rem; }
+  .outcome dl { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .outcome dd { font-size: 1.25rem; }
+  .outcome-next { position: sticky; background: linear-gradient(transparent, var(--ground) 14px); padding-block: 14px var(--foot); margin-block-end: calc(-1 * var(--foot)); align-self: end; }
 }
 
 /* Trick questions */

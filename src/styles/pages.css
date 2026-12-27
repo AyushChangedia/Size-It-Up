@@ -5,6 +5,15 @@
 .results-head h1 small { display: block; font-size: 1.15rem; font-stretch: 100%; font-weight: 450; letter-spacing: 0; line-height: 1.4; color: var(--ash); margin-block-start: 0.95em; }
 .results-head .lead { font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.7rem); font-stretch: 112%; font-weight: 640; line-height: 1.2; }
 .results-head .buttons { margin-block-start: 14px; }
+.results figure { margin: 14px 0 0; inline-size: 100%; }
+.results .comparison { inline-size: 100%; block-size: clamp(210px, 34svh, 330px); border-radius: 20px; }
+.results figcaption { margin-block-start: 10px; color: var(--ash); font-size: 0.95rem; }
+.results figcaption strong { color: var(--chalk); font-weight: 620; }
+@media (min-width: 900px) {
+  .results-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: 48px; align-content: center; }
+  .results-head > :not(figure) { grid-column: 1; }
+  .results figure { grid-column: 2; grid-row: 1 / span 6; margin: 0; }
+}
 .tally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; border-block: 1.5px solid var(--line); padding-block: 22px; }
 .tally dt { color: var(--ash); font-size: 0.92rem; }
 .tally dd:not(.note) { font-size: 1.9rem; font-stretch: 118%; font-weight: 720; line-height: 1.15; overflow-wrap: anywhere; }
@@ -13,6 +22,7 @@
 .recap h2 { font-size: 1.5rem; }
 .recap ol { margin-block-start: 10px; }
 .recap li { display: grid; grid-template-columns: 64px minmax(0, 1fr) 76px; gap: 16px; align-items: center; padding-block: 14px; border-block-end: 1.5px solid var(--slate); }
+.recap h3 small { font-size: 0.92em; font-weight: 480; color: var(--ash); }
 .recap-art { display: grid; place-items: center; block-size: 60px; }
 .recap-art svg { inline-size: 100%; block-size: 60px; }
 .recap-mark { display: grid; place-items: center; font-size: 2.3rem; font-stretch: 125%; font-weight: 800; line-height: 1; color: var(--volt); }

@@ -20,6 +20,13 @@ export function measuredText(o: GameObject): { dimension: string; detail?: strin
   return o.measured.toLowerCase().includes(o.dimension) ? { dimension: o.measured } : { dimension: title, detail: o.measured };
 }
 
+/** "Actual height", "Actual mass" */
+export function actualLabel(o: GameObject, kind: Quantity): string {
+  if (kind === 'mass') return 'Actual mass';
+  const said = measuredText(o).dimension.toLowerCase();
+  return `Actual ${said.split(/[ ,]/).includes(o.dimension) ? o.dimension : said}`;
+}
+
 /** "Spot on", "38% too long", "2.4 times too tall" */
 export function verdict(ratio: number, what: Dimension | 'mass'): string {
   const [more, less] = TOO[what];

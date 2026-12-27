@@ -63,11 +63,31 @@ function climb(steps: Step[], x: number, digits: number): Step {
 }
 
 /** The published figure itself, with its own unit and precision, or its conversion. */
-export function formatPublished(value: number, unit: string, meters: number, system: System): Shown {
-  if (system === 'imperial' && ['mm', 'cm', 'm', 'km', 'million km'].includes(unit)) return formatLength(meters, 'imperial', Math.max(3, Math.min(5, digitsOf(value))));
-  const plain: Record<string, string> = { ly: 'light-years', 'million ly': 'million light-years', 'billion ly': 'billion light-years', in: 'in', ft: 'ft' };
-  if (!(unit in TO_METERS) || ['in', 'ft', 'yd', 'mi', 'thou', 'solar radii'].includes(unit)) return formatLength(meters, system, Math.max(3, Math.min(5, digitsOf(value))));
+export function formatPublished(value: number, unit: string, meters: number, system: System, approx = false): Shown {
+  const metric = ['mm', 'cm', 'm', 'km', 'million km'].includes(unit);
+  if (!(unit in TO_METERS) || ['in', 'ft', 'yd', 'mi', 'thou', 'solar radii'].includes(unit) || (metric && system === 'imperial')) return convert(value, unit, meters, system, approx);
+  const plain: Record<string, string> = { ly: 'light-years', 'million ly': 'million light-years', 'billion ly': 'billion light-years' };
   return shown(value.toLocaleString('en-US', { maximumFractionDigits: 6 }), plain[unit] ?? unit);
+}
+
+/** Conversions stay as precise as the published figure: 330 m reads as 1,083 ft, but about 25 m as about 82 ft. */
+function convert(value: number, unit: string, meters: number, system: System, approx: boolean): Shown {
+  const steps = ladder(system);
+  // Heights and depths published in metres are always quoted in feet, never in miles.
+  const step = (unit === 'm' && meters >= 0.6096 && steps.find((s) => s[2] === 'ft')) || climb(steps, meters, 4);
+  const lead = Math.floor(Math.log10(meters / step[1]));
+  const decimals = String(value).split('.')[1]?.length ?? 0;
+  const finest = Math.floor(Math.log10(((TO_METERS[unit] ?? 1) * 10 ** -decimals) / step[1]));
+  const digits = approx ? Math.min(5, digitsOf(value)) : Math.min(lead - finest + 1, lead >= 2 ? lead + 1 : 4);
+  return inUnit(meters, step, Math.max(2, digits));
+}
+const inUnit = (meters: number, [, factor, unit]: Step, digits: number): Shown => shown(group(meters / factor, digits), unit);
+
+/** A guess in the unit of the real figure beside it, unless the two are worlds apart. */
+export function formatBeside(meters: number, unit: string, system: System): Shown {
+  const step = ladder(system).find((s) => s[2] === unit);
+  const x = step ? meters / step[1] : 0;
+  return step && x >= 0.01 && x < 1e5 ? inUnit(meters, step, 3) : formatLength(meters, system);
 }
 export const digitsOf = (value: number): number => String(value).replace(/^0?\.0*/, '').replace('.', '').replace(/0+$/, '').length || 1;
 

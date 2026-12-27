@@ -13,7 +13,7 @@ import type { Dataset, GameObject } from '../engine/types';
 import { formatPublished } from '../engine/units';
 import { sound } from '../lib/sound';
 import { useValue } from '../lib/value';
-import { measuredText, question, relation, verdict } from '../lib/words';
+import { actualLabel, measuredText, question, relation, verdict } from '../lib/words';
 import { Board, guessText, sizeText } from '../stage/board';
 import { Dial } from '../stage/Dial';
 import { StageCanvas } from '../stage/StageCanvas';
@@ -221,8 +221,7 @@ function Outcome({ data, round, reference, target, children }: { data: Dataset; 
   const score = round.score!;
   const mass = round.kind === 'mass';
   const ratio = mass ? score.ratio ** 3 : score.ratio;
-  const { dimension } = measuredText(target);
-  const range = !mass && target.range ? target.range.map((v) => formatPublished(v, target.unit, (v / target.value) * target.meters, system).text) : undefined;
+  const range = !mass && target.range ? target.range.map((v) => formatPublished(v, target.unit, (v / target.value) * target.meters, system, true).text) : undefined;
   return (
     <section className={`outcome ${score.tier}`} aria-label="Result">
       <div className="outcome-score">
@@ -232,8 +231,8 @@ function Outcome({ data, round, reference, target, children }: { data: Dataset; 
       </div>
       <div className="outcome-facts">
         <dl>
-          <div className="was"><dt>Your guess</dt><dd>{guessText(round.guess ?? 0, round.kind, system)}</dd></div>
-          <div className="is"><dt>{mass ? 'Actual mass' : `Actual ${dimension.toLowerCase().split(/[ ,]/).includes(target.dimension) ? target.dimension : dimension.toLowerCase()}`}</dt><dd>{sizeText(target, round.kind, system)}</dd></div>
+          <div className="was"><dt>Your guess</dt><dd>{guessText(round.guess ?? 0, round.kind, system, target)}</dd></div>
+          <div className="is"><dt>{actualLabel(target, round.kind)}</dt><dd>{sizeText(target, round.kind, system)}</dd></div>
         </dl>
         <p className="why">{round.why ?? `${target.name} is ${relation(mass ? target.kg! : target.meters, mass ? reference.kg! : reference.meters, round.kind)} ${reference.name}.`}</p>
         <p>{target.description}</p>
