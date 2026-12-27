@@ -10,7 +10,8 @@ export interface Source {
   id: string;
   title: string;
   publisher: string;
-  url: string;
+  /** missing for sources without a single web page, such as makers' data sheets */
+  url?: string;
 }
 
 /** One entry of the database, with its size already converted to metres. */
@@ -37,9 +38,12 @@ export interface GameObject {
   art: ArtRef;
   /** 3 = everybody knows it, 1 = a discovery */
   familiarity: 1 | 2 | 3;
-  /** kilograms, when a reliable figure exists */
+  /** published mass, where a reliable figure exists */
+  mass?: { value: number; unit: string; approx?: boolean };
+  /** the same mass in kilograms */
   kg?: number;
-  massNote?: string;
+  /** encyclopedia article for further reading */
+  wiki?: string;
 }
 
 /** A question about something that has no size to measure. */

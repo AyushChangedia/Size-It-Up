@@ -186,5 +186,8 @@
 {"id":"mit","title":"The Smoot, a unit of length","publisher":"Massachusetts Institute of Technology","url":"https://www.mit.edu/"},
 {"id":"ioc","title":"Olympic medals","publisher":"International Olympic Committee","url":"https://www.olympics.com/"},
 {"id":"artic","title":"Collection","publisher":"Art Institute of Chicago","url":"https://www.artic.edu/collection"},
-{"id":"worldheritagefr","title":"Site and collection information","publisher":"French Ministry of Culture","url":"https://www.culture.gouv.fr/"}
+{"id":"worldheritagefr","title":"Site and collection information","publisher":"French Ministry of Culture","url":"https://www.culture.gouv.fr/"},
+{"id":"iaea","title":"Nuclear data","publisher":"International Atomic Energy Agency","url":"https://www-nds.iaea.org/"},
+{"id":"ligo","title":"LIGO Laboratory","publisher":"Caltech and MIT","url":"https://www.ligo.caltech.edu/"},
+{"id":"otago","title":"Loch Ness environmental DNA study","publisher":"University of Otago","url":"https://www.otago.ac.nz/"}
 ]

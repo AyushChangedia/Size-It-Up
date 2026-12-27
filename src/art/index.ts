@@ -4,7 +4,6 @@ import * as nature from './builders/nature';
 import * as space from './builders/space';
 import * as structures from './builders/structures';
 import * as vehicles from './builders/vehicles';
-import glyphData from './glyphs.json';
 import type { Art, ArtRef, Params, Shape, Span } from './types';
 
 export type { Art, ArtRef, Params, Shape, Span } from './types';
@@ -28,7 +27,13 @@ interface Glyph {
   m?: Span;
   ms?: Record<string, Span>;
 }
-export const glyphs = glyphData as unknown as Record<string, Glyph>;
+/** Hand-drawn silhouettes. Loaded with the data to keep the program small. */
+export type Glyphs = Record<string, Glyph>;
+let glyphs: Glyphs = {};
+export const setGlyphs = (all: Glyphs): void => {
+  glyphs = all;
+  cache.clear();
+};
 
 /**
  * Outlines of real places: [width, height, path], longest side 1000. Two more
@@ -74,11 +79,12 @@ export function measuredSpan(art: Art, ref: ArtRef, dimension: Dimension): Span 
     const o = geo[ref.id as string];
     return [ref.ax as 'x' | 'y', o?.[3] ?? 0, o?.[4] ?? 1];
   }
-  const name = typeof ref === 'string' ? ref.split(':')[1] : (ref as Params).span;
+  const name = typeof ref === 'string' ? ref.split(':')[1] : ((ref as Params).at ?? (ref as Params).span);
   if (name && art.ms?.[name as string]) return art.ms[name as string];
   if (typeof ref !== 'string' && ref.ax) return [ref.ax as 'x' | 'y', 0, 1];
   if (art.ms?.[dimension]) return art.ms[dimension];
+  // Heights are upright and widths lie flat. A length may run either way, e.g. an egg standing on its end.
   const axis = dimension === 'height' || dimension === 'depth' ? 'y' : 'x';
-  if (art.m && (art.m[0] === axis || typeof ref !== 'string')) return art.m;
+  if (art.m && (art.m[0] === axis || dimension === 'length' || dimension === 'wingspan')) return art.m;
   return [axis, 0, 1];
 }

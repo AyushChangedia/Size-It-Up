@@ -317,6 +317,7 @@ export const rod = ({ a = 0.05, style = 'plain' }: P, id: string): Art => {
   const s: Shape[] = [];
   if (style === 'plain') s.push(['p', rect(0, 0, W, H, H / 2)]);
   else if (style === 'pipe') s.push(['p', rect(0, 0, W, H)], ['k', line(W * 0.02, 0, W * 0.02, H), H * 0.08], ['k', line(W * 0.98, 0, W * 0.98, H), H * 0.08], ['c', rect(0, H * 0.2, W, H * 0.14), 0.4]);
+  else if (style === 'strand') { const c = Math.min(60, Math.round(W / (H * 0.55))); s.push(['p', rect(0, 0, W, H)], ...range(c).map((i): Shape => ['k', `M${((i + 0.1) * W) / c} 0Q${((i + 0.75) * W) / c} ${H * 0.5} ${((i + 0.25) * W) / c} ${H}`, Math.max(1, H * 0.022)])); }
   else if (style === 'pencil') s.push(['p', `M0 0H${W * 0.05}V${H}H0zM${W * 0.058} 0H${W - H * 1.7}L${W} ${H / 2}L${W - H * 1.7} ${H}H${W * 0.058}z`], ['k', line(W * 0.06, H * 0.34, W - H * 1.7, H * 0.34), H * 0.06], ['k', line(W * 0.06, H * 0.67, W - H * 1.7, H * 0.67), H * 0.06], ['k', line(W - H * 0.55, 0, W - H * 0.55, H), H * 0.12]);
   else if (style === 'needle') s.push(['p', `M0 ${H / 2}Q0 0 ${W * 0.06} 0H${W * 0.7}L${W} ${H / 2}L${W * 0.7} ${H}H${W * 0.06}Q0 ${H} 0 ${H / 2}z`], ['c', ellipse(W * 0.045, H / 2, W * 0.028, H * 0.2), 1]);
   else if (style === 'nail') { const q = H * 0.42; s.push(['p', `M0 0H${W * 0.014}V${H}H0z`], ['p', `M${W * 0.014} ${H / 2 - q / 2}H${W * 0.95}L${W} ${H / 2}L${W * 0.95} ${H / 2 + q / 2}H${W * 0.014}z`]); }

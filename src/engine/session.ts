@@ -1,7 +1,7 @@
 import { History } from './history';
 import { findMatch, nextGap, planGaps, startingGuess, type Gap } from './matchmaker';
 import { MODES, type ModeId } from './modes';
-import { cryptoRng, pick, type Rng } from './rng';
+import { cryptoRng, pick, shuffle, type Rng } from './rng';
 import { conceptPoints, MAX_POINTS, scoreGuess, tierOf, type Score, type Tier } from './scoring';
 import { forget, load, save } from './store';
 import type { CategoryId, Dataset, GameObject } from './types';
@@ -21,6 +21,8 @@ export interface SizeRound {
 export interface ConceptRound {
   kind: 'concept';
   concept: string;
+  /** the order in which the answers are shown */
+  order: number[];
   choice?: number;
   points?: number;
 }
@@ -76,7 +78,7 @@ export class Game {
 
     const concept = this.conceptFor(s, n);
     if (concept) {
-      s.rounds.push({ kind: 'concept', concept });
+      s.rounds.push({ kind: 'concept', concept, order: shuffle(this.rng, [0, 1, 2, 3]) });
       this.history.addConcept(concept);
       this.persist(s);
       return s;

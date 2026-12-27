@@ -3,6 +3,10 @@
 import fs from 'node:fs';
 const G = 'game-icons', P = 'pinhead', T = 'temaki', F = 'fa7-solid', M = 'mdi', H = 'healthicons';
 const L = `
+mermaid G:mermaid
+horse-rider G:mounted-knight
+seated-king G:throne-king
+seated-figure G:throne-king {"sub":[-1,-2,-3]}
 ant G:ant {"rot":90,"m":["x",0.05,0.81]}
 armadillo G:armadillo
 bat G:bat

@@ -32,8 +32,8 @@ export const spans = {
   kidneys: { length: y(0, 0.81) }, 'heart-organ': { length: y(0.3, 1) }, lungs: { height: y(0.14, 1) },
   trex: { hip: up(0.36) }, spinosaurus: { sail: y(0, 0.5) }, dromaeosaur: { hip: up(0.27) },
   ladder: { up: y(0, 1) }, corn: { cob: y(0, 1) },
-  bat: { wingspan: x(0, 1) }, hummingbird: { length: x(0.28, 1) }, dove: { wingspan: x(0, 1) },
+  bat: { wingspan: x(0, 1), length: y(0, 1) }, hummingbird: { length: x(0.28, 1) }, dove: { wingspan: x(0, 1) },
   peacock: { total: x(0, 1) }, bicycle: { length: x(0, 1) }, frog: { body: y(0, 1) }, scorpion: { body: x(0, 1) },
   // Drawn upright, so their length runs from top to bottom.
-  ...Object.fromEntries('shuttlecock dart boxing-glove bowling-pin table-tennis-bat fish-hook corkscrew hammer sledgehammer pickaxe monkey-wrench katana paperclip bic-lighter saxophone tuba screw bow plunger spade slipper light-bulb shark-tooth trex-tooth seahorse test-tube egg pear tooth hand stapes tongue coco-de-mer'.split(' ').map((id) => [id, { length: y(0, 1) }])),
+  ...Object.fromEntries('shuttlecock dart boxing-glove bowling-pin table-tennis-bat fish-hook corkscrew hammer sledgehammer pickaxe monkey-wrench katana paperclip bic-lighter saxophone tuba screw bow plunger spade slipper light-bulb shark-tooth trex-tooth seahorse test-tube egg pear tooth hand stapes tongue coco-de-mer baby dna quartz-point'.split(' ').map((id) => [id, { length: y(0, 1) }])),
 };

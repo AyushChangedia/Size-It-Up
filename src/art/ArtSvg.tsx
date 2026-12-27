@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import type { Art } from './types';
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 
 /** The same drawing as SVG, for the library, results and buttons. */
 export const ArtSvg = memo(function ArtSvg({ art, ink = 'currentColor', paper = 'var(--paper, #141618)', className, title }: Props) {
+  const uid = useId();
   return (
     <svg className={className} viewBox={`0 0 ${art.w} ${art.h}`} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title} preserveAspectRatio="xMidYMid meet" overflow="visible">
       {art.s.map((s, i) => {
@@ -27,7 +28,7 @@ export const ArtSvg = memo(function ArtSvg({ art, ink = 'currentColor', paper = 
             return <path key={i} d={s[1]} fill="none" stroke={ink} strokeWidth={s[2]} opacity={s[3]} strokeLinecap="round" strokeLinejoin="round" />;
           case 'g': {
             const [, cx, cy, r, stops] = s;
-            const id = `glow-${Math.round(cx)}-${Math.round(r)}-${stops.length}`;
+            const id = `${uid}-${i}`;
             return (
               <g key={i}>
                 <radialGradient id={id} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={r}>

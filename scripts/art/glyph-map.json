@@ -1,4 +1,8 @@
 {
+"mermaid": ["game-icons","mermaid"],
+"horse-rider": ["game-icons","mounted-knight"],
+"seated-king": ["game-icons","throne-king"],
+"seated-figure": ["game-icons","throne-king",{"sub":[-1,-2,-3]}],
 "ant": ["game-icons","ant",{"rot":90,"m":["x",0.05,0.81]}],
 "armadillo": ["game-icons","armadillo"],
 "bat": ["game-icons","bat"],

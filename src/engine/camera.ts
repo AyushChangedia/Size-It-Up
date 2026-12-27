@@ -61,7 +61,9 @@ export function frame(st: Stage, reference: Body, refSize: number, target: Body,
   const t = extent(target, size);
   const fit = fitScale(st, r, t);
   const base = fitScale(st, r, extent(target, startSize)) * 0.56;
-  const zoomIn = clamp((refSize / size) ** 0.4, 1, 2.2);
+  // A shape that shrinks away leaves room: zoom in on the yardstick, up to most of the board.
+  const alone = fitScale(st, r, { w: 0, h: 0 }) * 0.8;
+  const zoomIn = clamp((refSize / size) ** 0.4, 1, Math.max(2.2, alone / base));
   const wanted = base * zoomIn;
   const scale = Math.min(fit, wanted);
   const gap = gapOf(st);

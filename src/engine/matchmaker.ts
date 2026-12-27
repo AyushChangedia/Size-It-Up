@@ -42,6 +42,14 @@ export interface MatchRequest {
 
 const FAMILIAR = [0, 0.42, 0.85, 1.15];
 
+/** "Titanic's side propeller" → "titanic": a thing should not meet its own parts by chance. */
+const roots = new Map<string, string>();
+function rootOf(name: string): string {
+  let r = roots.get(name);
+  if (r === undefined) roots.set(name, (r = name.split(/[,(]|['’]s\b/)[0].trim().toLowerCase()));
+  return r;
+}
+
 /**
  * Finds a comparison that was never shown on this device, made of two objects
  * that have not appeared in this session. Objects that were never seen come first.
@@ -73,23 +81,31 @@ export function findMatch(req: MatchRequest): Match {
     return at < 0 ? 1 : [0.18, 0.4, 0.6, 0.8][recent.length - 1 - at] ?? 1;
   };
 
-  // Categories are drawn first so that a big category cannot crowd out a small one.
-  const groups = new Map<string, GameObject[]>();
-  for (const o of free) groups.set(o.category, [...(groups.get(o.category) ?? []), o]);
-  const categories = [...groups.entries()].map(([id, list]) => ({ id, list, weight: Math.min(1, list.reduce((n, o) => n + fresh(o), 0) / 12) * novelty(list[0]) }));
+  // Categories are drawn first so that a big category cannot crowd out a small one,
+  // and big families inside a category (coins, countries) are toned down in the same way.
+  const byCategory = new Map<string, GameObject[]>();
+  const family = new Map<string, number>();
+  for (const o of free) {
+    const list = byCategory.get(o.category);
+    if (list) list.push(o);
+    else byCategory.set(o.category, [o]);
+    family.set(o.category + o.group, (family.get(o.category + o.group) ?? 0) + 1);
+  }
+  const rarity = (o: GameObject) => FAMILIAR[o.familiarity] / Math.sqrt(family.get(o.category + o.group) ?? 1);
+  const categories = [...byCategory.values()].map((list) => ({ list, weight: Math.min(1, list.reduce((n, o) => n + fresh(o), 0) / 12) * novelty(list[0]) }));
 
   const first = (): GameObject => {
     const c = weighted(rng, categories, (x) => x.weight) ?? pick(rng, categories);
-    return weighted(rng, c.list, (o) => fresh(o) * FAMILIAR[o.familiarity]) ?? pick(rng, c.list);
+    return weighted(rng, c.list, (o) => fresh(o) * rarity(o)) ?? pick(rng, c.list);
   };
   const partner = (a: GameObject, min: number, max: number, sameGroup: boolean): GameObject | undefined =>
     weighted(rng, free, (b) => {
       if (!allowed(a, b)) return 0;
       const g = gapOf(a, b);
       if (g < min || g > max || (!sameGroup && a.group === b.group)) return 0;
-      if (a.familiarity + b.familiarity < 3 && !sameGroup) return 0;
-      const crowd = groups.get(b.category)?.length ?? 1;
-      return fresh(b) * FAMILIAR[b.familiarity] * novelty(b) * (a.category === b.category ? 0.35 : 1) * (1 / Math.sqrt(crowd));
+      if (!sameGroup && (a.familiarity + b.familiarity < 3 || rootOf(a.name) === rootOf(b.name))) return 0;
+      const crowd = byCategory.get(b.category)?.length ?? 1;
+      return fresh(b) * rarity(b) * novelty(b) * (a.category === b.category ? 0.35 : 1) / Math.sqrt(crowd);
     });
 
   const [min, max] = GAPS[req.gap];

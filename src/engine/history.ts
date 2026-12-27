@@ -6,10 +6,15 @@ const LIMIT = 40_000;
 
 /** Short stable code for an object id (FNV-1a). The build checks that codes never collide. */
 export function code(id: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193);
-  return (h >>> 0).toString(36);
+  let c = codes.get(id);
+  if (!c) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193);
+    codes.set(id, (c = (h >>> 0).toString(36)));
+  }
+  return c;
 }
+const codes = new Map<string, string>();
 export const pairKey = (a: string, b: string): string => {
   const [x, y] = [code(a), code(b)];
   return x < y ? `${x}.${y}` : `${y}.${x}`;
