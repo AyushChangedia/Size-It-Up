@@ -1,0 +1,87 @@
+/** Every length is held in metres and every mass in kilograms. */
+export const AU = 149_597_870_700;
+export const LIGHT_YEAR = 9_460_730_472_580_800;
+
+export const TO_METERS: Record<string, number> = {
+  fm: 1e-15, pm: 1e-12, nm: 1e-9, µm: 1e-6, mm: 1e-3, cm: 1e-2, m: 1, km: 1e3,
+  'million km': 1e9, 'billion km': 1e12, AU, ly: LIGHT_YEAR, 'million ly': LIGHT_YEAR * 1e6, 'billion ly': LIGHT_YEAR * 1e9,
+  'solar radii': 6.957e8,
+  in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344, thou: 2.54e-5,
+};
+export const TO_KG: Record<string, number> = { µg: 1e-9, mg: 1e-6, g: 1e-3, kg: 1, t: 1e3, lb: 0.45359237, oz: 0.028349523125 };
+
+export type System = 'metric' | 'imperial';
+
+const METRIC: [min: number, factor: number, unit: string][] = [
+  [0, 1e-15, 'fm'], [1e-12, 1e-12, 'pm'], [1e-9, 1e-9, 'nm'], [1e-6, 1e-6, 'µm'], [1e-3, 1e-3, 'mm'], [1e-2, 1e-2, 'cm'], [1, 1, 'm'], [1e3, 1e3, 'km'],
+];
+const IMPERIAL: [number, number, string][] = [
+  [0, 1e-15, 'fm'], [1e-12, 1e-12, 'pm'], [1e-9, 1e-9, 'nm'], [1e-6, 1e-6, 'µm'], [1e-3, 1e-3, 'mm'], [2.54e-3, 0.0254, 'in'], [0.6096, 0.3048, 'ft'], [1609.344, 1609.344, 'mi'],
+];
+const COSMIC: [number, number, string][] = [
+  [0.1 * LIGHT_YEAR, LIGHT_YEAR, 'light-years'],
+  [1e6 * LIGHT_YEAR, 1e6 * LIGHT_YEAR, 'million light-years'],
+  [1e9 * LIGHT_YEAR, 1e9 * LIGHT_YEAR, 'billion light-years'],
+];
+const BIG_METRIC: [number, number, string][] = [[1e9, 1e9, 'million km'], [2 * AU, AU, 'AU'], ...COSMIC];
+const BIG_IMPERIAL: [number, number, string][] = [[1e6 * 1609.344, 1e6 * 1609.344, 'million mi'], [2 * AU, AU, 'AU'], ...COSMIC];
+
+const ladder = (system: System) => (system === 'metric' ? [...METRIC, ...BIG_METRIC] : [...IMPERIAL, ...BIG_IMPERIAL]);
+
+/** Round to significant digits without floating-point noise. */
+export const sig = (x: number, digits = 3): number => (x === 0 || !Number.isFinite(x) ? 0 : Number(x.toPrecision(digits)));
+
+const group = (x: number, digits: number): string => {
+  const v = sig(x, digits);
+  const decimals = Math.max(0, digits - 1 - Math.floor(Math.log10(Math.abs(v) || 1)));
+  return v.toLocaleString('en-US', { maximumFractionDigits: Math.min(20, decimals) });
+};
+
+export interface Shown {
+  value: string;
+  unit: string;
+  text: string;
+}
+const shown = (value: string, unit: string): Shown => ({ value, unit, text: `${value} ${unit}` });
+
+/** "24 m", "9.4 µm", "105,700 light-years": a friendly size with `digits` significant digits. */
+export function formatLength(meters: number, system: System = 'metric', digits = 3): Shown {
+  if (!(meters > 0)) return shown('0', 'm');
+  const steps = ladder(system);
+  // Round first so 0.9996 m reads as 1 m and not 100 cm.
+  const m = sig(meters, digits);
+  let step = steps[0];
+  for (const s of steps) if (m >= s[0] * (1 - 1e-12)) step = s;
+  return shown(group(meters / step[1], digits), step[2]);
+}
+
+/** The published figure itself, with its own unit and precision, or its conversion. */
+export function formatPublished(value: number, unit: string, meters: number, system: System): Shown {
+  if (system === 'imperial' && ['mm', 'cm', 'm', 'km', 'million km'].includes(unit)) return formatLength(meters, 'imperial', Math.max(3, Math.min(5, digitsOf(value))));
+  const plain: Record<string, string> = { ly: 'light-years', 'million ly': 'million light-years', 'billion ly': 'billion light-years', in: 'in', ft: 'ft' };
+  if (!(unit in TO_METERS) || ['in', 'ft', 'yd', 'mi', 'thou', 'solar radii'].includes(unit)) return formatLength(meters, system, Math.max(3, Math.min(5, digitsOf(value))));
+  return shown(value.toLocaleString('en-US', { maximumFractionDigits: 6 }), plain[unit] ?? unit);
+}
+export const digitsOf = (value: number): number => String(value).replace(/^0?\.0*/, '').replace('.', '').replace(/0+$/, '').length || 1;
+
+export function formatMass(kg: number, system: System = 'metric', digits = 3): Shown {
+  const metric: [number, number, string][] = [[0, 1e-9, 'µg'], [1e-6, 1e-6, 'mg'], [1e-3, 1e-3, 'g'], [1, 1, 'kg'], [1e3, 1e3, 'tonnes'], [1e9, 1e9, 'million tonnes'], [1e12, 1e12, 'billion tonnes']];
+  const imperial: [number, number, string][] = [[0, 1e-9, 'µg'], [1e-6, 1e-6, 'mg'], [1e-3, 1e-3, 'g'], [0.0142, 0.028349523125, 'oz'], [0.45359237, 0.45359237, 'lb'], [1814.36948, 907.18474, 'US tons'], [907.18474e6, 907.18474e6, 'million US tons'], [907.18474e9, 907.18474e9, 'billion US tons']];
+  let step = (system === 'metric' ? metric : imperial)[0];
+  const k = sig(kg, digits);
+  for (const s of system === 'metric' ? metric : imperial) if (k >= s[0] * (1 - 1e-12)) step = s;
+  return shown(group(kg / step[1], digits), step[2]);
+}
+
+/** Edge of a cube of water with this mass: how Weigh-In draws a weight. */
+export const waterCubeEdge = (kg: number): number => Math.cbrt(kg / 1000);
+export const waterCubeMass = (edge: number): number => 1000 * edge ** 3;
+
+/** "4.6 times", "about 12,000 times" */
+export function formatRatio(r: number): string {
+  if (r < 1) return formatRatio(1 / r);
+  if (r < 1.005) return '1';
+  const named: [number, string][] = [[1e24, 'septillion'], [1e21, 'sextillion'], [1e18, 'quintillion'], [1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
+  for (const [n, word] of named) if (r >= n * 0.9995) return `${group(r / n, 2)} ${word}`;
+  return group(r, 2);
+}

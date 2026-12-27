@@ -265,6 +265,7 @@ electric-guitar G:guitar {"rot":45}
 acoustic-guitar M:guitar-acoustic {"rot":45}
 guitar-pick M:guitar-pick
 violin G:violin {"rot":45}
+cello G:violin {"rot":315}
 trumpet M:trumpet
 trombone G:trombone {"rot":-45}
 saxophone G:saxophone
@@ -305,8 +306,8 @@ baseball-glove G:baseball-glove
 hockey-stick P:field-hockey-stick {"rot":-45}
 dart G:dart {"rot":45}
 arrow P:archery-arrow {"rot":45}
-bow P:archery-bow
-banana P:banana
+bow P:archery-bow {"rot":45}
+banana P:banana {"rot":307}
 apple P:apple
 strawberry G:strawberry
 pineapple M:fruit-pineapple
@@ -399,7 +400,7 @@ microscope G:microscope
 flask G:erlenmeyer
 round-flask G:round-bottom-flask
 test-tube M:test-tube
-syringe G:syringe {"rot":45}
+syringe G:syringe {"rot":90}
 thermometer G:medical-thermometer {"rot":45}
 magnet G:magnet {"rot":45}
 stethoscope G:stethoscope
@@ -436,7 +437,7 @@ golf-flag G:golf-flag
 shuttlecock G:shuttlecock
 curling-stone P:curling-stone
 golf-cart P:golf-cart
-dumbbell P:dumbbell
+dumbbell P:dumbbell {"rot":45}
 barbell P:barbell
 traffic-cone G:traffic-cone
 traffic-light F:traffic-light
@@ -692,7 +693,7 @@ sewing-machine G:sewing-machine
 spinning-wheel G:spinning-wheel
 rake G:rake {"rot":-45}
 shovel F:trowel {"rot":45}
-spade G:spade {"rot":45}
+spade G:spade {"rot":0}
 wheelbarrow G:wheelbarrow
 lawn-mower M:mower
 shopping-cart M:cart
@@ -704,7 +705,7 @@ beer-mug F:beer-mug-empty
 pint P:pint-glass
 coat-hanger G:hanger
 pillow G:pillow
-plunger G:plunger
+plunger G:plunger {"rot":315}
 
 shower G:shower
 `;

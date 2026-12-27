@@ -1,0 +1,233 @@
+import earth from '../earth.json';
+import { band, circle, ellipse, line, ngon, poly, seeded, smooth, translate, type Pt } from '../path';
+import type { Art, Shape } from '../types';
+
+type P = Record<string, any>;
+const range = (n: number) => Array.from({ length: Math.max(0, n) }, (_, i) => i);
+const R = 500;
+
+const craters = (id: string, n: number, big = 0.14): Shape[] => {
+  const r = seeded(id);
+  const out: Shape[] = [];
+  const placed: [number, number, number][] = [];
+  for (let t = 0; out.length < n && t < n * 14; t++) {
+    const q = R * (0.022 + big * r() ** 2.6);
+    const d = Math.sqrt(r()) * (R * 0.93 - q);
+    const a = r() * Math.PI * 2;
+    const [x, y] = [R + d * Math.cos(a), R + d * Math.sin(a)];
+    if (placed.some(([px, py, pq]) => Math.hypot(px - x, py - y) < pq + q + 6)) continue;
+    placed.push([x, y, q]);
+    out.push(['c', circle(x, y, q), 0.4 + r() * 0.25]);
+  }
+  return out;
+};
+
+/** Planets, moons and dwarf planets. */
+export const planet = ({ style = 'cratered', ring = 0, bands, n = 16, view = 'afro' }: P, id: string): Art => {
+  const r = seeded(id);
+  const s: Shape[] = [];
+  const body: Shape = ['p', circle(R, R, R)];
+  const over: Shape[] = [];
+  if (style === 'cratered') over.push(...craters(id, n));
+  else if (style === 'earth') over.push(['c', circle(R, R, R * 0.985), 0.62], ['p', (earth as Record<string, string>)[view]]);
+  else if (style === 'banded') { const q: Pt[] = bands ?? [[-0.72, -0.58], [-0.4, -0.2], [0.08, 0.2], [0.44, 0.5], [0.72, 0.84]]; q.forEach(([a, b]) => over.push(['c', band(R, R, R, a, b), 0.62])); if (id.includes('jupiter')) over.push(['p', ellipse(R * 1.4, R * 1.3, 92, 56)], ['k', ellipse(R * 1.4, R * 1.3, 92, 56), 12]); }
+  else if (style === 'smooth') over.push(['c', band(R, R, R, -0.34, -0.26), 0.3], ['c', band(R, R, R, 0.3, 0.42), 0.26]);
+  else if (style === 'cloudy') range(5).forEach((i) => { const y = R * (0.4 + i * 0.3); over.push(['k', `M${R * 0.25} ${y + 40}Q${R * 0.7} ${y - 60} ${R} ${y}T${R * 1.75} ${y - 30}`, 26 - i * 2]); });
+  else if (style === 'mars') over.push(['c', ellipse(R, 34, 150, 34), 1], ['c', smooth([[R * 0.35, R * 1.1], [R * 0.8, R * 0.95], [R * 1.25, R * 1.12], [R * 1.6, R * 1.05], [R * 1.5, R * 1.3], [R * 1.05, R * 1.32], [R * 0.6, R * 1.36]]), 0.42], ['c', circle(R * 1.35, R * 0.62, 40), 0.35], ['c', circle(R * 0.6, R * 0.62, 26), 0.35]);
+  else if (style === 'moon') over.push(['c', smooth([[R * 0.55, R * 0.5], [R * 0.95, R * 0.36], [R * 1.2, R * 0.6], [R * 1.05, R * 0.9], [R * 0.6, R * 1.05], [R * 0.4, R * 0.8]]), 0.5], ['c', ellipse(R * 1.42, R * 0.78, 95, 78), 0.5], ['c', ellipse(R * 1.6, R * 1.12, 50, 66), 0.42], ['c', circle(R * 0.9, R * 1.62, 34), 0.6], ...craters(id, 7, 0.05));
+  else if (style === 'cracked') { over.push(...range(9).map((): Shape => { const a = r() * 6.28; const b = a + 1.8 + r() * 1.6; return ['k', `M${R + R * 0.98 * Math.cos(a)} ${R + R * 0.98 * Math.sin(a)}Q${R + R * (r() - 0.5)} ${R + R * (r() - 0.5)} ${R + R * 0.98 * Math.cos(b)} ${R + R * 0.98 * Math.sin(b)}`, 7 + r() * 9]; })); }
+  else if (style === 'spotted') over.push(...craters(id, n, 0.07));
+  else if (style === 'heart') over.push(['c', `M${R * 1.0} ${R * 1.02}C${R * 0.72} ${R * 0.72} ${R * 0.62} ${R * 1.22} ${R * 1.06} ${R * 1.62}C${R * 1.62} ${R * 1.3} ${R * 1.56} ${R * 0.74} ${R * 1.0} ${R * 1.02}z`, 0.55], ['c', smooth([[R * 0.12, R * 1.0], [R * 0.5, R * 0.98], [R * 0.62, R * 1.2], [R * 0.4, R * 1.36], [R * 0.16, R * 1.25]]), 0.35]);
+  else if (style === 'deathstar') over.push(['k', line(0, R, R * 2, R), 14], ['c', circle(R * 1.36, R * 0.52, 120), 0.75], ['p', circle(R * 1.36, R * 0.52, 26)]);
+  if (!ring) return { w: 2 * R, h: 2 * R, s: [body, ...over], ms: { diameter: ['x', 0, 1] } };
+  const W = 2 * R * ring;
+  const cx = W / 2;
+  const tilt = 0.2;
+  const rx = W / 2;
+  const half = (q: number, up: boolean) => `M${cx - rx * q} ${R}A${rx * q} ${rx * q * tilt} 0 0 ${up ? 1 : 0} ${cx + rx * q} ${R}`;
+  const shift = (sh: Shape): Shape => (sh[0] === 'p' || sh[0] === 'c' || sh[0] === 'k' ? ([sh[0], moveX(sh[1] as string, cx - R), ...sh.slice(2)] as unknown as Shape) : sh);
+  const thick = rx * (ring > 2 ? 0.13 : 0.03);
+  s.push(['s', half(0.93, true), thick, 0.75], shift(body), ...over.map(shift), ['k', half(0.93, false), thick * 1.5], ['s', half(0.93, false), thick], ['s', half(0.75, false), thick * 0.7, 0.6]);
+  return { w: W, h: 2 * R, s, ms: { diameter: ['x', (cx - R) / W, (cx + R) / W], ring: ['x', 0, 1] } };
+};
+
+/** Shift path data horizontally (absolute M/L/H/A/C/Q commands produced by the helpers here). */
+function moveX(d: string, dx: number): string {
+  return d.replace(/([MLHVCQTAz])([^MLHVCQTAz]*)/g, (_, c: string, rest: string) => {
+    const v = (rest.match(/-?[\d.]+/g) ?? []).map(Number);
+    if (c === 'z' || c === 'V' || !v.length) return c + rest;
+    if (c === 'H') return `H${v[0] + dx}`;
+    if (c === 'A') return `A${v.map((n, i) => (i % 7 === 5 ? n + dx : n)).join(' ')}`;
+    return c + v.map((n, i) => (i % 2 ? n : n + dx)).join(' ');
+  });
+}
+export { translate };
+
+/** Stars: the measured diameter is the solid disc; the glow is decoration. */
+export const star = ({ style = 'plain', glow = 1.22 }: P, id: string): Art => {
+  const W = 1000 * glow;
+  const c = W / 2;
+  const r = seeded(id);
+  const s: Shape[] = [['g', c, c, c, [[0.6, 0.42], [0.8, 0.16], [1, 0]]], ['p', circle(c, c, 500)]];
+  if (style === 'sun') s.push(['c', circle(c * 0.8, c * 0.78, 20), 0.6], ['c', circle(c * 0.86, c * 0.83, 11), 0.6], ['c', circle(c * 1.25, c * 1.2, 17), 0.6], ['c', circle(c * 1.31, c * 1.17, 9), 0.6]);
+  else if (style === 'giant') range(9).forEach(() => s.push(['c', ellipse(c + (r() - 0.5) * 620, c + (r() - 0.5) * 620, 50 + r() * 70, 36 + r() * 40, r() * 180), 0.16]));
+  else if (style === 'neutron') s.push(['s', `M${c} 0V${c - 505}M${c} ${c + 505}V${W}`, 34, 0.7], ['k', ellipse(c, c, 330, 90, -24), 9]);
+  else if (style === 'brown') for (const y of [-0.5, -0.12, 0.3, 0.62]) s.push(['c', band(c, c, 500, y, y + 0.13), 0.35]);
+  const a = (c - 500) / W;
+  return { w: W, h: W, s, m: ['x', a, 1 - a] };
+};
+
+/** Black holes: the measured diameter is the event horizon (dark disc). */
+export const blackhole = (): Art => {
+  const W = 1700;
+  const H = 1180;
+  const [x, y] = [W / 2, H / 2];
+  return {
+    w: W, h: H, m: ['x', (x - 400) / W, (x + 400) / W],
+    s: [['g', x, y, 590, [[0.62, 0], [0.7, 0.5], [0.86, 0.12], [1, 0]]], ['s', circle(x, y, 440), 44], ['s', `M${x - 420} ${y - 40}C${x - 1000} ${y + 130} ${x + 1000} ${y + 130} ${x + 420} ${y - 40}`, 40], ['s', `M${x - 470} ${y + 30}C${x - 1080} ${y + 190} ${x + 1080} ${y + 190} ${x + 470} ${y + 30}`, 16, 0.7]],
+  };
+};
+
+/** Galaxies. `type`: spiral | barred | elliptical | irregular | edge | ring | lens. */
+export const galaxy = ({ type = 'spiral', arms = 2, tilt = 0.62, turns = 0.9 }: P, id: string): Art => {
+  const r = seeded(id);
+  const W = 1000;
+  const H = type === 'edge' ? 190 : Math.max(230, W * tilt);
+  const [cx, cy] = [W / 2, H / 2];
+  const s: Shape[] = [];
+  const dot = (x: number, y: number, q: number) => void s.push(['p', circle(x, y, q)]);
+  if (type === 'elliptical') {
+    range(6).forEach((i) => s.push(['p', ellipse(cx, cy, (W / 2) * (1 - i * 0.16), (H / 2) * (1 - i * 0.16)), '', 0.16 + i * 0.09]));
+    range(26).forEach(() => { const a = r() * 6.28; const q = 0.35 + r() * 0.6; s.push(['c', circle(cx + (W / 2) * q * Math.cos(a), cy + (H / 2) * q * Math.sin(a), 3 + r() * 4), 0.6]); });
+  } else if (type === 'edge') {
+    s.push(['p', `M0 ${cy}Q${W * 0.3} ${cy - H * 0.2} ${W * 0.38} ${cy - H * 0.24}Q${cx} ${-H * 0.16} ${W * 0.62} ${cy - H * 0.24}Q${W * 0.7} ${cy - H * 0.2} ${W} ${cy}Q${W * 0.7} ${cy + H * 0.2} ${W * 0.62} ${cy + H * 0.24}Q${cx} ${H * 1.16} ${W * 0.38} ${cy + H * 0.24}Q${W * 0.3} ${cy + H * 0.2} 0 ${cy}z`], ['k', `M${W * 0.04} ${cy}H${W * 0.96}`, 11], ['k', `M${W * 0.2} ${cy + 9}Q${W * 0.5} ${cy + 3} ${W * 0.8} ${cy + 11}`, 5]);
+  } else if (type === 'irregular') {
+    const pts: Pt[] = range(11).map((i) => { const a = (i / 11) * 6.283; const q = 0.55 + r() * 0.45; return [cx + (W / 2) * q * Math.cos(a), cy + (H / 2) * q * Math.sin(a)]; });
+    s.push(['p', smooth(pts), '', 0.35], ['p', ellipse(cx * (0.86 + r() * 0.2), cy, W * 0.24, H * 0.13, -18), '', 0.8]);
+    range(60).forEach(() => { const a = r() * 6.28; const q = r() ** 0.7 * 0.86; dot(cx + (W / 2) * q * Math.cos(a), cy + (H / 2) * q * Math.sin(a), 3 + r() * 9); });
+    s.push(['s', 'M0 0', 1], ['p', circle(4, cy, 4)], ['p', circle(W - 4, cy * 0.9, 4)]);
+  } else if (type === 'ring') {
+    s.push(['s', ellipse(cx, cy, W / 2 - 42, H / 2 - 34), 66, 0.9], ['p', ellipse(cx, cy, W * 0.13, H * 0.13)]);
+    range(40).forEach(() => { const a = r() * 6.28; s.push(['c', circle(cx + (W / 2 - 42) * Math.cos(a), cy + (H / 2 - 34) * Math.sin(a), 4 + r() * 8), 0.8]); });
+  } else {
+    const barred = type === 'barred';
+    s.push(['p', ellipse(cx, cy, W * 0.47, H * 0.47), '', 0.12]);
+    const r0 = barred ? 0.24 : 0.09;
+    range(arms).forEach((a) => {
+      const base = (a / arms) * Math.PI * 2 + (barred ? 0 : r() * 0.2);
+      const out: Pt[] = [];
+      const inn: Pt[] = [];
+      range(27).forEach((i) => { const t = i / 26; const q = r0 + (0.995 - r0) * t; const th = base + turns * Math.PI * 2 * (Math.log(q / r0) / Math.log(1 / r0)); const wd = 0.085 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.14)) + 0.006; out.push([cx + (W / 2) * Math.min(1, q) * Math.cos(th), cy + (H / 2) * Math.min(1, q) * Math.sin(th)]); inn.unshift([cx + (W / 2) * (q - wd * 1.5) * Math.cos(th), cy + (H / 2) * (q - wd * 1.5) * Math.sin(th)]); });
+      s.push(['p', smooth([...out, ...inn], true, 0.12)]);
+      range(14).forEach(() => { const t = 0.2 + r() * 0.78; const q = r0 + (1 - r0) * t; const th = base + turns * Math.PI * 2 * (Math.log(q / r0) / Math.log(1 / r0)) + 0.16; dot(cx + (W / 2) * q * 0.95 * Math.cos(th), cy + (H / 2) * q * 0.95 * Math.sin(th), 3 + r() * 6); });
+    });
+    if (barred) s.push(['p', ellipse(cx, cy, W * 0.15, H * 0.045)]);
+    s.push(['p', ellipse(cx, cy, W * 0.085, H * (barred ? 0.085 : 0.1))]);
+  }
+  return { w: W, h: H, s, m: ['x', 0, 1] };
+};
+
+/** Nebulae: soft clouds. `style`: cloud | shell | pillar | hourglass. */
+export const nebula = ({ style = 'cloud', a = 0.8 }: P, id: string): Art => {
+  const r = seeded(id);
+  const W = 1000;
+  const H = W * a;
+  const s: Shape[] = [];
+  const blob = (cx: number, cy: number, rx: number, ry: number, n: number, rough: number): string => smooth(range(n).map((i): Pt => { const t = (i / n) * 6.283; const q = 1 - rough * r(); return [cx + rx * q * Math.cos(t), cy + ry * q * Math.sin(t)]; }));
+  if (style === 'shell') {
+    s.push(['p', ellipse(W / 2, H / 2, W / 2, H / 2), '', 0.24], ['s', ellipse(W / 2, H / 2, W * 0.42, H * 0.42), W * 0.075, 0.8], ['s', ellipse(W / 2, H / 2, W * 0.29, H * 0.27), 14, 0.55], ['p', circle(W / 2, H / 2, 14)]);
+    range(28).forEach((i) => { const t = (i / 28) * 6.283; s.push(['s', line(W / 2 + W * 0.3 * Math.cos(t), H / 2 + H * 0.3 * Math.sin(t), W / 2 + W * 0.49 * Math.cos(t), H / 2 + H * 0.49 * Math.sin(t)), 4, 0.5]); });
+  } else if (style === 'hourglass') s.push(['p', `M0 ${H * 0.1}Q${W * 0.3} ${H * 0.2} ${W * 0.47} ${H * 0.47}V${H * 0.53}Q${W * 0.3} ${H * 0.8} 0 ${H * 0.9}Q${W * 0.1} ${H / 2} 0 ${H * 0.1}z`, '', 0.75], ['p', `M${W} ${H * 0.1}Q${W * 0.7} ${H * 0.2} ${W * 0.53} ${H * 0.47}V${H * 0.53}Q${W * 0.7} ${H * 0.8} ${W} ${H * 0.9}Q${W * 0.9} ${H / 2} ${W} ${H * 0.1}z`, '', 0.75], ['p', circle(W / 2, H / 2, 24)]);
+  else if (style === 'pillar') s.push(['p', smooth([[W * 0.2, H], [W * 0.24, H * 0.6], [W * 0.14, H * 0.3], [W * 0.24, H * 0.02], [W * 0.4, H * 0.1], [W * 0.42, H * 0.5], [W * 0.5, H * 0.66], [W * 0.52, H * 0.34], [W * 0.62, H * 0.26], [W * 0.68, H * 0.44], [W * 0.68, H * 0.74], [W * 0.76, H * 0.6], [W * 0.84, H * 0.62], [W * 0.84, H]], true, 0.14)], ['p', circle(W * 0.05, H * 0.2, 7)], ['p', circle(W * 0.93, H * 0.12, 9)]);
+  else {
+    s.push(['p', blob(W / 2, H / 2, W / 2, H / 2, 15, 0.24), '', 0.3], ['p', blob(W * 0.52, H * 0.5, W * 0.38, H * 0.37, 12, 0.35), '', 0.38], ['p', blob(W * 0.46, H * 0.48, W * 0.22, H * 0.2, 9, 0.4), '', 0.6], ['p', circle(3, H * 0.52, 3)], ['p', circle(W - 3, H * 0.46, 3)]);
+    s.push(['c', blob(W * 0.62, H * 0.42, W * 0.08, H * 0.12, 8, 0.5), 0.75]);
+    range(24).forEach(() => s.push(['p', circle(W * (0.12 + r() * 0.76), H * (0.15 + r() * 0.7), 3 + r() * 6)]));
+  }
+  return { w: W, h: H, s, m: ['x', 0, 1] };
+};
+
+/** Star clusters, galaxy clusters, superclusters and the cosmic web. */
+export const cluster = ({ style = 'globular', n = 220 }: P, id: string): Art => {
+  const r = seeded(id);
+  const s: Shape[] = [];
+  const c = 500;
+  if (style === 'web') {
+    const nodes: Pt[] = range(34).map(() => { const a = r() * 6.283; const q = Math.sqrt(r()) * 470; return [c + q * Math.cos(a), c + q * Math.sin(a)]; });
+    nodes.forEach((p, i) => nodes.map((q, j): [number, number] => [Math.hypot(p[0] - q[0], p[1] - q[1]), j]).filter(([d, j]) => j !== i && d > 0).sort((u, v) => u[0] - v[0]).slice(0, 3).forEach(([, j]) => s.push(['s', line(p[0], p[1], nodes[j][0], nodes[j][1]), 5, 0.4])));
+    nodes.forEach(([x, y]) => s.push(['p', circle(x, y, 7 + r() * 13)]));
+    s.push(['s', circle(c, c, 494), 8, 0.7]);
+  } else if (style === 'wall') {
+    const H = 300;
+    const mid = (x: number) => H / 2 + 70 * Math.sin(x / 150) * (0.4 + 0.6 * Math.sin(x / 320));
+    range(n).forEach((i) => { const x = i === 0 ? 7 : i === 1 ? 993 : r() * 986 + 7; const y = mid(x) + (r() + r() - 1) * 85; const z = 4 + r() * 9; s.push(['p', ellipse(x, Math.max(z, Math.min(H - z, y)), i < 2 ? 7 : z * 1.4, z * 0.6, i < 2 ? 0 : r() * 180)]); });
+    return { w: 1000, h: H, s, m: ['x', 0, 1] };
+  } else {
+    const tight = style === 'globular' ? 2.1 : 0.9;
+    range(n).forEach(() => {
+      const a = r() * 6.283;
+      const q = r() ** tight * 488;
+      const z = style === 'galaxies' ? 5 + r() * 15 : 3 + r() * 7;
+      const [x, y] = [c + q * Math.cos(a), c + q * Math.sin(a)];
+      s.push(['p', style === 'galaxies' ? ellipse(x, y, z * 1.5, z * 0.55, r() * 180) : circle(x, y, z)]);
+    });
+    if (style === 'globular') s.push(['p', circle(c, c, 60)]);
+    s.push(['p', circle(6, c, 6)], ['p', circle(994, c, 6)]);
+  }
+  return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
+};
+
+/** Asteroids and comet nuclei: lumpy, optionally two-lobed. `a` = short ÷ long axis. */
+export const asteroid = ({ a = 0.7, style = 'rock' }: P, id: string): Art => {
+  const r = seeded(id);
+  const W = 1000;
+  const H = W * a;
+  const s: Shape[] = [];
+  const lump = (cx: number, cy: number, rx: number, ry: number, n = 13, q = 0.13): string => { const p: Pt[] = range(n).map((i) => { const t = (i / n) * 6.283; const k = i === 0 || i === Math.floor(n / 2) ? 1 : 1 - q * r(); return [cx + rx * k * Math.cos(t), cy + ry * k * Math.sin(t)]; }); return smooth(p); };
+  if (style === 'lobed') s.push(['p', lump(W * 0.31, H * 0.5, W * 0.31, H * 0.48)], ['p', lump(W * 0.76, H * 0.5, W * 0.24, H * 0.36)], ['p', ellipse(W * 0.56, H * 0.5, W * 0.12, H * 0.2)]);
+  else if (style === 'bone') s.push(['p', smooth([[0, H * 0.45], [W * 0.08, H * 0.08], [W * 0.24, H * 0.05], [W * 0.4, H * 0.3], [W * 0.62, H * 0.28], [W * 0.78, H * 0.04], [W * 0.94, H * 0.1], [W, H * 0.5], [W * 0.92, H * 0.92], [W * 0.76, H * 0.96], [W * 0.6, H * 0.72], [W * 0.4, H * 0.74], [W * 0.24, H * 0.96], [W * 0.07, H * 0.9]])]);
+  else if (style === 'top') s.push(['p', smooth([[W * 0.5, 0], [W * 0.72, H * 0.12], [W * 0.95, H * 0.42], [W, H * 0.5], [W * 0.95, H * 0.58], [W * 0.72, H * 0.88], [W * 0.5, H], [W * 0.28, H * 0.88], [W * 0.05, H * 0.58], [0, H * 0.5], [W * 0.05, H * 0.42], [W * 0.28, H * 0.12]], true, 0.12)]);
+  else s.push(['p', lump(W / 2, H / 2, W / 2, H / 2)]);
+  range(9).forEach(() => { const t = r() * 6.283; const q = r() * 0.62; const z = 14 + r() ** 2 * H * 0.13; s.push(['c', ellipse(W / 2 + (W / 2) * q * Math.cos(t), H / 2 + (H / 2) * q * Math.sin(t) * 0.86, z, z * 0.78), 0.5]); });
+  return { w: W, h: H, s, m: ['x', 0, 1] };
+};
+
+export const comet = ({ part = 'tail' }: P): Art => {
+  const W = 1000;
+  const H = 260;
+  const s: Shape[] = [['p', `M0 ${H * 0.1}Q${W * 0.5} ${H * 0.2} ${W * 0.93} ${H * 0.62}Q${W * 0.98} ${H * 0.7} ${W * 0.93} ${H * 0.86}Q${W * 0.5} ${H * 0.8} 0 ${H * 0.62}z`, '', 0.35], ['p', `M0 ${H * 0.42}Q${W * 0.5} ${H * 0.46} ${W * 0.94} ${H * 0.68}Q${W * 0.96} ${H * 0.76} ${W * 0.93} ${H * 0.82}Q${W * 0.5} ${H * 0.66} 0 ${H * 0.52}z`, '', 0.6], ['g', W * 0.95, H * 0.75, 70, [[0.3, 0.7], [1, 0]]], ['p', circle(W * 0.95, H * 0.75, 27)]];
+  if (part === 'coma') return { w: 1000, h: 1000, s: [['g', 500, 500, 500, [[0, 0.9], [0.35, 0.5], [0.97, 0.16], [1, 0]]], ['s', circle(500, 500, 494), 8, 0.6], ['p', circle(500, 500, 34)]], m: ['x', 0, 1] };
+  return { w: W, h: H, s, m: ['x', 0, 1] };
+};
+
+/** An orbit, a belt or a planetary system seen from above. */
+export const orbit = ({ style = 'orbit', body = 26 }: P, id: string): Art => {
+  const r = seeded(id);
+  const c = 500;
+  const s: Shape[] = [];
+  if (style === 'belt') range(260).forEach(() => { const a = r() * 6.283; const q = 340 + r() * 150; s.push(['p', circle(c + q * Math.cos(a), c + q * Math.sin(a), 2 + r() * 5)]); });
+  else if (style === 'system') [90, 160, 240, 330, 420, 490].forEach((q, i) => { const a = r() * 6.283; s.push(['s', circle(c, c, q), 4, 0.6], ['p', circle(c + q * Math.cos(a), c + q * Math.sin(a), 8 + (i % 3) * 5)]); });
+  else if (style === 'bubble') s.push(['g', c, c, 500, [[0, 0.3], [0.9, 0.12], [1, 0.3]]], ['s', circle(c, c, 490), 18]);
+  else { s.push(['s', circle(c, c, 492), 15], ['p', circle(c + 492 - body, c, body)]); }
+  s.push(['p', circle(c, c, style === 'system' ? 30 : 36)]);
+  if (style === 'distance') return { w: 1000, h: 90, s: [['s', 'M30 45H970', 6, 0.7], ['p', circle(30, 45, 30)], ['p', circle(976, 45, 24)]], m: ['x', 0.03, 0.976] };
+  return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
+};
+
+/** Particle accelerators, ring roads and circular machines from above. */
+export const ring = ({ t = 0.03, style = 'ring' }: P): Art => {
+  const s: Shape[] = [['s', circle(500, 500, 500 - (t * 1000) / 2), t * 1000]];
+  if (style === 'collider') range(8).forEach((i) => { const a = (i / 8) * 6.283 + 0.39; s.push(['p', circle(500 + (500 - t * 500) * Math.cos(a) * 0.985, 500 + (500 - t * 500) * Math.sin(a) * 0.985, 17)]); });
+  if (style === 'dish') s.push(['p', circle(500, 500, 495), '', 0.5], ['k', circle(500, 500, 330), 5], ['k', circle(500, 500, 165), 5], ...range(12).map((i): Shape => { const a = (i / 12) * 6.283; return ['k', line(500, 500, 500 + 490 * Math.cos(a), 500 + 490 * Math.sin(a)), 4]; }), ['p', ngon(500, 500, 46, 6)]);
+  if (style === 'stonehenge') { s.length = 0; range(30).forEach((i) => { const a = (i / 30) * 6.283; s.push(['p', poly([[-17, -34], [17, -34], [17, 34], [-17, 34]].map(([x, y]): Pt => [500 + 470 * Math.cos(a) + x * Math.cos(a) - y * Math.sin(a), 500 + 470 * Math.sin(a) + x * Math.sin(a) + y * Math.cos(a)]))]); }); range(5).forEach((i) => { const a = -0.3 + (i / 5) * 5; s.push(['p', circle(500 + 230 * Math.cos(a), 500 + 230 * Math.sin(a), 36)]); }); }
+  return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
+};
+
+/** Impact craters from above. */
+export const crater = ({ style = 'simple' }: P, id: string): Art => {
+  const r = seeded(id);
+  const rim: Pt[] = range(22).map((i) => { const t = (i / 22) * 6.283; const q = i % 11 === 0 ? 500 : 470 + r() * 28; return [500 + q * Math.cos(t), 500 + q * Math.sin(t)]; });
+  const s: Shape[] = [['p', smooth(rim)], ['c', circle(500, 500, 395), 0.7], ['c', circle(530, 530, 300), 0.6]];
+  if (style === 'complex') s.push(['p', smooth(range(7).map((i): Pt => { const t = (i / 7) * 6.283; const q = 60 + r() * 40; return [500 + q * Math.cos(t), 500 + q * Math.sin(t)]; }))], ['s', circle(500, 500, 230), 12, 0.5]);
+  return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
+};

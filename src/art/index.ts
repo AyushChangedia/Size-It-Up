@@ -1,0 +1,76 @@
+import * as flat from './builders/flat';
+import * as micro from './builders/micro';
+import * as nature from './builders/nature';
+import * as space from './builders/space';
+import * as structures from './builders/structures';
+import * as vehicles from './builders/vehicles';
+import glyphData from './glyphs.json';
+import type { Art, ArtRef, Params, Shape, Span } from './types';
+
+export type { Art, ArtRef, Params, Shape, Span } from './types';
+
+type Builder = (params: Record<string, any>, id: string) => Art;
+
+/** Every drawing recipe that can be named in the data as {"k": "<name>", …}. */
+export const builders: Record<string, Builder> = {
+  ...(flat as unknown as Record<string, Builder>),
+  ...(structures as unknown as Record<string, Builder>),
+  ...(vehicles as unknown as Record<string, Builder>),
+  ...(space as unknown as Record<string, Builder>),
+  ...(micro as unknown as Record<string, Builder>),
+  ...(nature as unknown as Record<string, Builder>),
+};
+
+interface Glyph {
+  w: number;
+  h: number;
+  s: unknown[];
+  m?: Span;
+  ms?: Record<string, Span>;
+}
+export const glyphs = glyphData as unknown as Record<string, Glyph>;
+
+/** Outlines of real places: [width, height, path], longest side 1000. Loaded with the data. */
+export type GeoOutline = [number, number, string];
+let geo: Record<string, GeoOutline> = {};
+export const setGeo = (outlines: Record<string, GeoOutline>): void => {
+  geo = outlines;
+  cache.clear();
+};
+
+const cache = new Map<string, Art>();
+const FALLBACK: Art = { w: 1000, h: 1000, s: [['p', 'M500 0A500 500 0 1 1 499 0z']] };
+
+export type Dimension = 'length' | 'height' | 'width' | 'diameter' | 'depth' | 'wingspan';
+
+export function resolveArt(ref: ArtRef, id: string): Art {
+  const key = typeof ref === 'string' ? ref.split(':')[0] : `${id}|${JSON.stringify(ref)}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  let art: Art;
+  if (typeof ref === 'string') {
+    const g = glyphs[key];
+    art = g ? { ...g, s: g.s.map((s) => { const [t, d, x] = s as [string, string, any]; return (t === 'p' ? ['p', d, x === 'e' ? 'e' : ''] : t === 'c' ? ['c', d] : [t, d, x]) as Shape; }) } : FALLBACK;
+  } else if (ref.k === 'geo') {
+    const o = geo[ref.id as string];
+    art = o ? { w: o[0], h: o[1], s: [['p', o[2], 'e']] } : FALLBACK;
+  } else {
+    const build = builders[ref.k];
+    art = build ? build(ref, id) : FALLBACK;
+  }
+  cache.set(key, art);
+  return art;
+}
+
+export const hasArt = (ref: ArtRef): boolean => (typeof ref === 'string' ? ref.split(':')[0] in glyphs : ref.k === 'geo' ? (ref.id as string) in geo : ref.k in builders);
+
+/** Which stretch of the drawing the measurement describes. */
+export function measuredSpan(art: Art, ref: ArtRef, dimension: Dimension): Span {
+  const name = typeof ref === 'string' ? ref.split(':')[1] : (ref as Params).span;
+  if (name && art.ms?.[name as string]) return art.ms[name as string];
+  if (typeof ref !== 'string' && ref.ax) return [ref.ax as 'x' | 'y', 0, 1];
+  if (art.ms?.[dimension]) return art.ms[dimension];
+  const axis = dimension === 'height' || dimension === 'depth' ? 'y' : 'x';
+  if (art.m && (art.m[0] === axis || typeof ref !== 'string')) return art.m;
+  return [axis, 0, 1];
+}

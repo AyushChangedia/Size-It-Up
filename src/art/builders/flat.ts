@@ -113,6 +113,10 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t }: P): Art => {
     const o = m * 0.05;
     const q = (W - 2 * o) / c;
     range(64).forEach((i) => { const x = i % 8; const y = Math.floor(i / 8); if ((x + y) % 2) s.push(['c', rect(o + x * q, o + y * q, q, q), 0.85]); });
+  } else if (style === 'cube3') {
+    body(m * 0.05);
+    range(9).forEach((i) => s.push(['k', rect(W * (0.04 + (i % 3) * 0.31), H * (0.04 + Math.floor(i / 3) * 0.31), W * 0.3, H * 0.3, m * 0.04), m * 0.03]));
+    [1, 4, 6].forEach((i) => s.push(['c', rect(W * (0.06 + (i % 3) * 0.31), H * (0.06 + Math.floor(i / 3) * 0.31), W * 0.26, H * 0.26, m * 0.03), 0.4]));
   } else if (style === 'solar' || style === 'tile') {
     body(m * 0.02);
     const nx = Math.max(2, Math.round((W / m) * 6));
@@ -283,6 +287,7 @@ export const rod = ({ a = 0.05, style = 'plain' }: P, id: string): Art => {
   else if (style === 'pole') s.push(['p', poly([[0, 0], [W, H * 0.3], [W, H * 0.7], [0, H]])]);
   else if (style === 'spear') s.push(['p', rect(0, H * 0.34, W * 0.92, H * 0.32)], ['p', poly([[W * 0.86, H * 0.05], [W, H / 2], [W * 0.86, H * 0.95], [W * 0.89, H / 2]])], ['p', rect(W * 0.4, H * 0.18, W * 0.09, H * 0.64)]);
   else if (style === 'bat') s.push(['p', smooth([[0, H * 0.18], [W * 0.015, H * 0.02], [W * 0.03, H * 0.28], [W * 0.35, H * 0.3], [W * 0.62, H * 0.06], [W * 0.92, 0], [W, H / 2], [W * 0.92, H], [W * 0.62, H * 0.94], [W * 0.35, H * 0.7], [W * 0.03, H * 0.72], [W * 0.015, H * 0.98], [0, H * 0.82]], true, 0.12)]);
+  else if (style === 'board') s.push(['p', smooth([[0, H * 0.36], [W * 0.05, H * 0.12], [W * 0.35, 0], [W * 0.75, H * 0.1], [W * 0.95, H * 0.34], [W, H / 2], [W * 0.95, H * 0.66], [W * 0.75, H * 0.9], [W * 0.35, H], [W * 0.05, H * 0.88], [0, H * 0.64]], true, 0.12)], ['k', line(W * 0.01, H / 2, W * 0.985, H / 2), H * 0.035]);
   else if (style === 'cue') s.push(['p', poly([[0, 0], [W, H * 0.3], [W, H * 0.7], [0, H]])], ['k', line(W * 0.35, 0, W * 0.35, H), W * 0.004], ['k', line(W * 0.985, 0, W * 0.985, H), W * 0.003]);
   else if (style === 'baguette') s.push(['p', smooth([[0, H / 2], [W * 0.04, H * 0.12], [W * 0.3, 0], [W * 0.7, 0], [W * 0.96, H * 0.12], [W, H / 2], [W * 0.96, H * 0.9], [W * 0.7, H], [W * 0.3, H], [W * 0.04, H * 0.9]])], ...range(6).map((i): Shape => ['k', line(W * (0.13 + i * 0.14), H * 0.72, W * (0.2 + i * 0.14), H * 0.24), H * 0.07]));
   else if (style === 'fibre') { const r = seeded(id); const pts: Pt[] = range(9).map((i) => [(i / 8) * W, H * (0.3 + r() * 0.4)]); s.push(['s', smooth(pts, false), H * 0.35]); }
@@ -330,7 +335,7 @@ export const vessel = ({ w = 75, h = 300, style = 'wine', label = true }: P): Ar
   const right = half.map(([x, y]): Pt => [W / 2 + (x * W) / 2, y * H]);
   const left = [...half].reverse().map(([x, y]): Pt => [W / 2 - (x * W) / 2, y * H]);
   const s: Shape[] = [['p', style === 'tumbler' ? poly([...right, ...left]) : smooth([...right, ...left], true, 0.1)]];
-  if (label && style !== 'tumbler') s.push(['c', rect(W * 0.12, H * 0.58, W * 0.76, H * 0.26, W * 0.03), 1], ['p', rect(W * 0.2, H * 0.62, W * 0.6, H * 0.018)], ['p', rect(W * 0.2, H * 0.68, W * 0.4, H * 0.018)]);
+  if (label && style !== 'tumbler' && style !== 'amphora') s.push(['c', rect(W * 0.12, H * 0.58, W * 0.76, H * 0.26, W * 0.03), 1], ['p', rect(W * 0.2, H * 0.62, W * 0.6, H * 0.018)], ['p', rect(W * 0.2, H * 0.68, W * 0.4, H * 0.018)]);
   if (style === 'tumbler') s.push(['c', poly([[W * 0.09, H * 0.05], [W * 0.91, H * 0.05], [W * 0.84, H * 0.93], [W * 0.16, H * 0.93]]), 0.7]);
   return { w: W, h: H, s };
 };
@@ -380,7 +385,7 @@ export const goal = ({ w = 7.32, h = 2.44, style = 'football' }: P): Art => {
   const W = w * k;
   const H = h * k;
   const s: Shape[] = [];
-  const q = Math.max(8, 0.12 * k);
+  const q = style === 'hurdle' || style === 'gate' ? W * 0.045 : Math.max(8, 0.12 * k);
   if (style === 'football') {
     range(Math.round(W / 42)).forEach((i, _, a) => s.push(['s', line(((i + 0.5) * W) / a.length, q, ((i + 0.5) * W) / a.length, H), 3, 0.5]));
     range(Math.round(H / 42)).forEach((i, _, a) => s.push(['s', line(0, ((i + 0.5) * H) / a.length, W, ((i + 0.5) * H) / a.length), 3, 0.5]));

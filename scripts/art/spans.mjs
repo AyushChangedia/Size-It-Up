@@ -28,6 +28,9 @@ export const spans = {
   quetzalcoatlus: { wingspan: x(0, 1) }, stingray: { disc: x(0, 1), total: y(0, 1) }, manta: { disc: x(0, 1) }, sunfish: { length: x(0, 1), height: y(0, 1) },
   narwhal: { body: x(0, 0.714), total: x(0, 1), tusk: x(0.714, 1) },
   'statue-of-liberty': { figure: y(0, 0.54), total: y(0, 1) }, 'christ-redeemer': { figure: y(0, 0.79), total: y(0, 1), armspan: x(0, 1) }, 'statue-of-unity': { figure: y(0, 0.758), total: y(0, 1) },
+  ladder: { up: y(0, 1) }, corn: { cob: y(0, 1) },
   bat: { wingspan: x(0, 1) }, hummingbird: { length: x(0.28, 1) }, dove: { wingspan: x(0, 1) },
   peacock: { total: x(0, 1) }, bicycle: { length: x(0, 1) }, frog: { body: y(0, 1) }, scorpion: { body: x(0, 1) },
+  // Drawn upright, so their length runs from top to bottom.
+  ...Object.fromEntries('shuttlecock dart boxing-glove bowling-pin table-tennis-bat fish-hook corkscrew hammer sledgehammer pickaxe monkey-wrench katana paperclip bic-lighter saxophone tuba screw bow plunger spade slipper light-bulb shark-tooth trex-tooth claw tusk seahorse tadpole test-tube'.split(' ').map((id) => [id, { length: y(0, 1) }])),
 };
