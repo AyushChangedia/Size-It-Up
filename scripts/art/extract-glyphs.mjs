@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { bbox, mul, parsePath, rotate, toCompact, transform } from './path.mjs';
 import { drawings } from './drawings.mjs';
 import { landmarks } from './landmarks.mjs';
+import { things } from './things.mjs';
+import { creatures } from './creatures.mjs';
+import { places } from './places.mjs';
 import { spans } from './spans.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -139,7 +142,7 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of Object.entries({ ...drawings, ...landmarks })) {
+for (const [id, dr] of [drawings, landmarks, things, creatures, places].flatMap(Object.entries)) {
   const g = normalise(dr.shapes, dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;

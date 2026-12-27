@@ -1,16 +1,7 @@
 // Original silhouettes for Vastly, drawn as smoothed outlines. Animals face right.
 // f = filled outline, F = filled outline with a separating gap behind it (for near limbs / body),
 // k = cut line, c = cut-out shape, l = drawn line.
-import { spline, parsePath } from './path.mjs';
-
-const f = (pts, o) => ({ segs: spline(pts, o) });
-const k = (pts, w = 2, o = {}) => ({ segs: spline(pts, { closed: false, ...o }), kind: 'k', stroke: w });
-const c = (pts, o) => ({ segs: spline(pts, o), kind: 'c' });
-const l = (pts, w, o = {}) => ({ segs: spline(pts, { closed: false, ...o }), stroke: w });
-const F = (pts, w = 2.4) => [{ segs: spline(pts), kind: 'k', stroke: w }, { segs: spline(pts) }];
-const dot = (x, y, r) => ({ segs: parsePath(`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`), kind: 'c' });
-const ell = (x, y, rx, ry, cut) => ({ segs: parsePath(`M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`), ...(cut ? { kind: 'c' } : {}) });
-const p = (d, o = {}) => ({ segs: parsePath(d), ...o });
+import { F, c, dot, ell, f, k, l, p, pc, pl } from './pen.mjs';
 
 const spots = (list, r) => list.map(([x, y, q]) => dot(x, y, q || r));
 
@@ -43,7 +34,7 @@ export const drawings = {
   // ───────────── records, prizes and curiosities ─────────────
   'gold-bar': { shapes: [p('M0 62L16 18H234L250 62Z'), p('M20 14L44 0H206L230 14Z'), k('30,30! 220,30!', 1.6), c('92,38! 158,38! 160,52! 90,52!'), p('M98 41H152V49H98Z'), k('106,45 144,45', 2)] },
   statuette: { m: ['y', 0, 1], shapes: [ell(50, 9, 7.6, 9), f('43,17 57,17 66,24 71,34 70,50 66,66 62,66 63,48 61,40 60,60 61,78 60,100 58,128 60,140 40,140 42,128 40,100 39,78 40,60 39,40 37,48 38,66 34,66 30,50 29,34 34,24'), k('50,84 50,138', 1.6), k('41,62 59,62', 1.6), p('M36 142H64V150H36Z'), p('M30 152H70V166H30Z'), p('M24 168H76V196H24Z')] },
-  'cup-handles': { m: ['y', 0, 1], shapes: [f('26,0! 94,0! 92,30 84,54 68,68 60,70 52,68 36,54 28,30'), { segs: parsePath('M27 10C4 4 0 34 34 48'), stroke: 6 }, { segs: parsePath('M93 10C116 4 120 34 86 48'), stroke: 6 }, f('52,66 68,66 65,84 70,98! 50,98! 55,84'), p('M42 100H78V108H42Z'), p('M34 110H86V130H34Z'), k('30,12 90,12', 1.8)] },
+  'cup-handles': { m: ['y', 0, 1], shapes: [f('26,0! 94,0! 92,30 84,54 68,68 60,70 52,68 36,54 28,30'), pl('M27 10C4 4 0 34 34 48', 6), pl('M93 10C116 4 120 34 86 48', 6), f('52,66 68,66 65,84 70,98! 50,98! 55,84'), p('M42 100H78V108H42Z'), p('M34 110H86V130H34Z'), k('30,12 90,12', 1.8)] },
   'stanley-cup': { m: ['y', 0, 1], shapes: [f('28,0! 72,0! 69,14 60,22 58,26! 42,26! 40,22 31,14'), p('M38 28H62V38H38Z'), p('M34 40H66V50H34Z'), p('M30 52H70V62H30Z'), f('28,64! 72,64! 76,74! 24,74!'), p('M20 76H80V94H20Z'), p('M20 96H80V114H20Z'), p('M20 116H80V134H20Z'), p('M20 136H80V154H20Z'), p('M16 156H84V164H16Z')] },
   moustache: { shapes: [f('100,18 112,6 128,3 144,10 158,22 174,26 188,20 200,6! 197,26 184,40 166,46 146,44 126,38 110,30 100,28 90,30 74,38 54,44 34,46 16,40 3,26 0,6! 12,20 26,26 42,22 56,10 72,3 88,6')] },
   nest: { shapes: [f('0,16 14,6 40,2 100,8 160,2 186,6 200,16 192,40 172,62 140,76 100,80 60,76 28,62 8,40'), ...Array.from({ length: 13 }, (_, i) => k(`${-4 + i * 14},${18 + ((i * 7) % 5) * 5} ${22 + i * 14},${34 + ((i * 11) % 6) * 6}`, 1.8)), ...Array.from({ length: 12 }, (_, i) => k(`${18 + i * 15},${16 + ((i * 5) % 4) * 6} ${-2 + i * 15},${40 + ((i * 3) % 5) * 7}`, 1.4)), l('-4,10 24,20', 2.4), l('176,20 206,8', 2.4), l('60,78 48,88', 2.2), l('128,78 144,87', 2.2)], m: ['x', 4 / 210, 204 / 210] },
@@ -64,9 +55,9 @@ export const drawings = {
     const inv = (b) => [...b].map((x) => (x === '1' ? '0' : '1')).join(''); const R = L.map(inv); const G = R.map((b) => [...b].reverse().join(''));
     const n = '5901234123457'; const par = 'LGGLLG'; let b = '101'; for (let i = 0; i < 6; i++) b += (par[i] === 'L' ? L : G)[+n[i + 1]]; b += '01010'; for (let i = 7; i < 13; i++) b += R[+n[i]]; b += '101';
     const out = []; for (let i = 0; i < b.length;) { let j = i; while (b[j] === '1') j++; if (j > i) { const guard = i < 3 || i > 91 || (i > 44 && i < 50); out.push(p(`M${i} 0H${j}V${guard ? 72 : 66}H${i}Z`)); i = j; } else i++; } return out; })() },
-  'punch-card': { shapes: [p('M10 0H187V83H0V17Z'), ...(() => { const text = [1, 9, 4, 0, 6, 3, 7, 2, 8, 5, 5, 0, 1, 3, 9, 6, 4, 2, 7, 8, 0, 3, 5, 1, 6, 9, 2, 4, 7, 0, 8, 1, 3, 5, 2, 6]; return text.flatMap((r, i) => { const x = 12 + i * 4.6; const q = (y) => ({ segs: parsePath(`M${x} ${y}h2.2v5h-2.2z`), kind: 'c' }); return i % 3 === 0 ? [q(4 + ((i / 3) % 2) * 7), q(18 + r * 6.2)] : [q(18 + r * 6.2)]; }); })()] },
+  'punch-card': { shapes: [p('M10 0H187V83H0V17Z'), ...(() => { const text = [1, 9, 4, 0, 6, 3, 7, 2, 8, 5, 5, 0, 1, 3, 9, 6, 4, 2, 7, 8, 0, 3, 5, 1, 6, 9, 2, 4, 7, 0, 8, 1, 3, 5, 2, 6]; return text.flatMap((r, i) => { const x = 12 + i * 4.6; const q = (y) => (pc(`M${x} ${y}h2.2v5h-2.2z`)); return i % 3 === 0 ? [q(4 + ((i / 3) % 2) * 7), q(18 + r * 6.2)] : [q(18 + r * 6.2)]; }); })()] },
   'gantry-crane': { m: ['y', 0, 1], shapes: [p('M0 0H120V9H0Z'), p('M4 9H16V133H4Z'), p('M100 9H112V133H100Z'), k('10,14 10,130', 2.4), k('106,14 106,130', 2.4), p('M0 128H20V133H0Z'), p('M96 128H116V133H96Z'), ...[30, 42, 54, 66, 78, 90].flatMap((x) => [l(`${x},9 ${x},38`, 0.9), p(`M${x - 3.4} 38H${x + 3.4}V44H${x - 3.4}Z`)]), k('20,4.5 118,4.5', 1.3), ...Array.from({ length: 9 }, (_, i) => k(`4,${24 + i * 12} 16,${18 + i * 12}`, 1))] },
-  'ship-engine': { shapes: [p('M0 118H266V135H0Z'), p('M6 62H258V115H6Z'), p('M10 40H254V59H10Z'), ...Array.from({ length: 14 }, (_, i) => { const x = 12 + i * 17.4; return [p(`M${x} 14H${x + 13}V38H${x}Z`), p(`M${x + 3} 4H${x + 10}V12H${x + 3}Z`), { segs: parsePath(`M${x + 1.5} 72h10v30h-10z`), kind: 'c' }]; }).flat(), l('2,2 260,2', 4), k('6,50 256,50', 1.6), p('M258 84H266V112H258Z')] },
+  'ship-engine': { shapes: [p('M0 118H266V135H0Z'), p('M6 62H258V115H6Z'), p('M10 40H254V59H10Z'), ...Array.from({ length: 14 }, (_, i) => { const x = 12 + i * 17.4; return [p(`M${x} 14H${x + 13}V38H${x}Z`), p(`M${x + 3} 4H${x + 10}V12H${x + 3}Z`), pc(`M${x + 1.5} 72h10v30h-10z`)]; }).flat(), l('2,2 260,2', 4), k('6,50 256,50', 1.6), p('M258 84H266V112H258Z')] },
   ...Object.fromEntries([['propeller', 6], ['propeller-3', 3]].map(([id, n]) => [id, { m: ['x', 0, 1], shapes: (() => {
     const out = []; for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI - Math.PI / 2; const w = n === 3 ? 1.35 : 0.8; const at = (u, v) => `${(100 + u * Math.cos(a) - v * w * Math.sin(a)).toFixed(2)},${(100 + u * Math.sin(a) + v * w * Math.cos(a)).toFixed(2)}`; out.push(f([at(10, -7), at(34, -17), at(62, -27), at(86, -24), at(98, -8), at(100, 6), at(94, 18), at(76, 22), at(50, 14), at(30, 8), at(10, 8)].join(' ')), k([at(16, 0), at(50, -4), at(88, -2)].join(' '), 1.8)); }
     return [...out, ell(100, 100, 19, 19, true), ell(100, 100, 16, 16), dot(100, 100, 5)]; })() }])),
@@ -133,7 +124,7 @@ export const drawings = {
   stapes: {
     shapes: [
       f('0,92 6,84 26,82 60,82 94,82 114,84 120,92 114,100 94,102 60,102 26,102 6,100'),
-      { segs: spline('46,18 30,34 20,58 18,84! 27,84! 30,62 40,42 54,30 60,28 66,30 80,42 90,62 93,84! 102,84! 100,58 90,34 74,18 72,6 66,0 54,0 48,6') },
+      f('46,18 30,34 20,58 18,84! 27,84! 30,62 40,42 54,30 60,28 66,30 80,42 90,62 93,84! 102,84! 100,58 90,34 74,18 72,6 66,0 54,0 48,6'),
     ],
   },
   // ───────────── more small creatures ─────────────

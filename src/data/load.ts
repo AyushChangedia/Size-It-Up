@@ -2,7 +2,7 @@ import { setGeo, setGlyphs, type GeoOutline, type Glyphs } from '../art';
 import type { Concept, Dataset, GameObject, Source, Surprise } from '../engine/types';
 
 // Vite turns every file into its own chunk, fetched only when asked for.
-const files = import.meta.glob(['../generated/{objects,extra,geo}.json', '../art/glyphs.json'], { import: 'default' });
+const files = import.meta.glob('../generated/{objects,extra,geo,glyphs}.json', { import: 'default' });
 const file = async <T>(name: string): Promise<T> => {
   const load = files[name];
   if (!load) throw new Error(`${name} is missing. Run "npm run data".`);
@@ -23,7 +23,7 @@ export function loadData(): Promise<Dataset> {
     file<GameObject[]>('../generated/objects.json'),
     file<Extra>('../generated/extra.json'),
     file<Record<string, GeoOutline>>('../generated/geo.json'),
-    file<Glyphs>('../art/glyphs.json'),
+    file<Glyphs>('../generated/glyphs.json'),
   ]).then(([objects, extra, geo, glyphs]) => {
     setGlyphs(glyphs);
     setGeo(geo);

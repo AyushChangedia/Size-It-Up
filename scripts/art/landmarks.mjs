@@ -1,37 +1,7 @@
 // More original drawings: people, more animals, landmarks and spacecraft.
 // Buildings are entered in real metres (half-width, height), so their proportions are true.
-import { spline, parsePath } from './path.mjs';
+import { F, R, Rc, T, arch, body, c, dome, dot, f, hl, k, mirror, p, pc, pk, pl, vl } from './pen.mjs';
 
-const f = (pts, o) => ({ segs: spline(pts, o) });
-const k = (pts, w = 2, o = {}) => ({ segs: spline(pts, { closed: false, ...o }), kind: 'k', stroke: w });
-const c = (pts, o) => ({ segs: spline(pts, o), kind: 'c' });
-const F = (pts, w = 2.4) => [{ segs: spline(pts), kind: 'k', stroke: w }, { segs: spline(pts) }];
-const p = (d, o = {}) => ({ segs: parsePath(d), ...o });
-const pc = (d) => p(d, { kind: 'c' });
-const pk = (d, w) => p(d, { kind: 'k', stroke: w });
-const pl = (d, w) => p(d, { stroke: w });
-const dot = (x, y, r, cut = true) => p(`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`, cut ? { kind: 'c' } : {});
-
-/** Mirror a right-hand half outline ("x,y" from the centre line, top to bottom). */
-const mirror = (half, cx = 0) => {
-  const pts = half.trim().split(/\s+/);
-  const inv = [...pts].reverse().filter((q) => !/^-?0[,]/.test(q)).map((q) => `-${q}`.replace('--', ''));
-  return [...pts, ...inv].join(' ');
-};
-const body = (half) => f(mirror(half));
-
-/** Symmetric tower: list of [half-width, height] from the ground up, straight edges. */
-const T = (pts) => {
-  const r = pts.map(([x, y]) => `${x} ${-y}`);
-  const l = [...pts].reverse().map(([x, y]) => `${-x} ${-y}`);
-  return p(`M${[...r, ...l].join('L')}z`);
-};
-const R = (x, y, w, h) => p(`M${x} ${-y}h${w}v${-h}h${-w}z`); // x left, y bottom
-const Rc = (x, y, w, h) => ({ ...R(x, y, w, h), kind: 'c' });
-const hl = (ys, x, w) => ys.map((y) => pk(`M${-x} ${-y}H${x}`, w)); // horizontal cut lines
-const vl = (xs, y0, y1, w) => xs.map((x) => pk(`M${x} ${-y0}V${-y1}`, w));
-const arch = (x, y, w, h) => p(`M${x} ${-y}v${-(h - w / 2)}a${w / 2} ${w / 2} 0 0 1 ${w} 0v${h - w / 2}z`, { kind: 'c' });
-const dome = (cx, y, r, h, pointed = 0) => p(`M${cx - r} ${-y}C${cx - r * 1.12} ${-y - h * 0.62} ${cx - r * 0.5} ${-y - h * (0.95 - pointed * 0.1)} ${cx} ${-y - h}C${cx + r * 0.5} ${-y - h * (0.95 - pointed * 0.1)} ${cx + r * 1.12} ${-y - h * 0.62} ${cx + r} ${-y}z`);
 const y = { sym: true };
 
 export const landmarks = {

@@ -311,3 +311,54 @@ export const tree = ({ style = 'broad', a = 0.8 }: P, id: string): Art => {
   else { s.push(['p', `M${W * 0.44} ${H}Q${W * 0.47} ${H * 0.76} ${W * 0.45} ${H * 0.55}H${W * 0.55}Q${W * 0.53} ${H * 0.76} ${W * 0.57} ${H}z`]); const pts: Pt[] = range(12).map((i) => { const t = (i / 12) * Math.PI * 2; const q = 0.9 + r() * 0.1; return [W / 2 + (W / 2) * q * Math.cos(t), H * 0.35 + H * 0.35 * q * Math.sin(t)]; }); s.push(['p', smooth(pts, true, 0.22)]); for (let i = 0; i < 5; i++) s.push(['c', ellipse(W * (0.25 + r() * 0.5), H * (0.18 + r() * 0.34), W * 0.05, H * 0.022, -20), 0.45]); }
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
+
+/**
+ * Long palaces and halls from the front, metres. `tiers`: [width, height] from the ground
+ * up, `bays` windows along the lowest one, `floors` rows per tier, `portico` [width, height] with columns,
+ * `ends`: width of the projecting end pavilions, `roof`: 'flat' | 'balustrade' | 'mansard'.
+ */
+export const palace = ({ tiers = [[108, 20]], h = 24, bays = 25, floors = 3, portico, ends = 0, roof = 'balustrade', flag = false }: P): Art => {
+  const list = tiers as number[][];
+  const w = Math.max(...list.map((q) => q[0]));
+  const k = 1000 / w;
+  const H = h * k;
+  const s: Shape[] = [];
+  let y = H;
+  list.forEach(([tw, th], n) => {
+    const W = tw * k;
+    const T = th * k;
+    const x = 500 - W / 2;
+    s.push(['p', rect(x, y - T, W, T)]);
+    const count = Math.max(3, Math.round((bays * tw) / w));
+    const step = W / count;
+    const rows = Math.max(1, Math.round((floors * th) / list[0][1]));
+    for (let r = 0; r < rows; r++) {
+      const cell = (T * 0.86) / rows;
+      const top = y - T + T * 0.1 + r * cell;
+      for (let i = 0; i < count; i++) {
+        const px = x + step * (i + 0.5);
+        if (portico && n === 0 && Math.abs(px - 500) < (portico[0] * k) / 2) continue;
+        s.push(['c', rect(px - step * 0.2, top + cell * 0.16, step * 0.4, cell * (r === 1 || rows === 1 ? 0.62 : 0.5)), 0.92]);
+      }
+      s.push(['k', line(x, top + cell * 0.93, x + W, top + cell * 0.93), Math.max(1.2, T * 0.012)]);
+    }
+    if (ends && n === 0) for (const e of [0, 1000 - ends * k]) s.push(['k', line(e || ends * k, y - T, e || ends * k, y), 3], ['p', poly([[e - (e ? 2 : 0), y - T], [e + (ends * k) / 2, y - T - T * 0.16], [e + ends * k + (e ? 0 : 2), y - T]])]);
+    y -= T;
+    if (roof === 'mansard') s.push(['p', poly([[x + W * 0.005, y + 1], [x + W * 0.012, y - T * 0.16], [x + W * 0.988, y - T * 0.16], [x + W * 0.995, y + 1]])], ['k', line(x, y, x + W, y), 2]);
+    else s.push(['p', rect(x - W * 0.004, y - T * 0.035, W * 1.008, T * 0.05)]);
+  });
+  if (portico) {
+    const [pw, ph, columns = 6] = portico as number[];
+    const W = pw * k;
+    const P0 = ph * k;
+    const x = 500 - W / 2;
+    const gable = P0 * 0.22;
+    const top = H - P0;
+    s.push(['p', rect(x, top + gable, W, P0 - gable)], ['p', poly([[x - W * 0.02, top + gable], [500, top], [x + W * 1.02, top + gable]])], ['k', poly([[x + W * 0.1, top + gable * 0.86], [500, top + gable * 0.26], [x + W * 0.9, top + gable * 0.86]]), 2], ['k', line(x, top + gable * 1.08, x + W, top + gable * 1.08), 2.4]);
+    const gap = W / columns;
+    for (let i = 0; i < columns - 1; i++) s.push(['c', rect(x + gap * (i + 0.74), top + gable + P0 * 0.1, gap * 0.52, P0 * 0.56), 0.95]);
+    s.push(['k', line(x, top + gable + P0 * 0.69, x + W, top + gable + P0 * 0.69), 2.4]);
+  }
+  if (flag) s.push(['p', rect(499, 0, 2.4, H * 0.3)]);
+  return { w: 1000, h: H, s, ms: { width: ['x', 0, 1], height: ['y', 0, 1], length: ['x', 0, 1] } };
+};

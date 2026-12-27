@@ -26,7 +26,8 @@ const TO_KG = table('src/engine/units.ts', 'TO_KG');
 const CATEGORIES = [...fs.readFileSync(path.join(root, 'src/engine/modes.ts'), 'utf8').matchAll(/\{ id: '(\w+)', name: '[^']+', hint:/g)].map((m) => m[1]);
 const DIMENSIONS = new Set(['length', 'height', 'width', 'diameter', 'depth', 'wingspan']);
 
-const glyphs = new Set(Object.keys(read('src/art/glyphs.json')));
+const drawings = read('src/art/glyphs.json');
+const glyphs = new Set(Object.keys(drawings));
 const builders = new Set(['geo']);
 for (const f of fs.readdirSync(path.join(root, 'src/art/builders'))) for (const m of fs.readFileSync(path.join(root, 'src/art/builders', f), 'utf8').matchAll(/export (?:function|const) (\w+)/g)) builders.add(m[1]);
 
@@ -120,6 +121,9 @@ const write = (name, value) => {
 const count = Object.fromEntries(CATEGORIES.map((c) => [c, objects.filter((o) => o.category === c).length]));
 write('objects.json', objects);
 write('geo.json', geo);
+// The library holds more drawings than the objects use; only the used ones are downloaded by players.
+const drawn = new Set([...objects, ...concepts].filter((o) => typeof o.art === 'string').map((o) => o.art.split(':')[0]));
+write('glyphs.json', Object.fromEntries(Object.entries(drawings).filter(([name]) => drawn.has(name))));
 write('extra.json', { sources, concepts, surprises });
 write('counts.json', { total: objects.length, concepts: concepts.length, categories: count });
 console.log(`${objects.length} objects, ${concepts.length} trick questions, ${surprises.length} hand-picked pairs, ${sources.length} sources`);

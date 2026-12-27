@@ -20,6 +20,7 @@ export const spans = {
   fly: { body: x(0.1, 1), wingspan: y(0.07, 0.93) }, ladybug: { body: x(0.02, 0.93) }, scarab: { body: x(0.18, 1) }, cricket: { body: x(0.1, 0.95) },
   mosquito: { body: y(0.27, 0.72), wingspan: x(0, 1) }, cicada: { body: y(0.2, 0.93), wingspan: x(0, 1) }, dragonfly: { body: y(0, 1), wingspan: x(0, 1) },
   bee: { body: x(0.3, 1), wingspan: y(0, 1) }, spider: { legspan: x(0, 1), body: y(0.37, 0.68) }, spider2: { legspan: x(0, 1), body: y(0, 0.9) }, spider3: { legspan: x(0, 1), body: y(0.25, 0.88) },
+  tire: { diameter: y(0, 1) },
   tick: { body: x(0, 0.86) }, mite: { body: y(0.18, 1) }, locust: { body: x(0.03, 1) }, 'stick-insect': { body: x(0, 0.93), total: x(0, 1) }, mantis: { body: x(0, 1) },
   crab: { carapace: x(0.25, 0.77), legspan: x(0, 1) }, 'crab-long': { legspan: x(0, 1), carapace: x(0.4, 0.6) }, lobster: { body: x(0, 0.63), total: x(0, 1) },
   shrimp: { body: y(0.05, 1) }, jellyfish: { bell: x(0.15, 0.98), total: y(0, 1) }, octopus: { armspan: x(0, 1) }, 'squid-giant': { total: y(0, 1), mantle: y(0, 0.52) },

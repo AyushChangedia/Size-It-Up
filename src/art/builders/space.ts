@@ -1,5 +1,5 @@
 import earth from '../earth.json';
-import { band, circle, ellipse, line, ngon, poly, seeded, smooth, translate, type Pt } from '../path';
+import { band, circle, ellipse, line, ngon, poly, rect, seeded, smooth, translate, type Pt } from '../path';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -230,4 +230,24 @@ export const crater = ({ style = 'simple' }: P, id: string): Art => {
   const s: Shape[] = [['p', smooth(rim)], ['c', circle(500, 500, 395), 0.7], ['c', circle(530, 530, 300), 0.6]];
   if (style === 'complex') s.push(['p', smooth(range(7).map((i): Pt => { const t = (i / 7) * 6.283; const q = 60 + r() * 40; return [500 + q * Math.cos(t), 500 + q * Math.sin(t)]; }))], ['s', circle(500, 500, 230), 12, 0.5]);
   return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
+};
+
+/** Space probes with two long solar wings, metres: `span` across the wings, `panel` their depth, `body` [width, height], `dish` antenna diameter. */
+export const probe = ({ span = 32, panel = 2.25, body = [2.8, 2], dish = 2.2, parts = 5 }: P): Art => {
+  const k = 1000 / span;
+  const [bw, bh] = (body as number[]).map((v) => v * k);
+  const d = dish * k;
+  const H = Math.max(panel * k, bh + d * 0.55);
+  const y = H - Math.max(panel * k, bh) / 2;
+  const arm = bw * 0.55;
+  const wing = 500 - bw / 2 - arm;
+  const h = panel * k;
+  const s: Shape[] = [['p', rect(wing - 2, y - h * 0.05, 1004 - 2 * wing, h * 0.1)]];
+  for (const x of [0, 1000 - wing]) {
+    s.push(['p', rect(x, y - h / 2, wing, h)], ['k', line(x, y, x + wing, y), 2.4]);
+    for (let i = 1; i < parts; i++) s.push(['k', line(x + (wing * i) / parts, y - h / 2, x + (wing * i) / parts, y + h / 2), 5]);
+  }
+  s.push(['p', rect(500 - bw / 2, y - bh / 2, bw, bh, 3)], ['k', line(500 - bw / 2, y + bh * 0.1, 500 + bw / 2, y + bh * 0.1), 3]);
+  s.push(['p', `M${500 - d / 2} ${y - bh / 2 - d * 0.42}Q500 ${y - bh / 2 + d * 0.14} ${500 + d / 2} ${y - bh / 2 - d * 0.42}z`], ['p', rect(498, y - bh / 2 - d * 0.55, 4, d * 0.5)]);
+  return { w: 1000, h: H, s, ms: { width: ['x', 0, 1] } };
 };
