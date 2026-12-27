@@ -184,6 +184,34 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t }: P): Art => {
     body();
     range(Math.round((W / m) * 6)).forEach((i) => s.push(['k', line(((i + 1) * m) / 6, H * 0.08, ((i + 1) * m) / 6, H), m * 0.03]));
     range(5).forEach((i) => s.push(['k', line(0, H * (0.22 + i * 0.15), W, H * (0.22 + i * 0.15)), m * 0.03]));
+  } else if (style === 'keyboard') {
+    // Rows of keys over the lower part of a slab; the taller the slab, the more of it stays plain.
+    body(m * 0.07);
+    const keysH = Math.min(H * 0.84, W * 0.3);
+    const top = H - keysH - m * 0.07;
+    const q = keysH / 5;
+    range(5).forEach((row) => {
+      const inset = W * 0.035;
+      if (row === 4) { s.push(['c', rect(W * 0.27, top + row * q, W * 0.42, q * 0.82, q * 0.16), 0.9], ['c', rect(inset, top + row * q, W * 0.2, q * 0.82, q * 0.16), 0.9], ['c', rect(W * 0.725, top + row * q, W * 0.24, q * 0.82, q * 0.16), 0.9]); return; }
+      const n = Math.max(8, Math.round((W - 2 * inset) / q));
+      const step = (W - 2 * inset) / n;
+      range(n).forEach((i) => s.push(['c', rect(inset + i * step, top + row * q, step * 0.84, q * 0.82, q * 0.16), 0.9]));
+    });
+  } else if (style === 'circuit') {
+    // A circuit board: mounting holes, a big chip, small chips, a pin header and plugs at the edge.
+    body(m * 0.05);
+    [[0.06, 0.09], [0.94, 0.09], [0.06, 0.91], [0.94, 0.91]].forEach(([x, y]) => s.push(['c', circle(W * x, H * y, m * 0.035), 1]));
+    s.push(['c', rect(W * 0.3, H * 0.34, m * 0.3, m * 0.3, m * 0.02), 0.9], ['c', rect(W * 0.56, H * 0.4, m * 0.2, m * 0.16, m * 0.02), 0.9], ['c', rect(W * 0.14, H * 0.42, m * 0.1, m * 0.2, m * 0.01), 0.9]);
+    range(16).forEach((i) => s.push(['c', rect(W * (0.14 + i * 0.038), H * 0.07, W * 0.018, H * 0.05), 1]));
+    [[0.16, 0.12], [0.4, 0.1], [0.62, 0.14]].forEach(([x, a]) => s.push(['c', rect(W * x, H * 0.86, W * a, H * 0.14), 0.8]));
+    [0.2, 0.44, 0.68].forEach((y) => s.push(['c', rect(W * 0.86, H * y, W * 0.14, H * 0.17), 0.8]));
+    s.push(['k', `M${W * 0.52} ${H * 0.3}H${W * 0.74}V${H * 0.36}`, m * 0.012], ['k', `M${W * 0.36} ${H * 0.76}V${H * 0.8}H${W * 0.7}V${H * 0.62}`, m * 0.012]);
+  } else if (style === 'stack') {
+    // Loose sheets or notes piled up.
+    const n = Math.max(6, Math.min(26, Math.round(H / (m * 0.09))));
+    const q = H / n;
+    range(n).forEach((i) => { const d = W * 0.018 * ((i * 7) % 5) / 4; s.push(['p', rect(i === 0 || i === n - 1 ? 0 : d, i * q, W - (i === 0 || i === n - 1 ? 0 : d + W * 0.014 * ((i * 3) % 4) / 3), q * 0.8, q * 0.1)]); });
+    s.push(['p', rect(0, H - q, W, q, q * 0.1)]);
   } else body(m * 0.02);
   return { w: W, h: H, s };
 };

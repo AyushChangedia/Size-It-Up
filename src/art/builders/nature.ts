@@ -97,3 +97,33 @@ export const flower = ({ petals = 5, core = 0.3 }: P): Art => {
   s.push(['c', circle(500, 500, 500 * core + 20), 1], ['p', circle(500, 500, 500 * core)], ['c', circle(500, 500, 500 * core * 0.45), 0.7]);
   return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
 };
+
+/**
+ * Distances that are not a thing but a way: flights, jumps, falls, altitudes.
+ * Measured from the middle of one end mark to the middle of the other.
+ */
+export const route = ({ style = 'arc' }: P): Art => {
+  if (style === 'altitude') {
+    const s: Shape[] = [['p', rect(0, 976, 220, 24, 4)], ['p', circle(110, 34, 34)], ['p', poly([[110, 84], [146, 150], [74, 150]])]];
+    range(12).forEach((i) => s.push(['p', rect(101, 176 + i * 66, 18, 40, 9)]));
+    return { w: 220, h: 1000, s, m: ['y', 0.034, 0.976] };
+  }
+  if (style === 'drop') {
+    const s: Shape[] = [['p', rect(0, 0, 220, 24, 4)], ['p', circle(110, 966, 34)], ['p', poly([[110, 916], [146, 850], [74, 850]])]];
+    range(12).forEach((i) => s.push(['p', rect(101, 44 + i * 66, 18, 40, 9)]));
+    return { w: 220, h: 1000, s, m: ['y', 0.024, 0.966] };
+  }
+  const W = 1000;
+  const lift = style === 'hop' ? 330 : 190;
+  const H = lift + 46;
+  const at = (q: number): Pt => [34 + q * (W - 68), H - 34 - 4 * lift * q * (1 - q)];
+  const s: Shape[] = [];
+  const n = 17;
+  range(n).forEach((i) => {
+    if (i === 0 || i === n - 1) return;
+    const [a, b] = [at((i + 0.18) / n), at((i + 0.82) / n)];
+    s.push(['s', `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`, 13]);
+  });
+  s.push(['p', circle(34, H - 34, 34)], ['c', circle(34, H - 34, 13), 1], ['p', circle(W - 34, H - 34, 34)]);
+  return { w: W, h: H, s, m: ['x', 0.034, 0.966] };
+};
