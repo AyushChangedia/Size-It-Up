@@ -5,6 +5,7 @@ from run1 import pick
 from run2 import region, adm
 from run3 import island, reg
 from run4 import lake
+from climate import tints, globe, VIEWS
 G = os.path.join(HERE, '')
 slug = lambda s: re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode()).strip('-')
 countries = {}
@@ -33,7 +34,7 @@ for r, g in read('ne_10m_geography_regions_polys'):
 marine = {}
 for r, g in read('ne_10m_geography_marine_polys'): marine.setdefault(r['name_en'] or r['name'], []).append(g)
 
-out = {}; lines = []; log = []
+out = {}; colours = {}; lines = []; log = []
 MORE = {'Canada': 280, 'Nunavut': 280, 'Denmark': 220, 'Greece': 220, 'Norway': 240, 'Philippines': 220, 'North America': 280, 'Asia': 300, 'Europe': 280, 'Indonesia': 220, 'United Kingdom': 220, 'Scotland': 200, 'Hong Kong': 170, 'Papua New Guinea': 170, 'Baffin Island': 170, 'Chile': 190, 'Croatia': 170, 'Japan': 200, 'Russia': 220, 'Sweden': 180, 'Finland': 170, 'Alaska': 220}
 WIKI = {'Georgia': 'Georgia (country)', 'Ireland': 'Republic of Ireland', 'Georgia, US state': 'Georgia (U.S. state)', 'Hawaii, US state': 'Hawaii', 'New York State': 'New York (state)', 'Washington, US state': 'Washington (state)', 'Bahamas': 'The Bahamas', 'Gambia': 'The Gambia', 'Micronesia': 'Federated States of Micronesia', 'Punjab, Indian state': 'Punjab, India', 'Victoria, Australian state': 'Victoria (state)', 'Amazonas, Brazilian state': 'Amazonas (Brazilian state)', 'São Paulo, Brazilian state': 'São Paulo (state)', 'Rio de Janeiro, Brazilian state': 'Rio de Janeiro (state)', 'Chihuahua, Mexican state': 'Chihuahua (state)', 'Yucatán, Mexican state': 'Yucatán', 'Santa Cruz, Argentine province': 'Santa Cruz Province, Argentina', 'Provence and the French Riviera': "Provence-Alpes-Côte d'Azur", 'Yakutia': 'Sakha', 'Chukotka': 'Chukotka Autonomous Okrug', 'Kaliningrad Region': 'Kaliningrad Oblast', 'Tyrol': 'Tyrol (state)', 'Basque Country': 'Basque Country (autonomous community)', 'Galicia': 'Galicia (Spain)', 'Cape Verde': 'Cape Verde', 'Isle of Skye': 'Isle of Skye', 'Mainland, Orkney': 'Mainland, Orkney', 'Mainland, Shetland': 'Mainland, Shetland', 'Isabela, Galápagos': 'Isabela Island (Galápagos)', 'Andros, Bahamas': 'Andros, The Bahamas', 'Grande Terre, Kerguelen': 'Kerguelen Islands', 'Hawaiʻi, the Big Island': 'Hawaii (island)', 'Java': 'Java', 'Flores': 'Flores', 'Lombok': 'Lombok', 'Long Island': 'Long Island', 'Trinidad': 'Trinidad', 'Komodo': 'Komodo (island)', 'Phuket': 'Phuket Province', 'Penang': 'Penang Island', 'Lake Albert, Africa': 'Lake Albert (Africa)', 'Washington, D.C.': 'Washington, D.C.', 'Sylt': 'Sylt', 'Singapore, the main island': 'Pulau Ujong', 'Ireland, the island': 'Ireland', 'Taiwan, the island': 'Geography of Taiwan', 'Jersey': 'Jersey', 'Tristan da Cunha': 'Tristan da Cunha', 'Australia, the continent': 'Australia (continent)', 'Mizoram': 'Mizoram', 'Rub\' al Khali': 'Rub\' al Khali', 'Kalahari': 'Kalahari Desert', 'Seychelles': 'Seychelles', 'Lut Desert': 'Dasht-e Lut', 'Great Andaman': 'Great Andaman', 'Java': 'Java', 'Bali': 'Bali', 'Gotland': 'Gotland', 'Skye': 'Skye', 'Mälaren': 'Mälaren', 'Lake Tai': 'Lake Tai', 'Jutland': 'Jutland', 'Sumba': 'Sumba', 'Elba': 'Elba', 'Guam': 'Guam'}
 def nice(km):
@@ -49,9 +50,9 @@ def add(name, g, fam, fact, note='', mode='', kind='', src='naturalearth', wiki=
     fam = int(fam)
     g = unwrap(g)
     if mode == 'line':
-        km, a, b, pr = longest(g); shp, ax = rotate_to_axis(pr, a, b)
+        km, a, b, pr = longest(g); shp, ax, by = rotate_to_axis(pr, a, b)
     else:
-        ns, ew, shp = extents(g)
+        ns, ew, shp = extents(g); by = 0
         if not mode: mode = 'ns' if ns >= ew else 'ew'
         km, ax = (ns, 'y') if mode == 'ns' else (ew, 'x')
     b0 = shp.bounds; full = ((b0[3] - b0[1]) if ax == 'y' else (b0[2] - b0[0])) / 1000  # size of the drawing along the measured axis
@@ -68,6 +69,9 @@ def add(name, g, fam, fact, note='', mode='', kind='', src='naturalearth', wiki=
     # the measured stretch, where it differs from the size of the drawing (published lengths, curved parallels)
     if frac < 0.975 and kind in ('lake', 'island', '') or 0.012 < abs(1 - frac) < 0.2 and not pub: rec += [round(0.5 - frac / 2, 3), round(0.5 + frac / 2, 3)]
     out[key] = rec
+    if kind not in ('lake', 'sea'):
+        zone = tints(g, projector(g, by), o['frame'], o['w'], o['h'])
+        if zone: colours[key] = zone
     base = {'ns': 'North to south', 'ew': 'West to east'}.get(mode) or {'island': 'Longest straight line across the island', 'lake': 'Longest straight line from shore to shore', 'lake=': 'Greatest length', 'sea': 'Greatest length', 'land': 'Greatest length', 'land*': 'Longest straight line across'}[kind + ('=' if kind == 'lake' and pub else '')]
     meas = base + (', ' + note if note else '')
     dim = 'W' if mode == 'ew' else 'L'
@@ -120,4 +124,7 @@ for q in rows('cities.txt'):
     add(name, g, fam, fact, note, mode='line' if name == 'Manhattan' else '', kind='land')
 open(G + 'geo-lines.txt', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
 json.dump(out, open(os.path.join(HERE, '..', '..', 'data', 'geo', 'outlines.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+json.dump(colours, open(os.path.join(HERE, '..', '..', 'data', 'geo', 'climate.json'), 'w'), separators=(',', ':'))
+json.dump({v: globe(v) for v in VIEWS}, open(os.path.join(HERE, '..', '..', 'src', 'art', 'earth.json'), 'w'), separators=(',', ':'))
+print(len(colours), 'climates', len(json.dumps(colours, separators=(',', ':'))) // 1000, 'KB')
 print(len(out), 'outlines', len(json.dumps(out, separators=(',', ':'))) // 1000, 'KB'); print('\n'.join(log))

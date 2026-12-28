@@ -245,6 +245,24 @@ export function bbox(segs) {
   return [x0, y0, x1, y1];
 }
 
+/** Corner points of a path, with curves cut into short straight pieces. */
+export function flattenPath(segs, steps = 6) {
+  const out = [];
+  for (const s of segs) {
+    if (s[0] === 'M' || s[0] === 'L') out.push([s[1], s[2]]);
+    else if (s[0] === 'C') {
+      const [x, y] = out[out.length - 1];
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const u = 1 - t;
+        const at = (p0, p1, p2, p3) => u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+        out.push([at(x, s[1], s[3], s[5]), at(y, s[2], s[4], s[6])]);
+      }
+    }
+  }
+  return out;
+}
+
 /** Compact relative path string with integer coordinates. */
 export function toCompact(segs) {
   let out = '';

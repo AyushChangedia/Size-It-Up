@@ -137,11 +137,24 @@ def outline(pr, points=130, small=45):
         for x, y in pts[1:]:
             seg.append(f'{x - px} {y - py}'); px, py = x, y
         d += ' '.join(seg).replace(' -', '-') + 'z'
-    return {'w': round((x1 - x0) * k), 'h': round((y1 - y0) * k), 'd': d}
+    return {'w': round((x1 - x0) * k), 'h': round((y1 - y0) * k), 'd': d, 'frame': (x0, y1, k)}
 
 def rotate_to_axis(pr, a, b):
     """Turn the shape so that the line a–b lies along the nearer axis; returns (shape, 'x'|'y')."""
     from shapely.affinity import rotate
     ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])); ang = (ang + 90) % 180 - 90  # -90..90
-    if abs(ang) <= 36: return rotate(pr, -ang, origin=(0, 0)), 'x'
-    return rotate(pr, (90 - ang) if ang > 0 else (-90 - ang), origin=(0, 0)), 'y'
+    by, ax = (-ang, 'x') if abs(ang) <= 36 else ((90 - ang) if ang > 0 else (-90 - ang), 'y')
+    return rotate(pr, by, origin=(0, 0)), ax, by
+
+def projector(g, by=0):
+    """Projects other shapes the way `project` did with g, turned by the same angle."""
+    from shapely.affinity import rotate
+    t, _ = flat(g)
+    def turn(q):
+        ps = []
+        for p in polys(q):
+            xs, ys = zip(*[(c[0], c[1]) for c in p.exterior.coords])
+            X, Y = t.transform([((x + 180) % 360) - 180 for x in xs], ys)
+            r = Polygon(zip(X, Y)); ps += polys(r if r.is_valid else r.buffer(0))
+        return rotate(unary_union(ps), by, origin=(0, 0)) if ps else MultiPolygon()
+    return turn

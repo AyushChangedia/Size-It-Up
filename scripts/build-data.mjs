@@ -1,6 +1,7 @@
 // Merges the hand-written data files, checks every entry and writes what the game loads.
 //   data/objects/*.json  → src/generated/objects.json  (with sizes in metres and masses in kilograms)
-//   data/geo/*.json      → src/generated/geo.json
+//   data/geo/*.json      → src/generated/geo.json      (outlines of places with their climate zones)
+//   data/looks.json      → src/generated/looks.json    (colours and materials)
 //   sources, concepts, surprises → src/generated/extra.json
 // Run with `npm run data`; dev, build and test run it on their own.
 import fs from 'node:fs';
@@ -31,7 +32,12 @@ const glyphs = new Set(Object.keys(drawings));
 const builders = new Set(['geo']);
 for (const f of fs.readdirSync(path.join(root, 'src/art/builders'))) for (const m of fs.readFileSync(path.join(root, 'src/art/builders', f), 'utf8').matchAll(/export (?:function|const) (\w+)/g)) builders.add(m[1]);
 
-const geo = Object.assign({}, ...fs.readdirSync(path.join(root, 'data/geo')).filter((f) => f.endsWith('.json')).map((f) => read(`data/geo/${f}`)));
+const geo = read('data/geo/outlines.json');
+for (const [id, zones] of Object.entries(read('data/geo/climate.json'))) {
+  if (!geo[id]) bad(`climate.json "${id}"`, 'there is no such outline');
+  else geo[id] = [...geo[id].slice(0, 3), geo[id][3] ?? null, geo[id][4] ?? null, zones];
+}
+const looks = read('data/looks.json');
 const sources = read('data/sources.json');
 const sourceIds = new Set(sources.map((s) => s.id));
 
@@ -105,6 +111,12 @@ for (const s of surprises) {
   if (!s.why) bad(at, 'does not say why it is surprising');
 }
 
+const groups = new Set(objects.map((o) => `${o.category}/${o.group}`));
+for (const c of CATEGORIES) if (!looks.categories[c]) bad('looks.json', `the category "${c}" has no look`);
+for (const g of Object.keys(looks.groups)) if (!groups.has(g)) bad('looks.json', `there is no group "${g}"`);
+for (const d of Object.keys(looks.drawings)) if (!glyphs.has(d)) bad('looks.json', `there is no drawing "${d}"`);
+for (const r of Object.keys(looks.recipes)) if (!builders.has(r.split(':')[0])) bad('looks.json', `there is no recipe "${r}"`);
+
 if (problems.length) {
   console.error(`${problems.length} problem${problems.length > 1 ? 's' : ''} in the data:\n  ${problems.slice(0, 60).join('\n  ')}`);
   process.exit(1);
@@ -123,7 +135,9 @@ write('objects.json', objects);
 write('geo.json', geo);
 // The library holds more drawings than the objects use; only the used ones are downloaded by players.
 const drawn = new Set([...objects, ...concepts].filter((o) => typeof o.art === 'string').map((o) => o.art.split(':')[0]));
-write('glyphs.json', Object.fromEntries(Object.entries(drawings).filter(([name]) => drawn.has(name))));
+const used = (all) => Object.fromEntries(Object.entries(all).filter(([name]) => drawn.has(name)));
+write('glyphs.json', used(drawings));
+write('looks.json', { ...looks, drawings: used(looks.drawings) });
 write('extra.json', { sources, concepts, surprises });
 write('counts.json', { total: objects.length, concepts: concepts.length, categories: count });
 console.log(`${objects.length} objects, ${concepts.length} trick questions, ${surprises.length} hand-picked pairs, ${sources.length} sources`);

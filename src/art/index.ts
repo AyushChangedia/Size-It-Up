@@ -37,10 +37,11 @@ export const setGlyphs = (all: Glyphs): void => {
 
 /**
  * Outlines of real places: [width, height, path], longest side 1000. Two more
- * numbers mark the stretch of the map that the published size covers.
+ * numbers mark the stretch of the map that the published size covers, and a
+ * list of zones says where there is desert, forest or ice.
  * Loaded separately from the program.
  */
-export type GeoOutline = [w: number, h: number, path: string, from?: number, to?: number];
+export type GeoOutline = [w: number, h: number, path: string, from?: number | null, to?: number | null, zones?: Record<string, string>];
 let geo: Record<string, GeoOutline> = {};
 export const setGeo = (outlines: Record<string, GeoOutline>): void => {
   geo = outlines;
@@ -62,7 +63,7 @@ export function resolveArt(ref: ArtRef, id: string): Art {
     art = g ? { ...g, s: g.s.map((s) => { const [t, d, x, a, tone] = s as [string, string, any, any, string?]; return (t === 'p' ? ['p', d, x === 'e' ? 'e' : '', a ?? undefined, tone] : [t, d, x ?? undefined, a ?? undefined, tone]) as Shape; }) } : FALLBACK;
   } else if (ref.k === 'geo') {
     const o = geo[ref.id as string];
-    art = o ? { w: o[0], h: o[1], s: [['p', o[2], 'e']] } : FALLBACK;
+    art = o ? { w: o[0], h: o[1], s: [['p', o[2], 'e'], ...Object.entries(o[5] ?? {}).map(([zone, d]): Shape => ['c', d, 1, zone])] } : FALLBACK;
   } else {
     const build = builders[ref.k];
     art = build ? build(ref, id) : FALLBACK;

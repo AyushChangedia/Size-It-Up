@@ -20,6 +20,8 @@ import { products } from './products.mjs';
 import { aircraft } from './aircraft.mjs';
 import { trees } from './trees.mjs';
 import { spans } from './spans.mjs';
+import { names } from './names.mjs';
+import { namePieces } from './pieces.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const setsDir = process.env.ICON_SETS || path.join(here, '../../node_modules/@iconify/json/json');
@@ -161,6 +163,10 @@ for (const [id, dr] of [drawings, landmarks, bridges, things, products, aircraft
 for (const [id, ms] of Object.entries(spans)) {
   if (out[id]) out[id].ms = ms;
   else problems.push(`span for unknown glyph ${id}`);
+}
+for (const [id, text] of Object.entries(names)) {
+  if (!out[id]) { problems.push(`names for unknown glyph ${id}`); continue; }
+  try { out[id] = namePieces(out[id], text); } catch (e) { problems.push(`${id}: ${e.message}`); }
 }
 const file = path.join(here, '../../src/art/glyphs.json');
 fs.writeFileSync(file, `{\n${Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n')}\n}\n`);

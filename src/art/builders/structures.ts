@@ -3,6 +3,9 @@ import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
 const range = (n: number) => Array.from({ length: Math.max(0, n) }, (_, i) => i);
+/** A piece made of something else, such as "glass" or "roof" (see TONES in look.ts): on top of everything, or only where the drawing is. */
+const on = (d: string, tone: string, alpha = 1): Shape => ['p', d, '', alpha, tone];
+const inlay = (d: string, tone: string, alpha = 1): Shape => ['c', d, alpha, tone];
 
 /**
  * High-rise in true proportions. `w`/`h` in metres; `set` lists setbacks as
@@ -32,7 +35,7 @@ export const tower = ({ w = 50, h = 300, set = [], crown = 'flat', spire = 0, st
     if (style === 'grid' || style === 'h') range(Math.floor((y0 - y1 - margin) / 46)).forEach((r) => s.push(['k', line(x + 6, y1 + margin + (r + 0.5) * 46, x + W * q - 6, y1 + margin + (r + 0.5) * 46), 3.5]));
     if (style === 'x') range(Math.max(1, Math.round((y0 - y1) / (W * q)))).forEach((r, _, a) => { const q0 = y1 + (r * (y0 - y1)) / a.length; const q1 = y1 + ((r + 1) * (y0 - y1)) / a.length; s.push(['k', `${line(x, q0, x + W * q, q1)}${line(x + W * q, q0, x, q1)}`, 7]); });
   });
-  if (spire) s.push(['p', poly([[W / 2 - Math.max(3, W * 0.05), roof + 2], [W / 2 - 1.5, 0], [W / 2 + 1.5, 0], [W / 2 + Math.max(3, W * 0.05), roof + 2]])]);
+  if (spire) s.push(on(poly([[W / 2 - Math.max(3, W * 0.05), roof + 2], [W / 2 - 1.5, 0], [W / 2 + 1.5, 0], [W / 2 + Math.max(3, W * 0.05), roof + 2]]), 'aerial'));
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 
@@ -65,12 +68,12 @@ export const mast = ({ style = 'guyed', w = 10, h = 300, rotor = 0, swept = fals
     const c = W / 2;
     const y = (m: number) => H - m * k;
     s.push(['p', `M${c - (base * k) / 2} ${H}Q${c - (shaft * k) / 2} ${y(h * 0.09)} ${c - (shaft * k) / 2} ${y(h * 0.2)}L${c - shaft * k * 0.32} ${y(roof)}H${c + shaft * k * 0.32}L${c + (shaft * k) / 2} ${y(h * 0.2)}Q${c + (shaft * k) / 2} ${y(h * 0.09)} ${c + (base * k) / 2} ${H}z`]);
-    s.push(['p', poly([[c - 5, y(roof)], [c - 2.2, 0], [c + 2.2, 0], [c + 5, y(roof)]])], ['p', rect(c - 8, y(roof + (h - roof) * 0.36), 16, (h - roof) * 0.36 * k)]);
+    s.push(on(poly([[c - 5, y(roof)], [c - 2.2, 0], [c + 2.2, 0], [c + 5, y(roof)]]), 'aerial'), on(rect(c - 8, y(roof + (h - roof) * 0.36), 16, (h - roof) * 0.36 * k), 'aerial'));
     for (const [at, d, t] of list) {
-      if (Math.abs(d - t) < d * 0.12) s.push(['k', circle(c, y(at), (d / 2) * k + 3), 6], ['p', circle(c, y(at), (d / 2) * k)], ['k', line(c - (d / 2) * k, y(at), c + (d / 2) * k, y(at)), 4], ['k', line(c - d * 0.47 * k, y(at) - d * 0.13 * k, c + d * 0.47 * k, y(at) - d * 0.13 * k), 3]);
+      if (Math.abs(d - t) < d * 0.12) s.push(['k', circle(c, y(at), (d / 2) * k + 3), 6], on(circle(c, y(at), (d / 2) * k), 'pod'), ['k', line(c - (d / 2) * k, y(at), c + (d / 2) * k, y(at)), 5, 'glass'], ['k', line(c - d * 0.47 * k, y(at) - d * 0.13 * k, c + d * 0.47 * k, y(at) - d * 0.13 * k), 4, 'glass']);
       else {
         const [a, b] = [(d / 2) * k, (t / 2) * k];
-        s.push(['p', poly([[c - a * 0.42, y(at) + b], [c - a, y(at) + b * 0.1], [c - a, y(at) - b * 0.42], [c - a * 0.62, y(at) - b], [c + a * 0.62, y(at) - b], [c + a, y(at) - b * 0.42], [c + a, y(at) + b * 0.1], [c + a * 0.42, y(at) + b]])], ['k', line(c - a, y(at) - b * 0.12, c + a, y(at) - b * 0.12), 4]);
+        s.push(on(poly([[c - a * 0.42, y(at) + b], [c - a, y(at) + b * 0.1], [c - a, y(at) - b * 0.42], [c - a * 0.62, y(at) - b], [c + a * 0.62, y(at) - b], [c + a, y(at) - b * 0.42], [c + a, y(at) + b * 0.1], [c + a * 0.42, y(at) + b]]), 'pod'), ['k', line(c - a, y(at) - b * 0.12, c + a, y(at) - b * 0.12), Math.max(4, b * 0.3), 'glass']);
       }
     }
     return { w: W, h: H, s, m: ['y', 0, 1] };
@@ -89,24 +92,24 @@ export const mast = ({ style = 'guyed', w = 10, h = 300, rotor = 0, swept = fals
       const n = 11;
       range(n).forEach((i) => { const a = D + ((foot - D) * i) / n; const b = D + ((foot - D) * (i + 1)) / n; s.push(['s', `M${W * 0.2} ${a}L${W * 0.8} ${b}M${W * 0.8} ${a}L${W * 0.2} ${b}M${W * 0.2} ${b}H${W * 0.8}`, 3.4]); });
     }
-    s.push(['p', rect(0, D - T, W, T)], ['p', rect(W * 0.08, D - T * 1.8, W * 0.36, T * 0.75)], ['p', rect(W * 0.5, D - T * 1.5, W * 0.4, T * 0.45)]);
-    s.push(['s', `M${W * 0.52} ${D - T * 1.5}L${W * 0.62} ${D * 0.32}H${W * 0.66}L${W * 0.76} ${D - T * 1.5}M${W * 0.55} ${D * 0.7}H${W * 0.73}M${W * 0.58} ${D * 0.5}H${W * 0.7}`, 4], ['s', `M${W * 0.12} ${D - T * 1.8}L${W * 0.05} 3`, 6]);
+    s.push(on(rect(0, D - T, W, T), 'deck'), on(rect(W * 0.08, D - T * 1.8, W * 0.36, T * 0.85), 'cabin'), on(rect(W * 0.5, D - T * 1.5, W * 0.4, T * 0.55), 'cabin'));
+    s.push(['s', `M${W * 0.52} ${D - T * 1.5}L${W * 0.62} ${D * 0.32}H${W * 0.66}L${W * 0.76} ${D - T * 1.5}M${W * 0.55} ${D * 0.7}H${W * 0.73}M${W * 0.58} ${D * 0.5}H${W * 0.7}`, 4, 1, 'red'], ['s', `M${W * 0.12} ${D - T * 1.8}L${W * 0.05} 3`, 6, 1, 'red']);
     return { w: W, h: H, s, m: ['y', 0, 1] };
   }
   const W = Math.max(26, (w / h) * H);
-  if (style === 'chimney') s.push(['p', poly([[W * 0.22, 0], [W * 0.78, 0], [W, H], [0, H]])], ...[0.06, 0.16, 0.26].map((y): Shape => ['c', poly([[W * (0.2 - y * 0.2), H * y], [W * (0.8 + y * 0.2), H * y], [W * (0.81 + y * 0.2), H * (y + 0.05)], [W * (0.19 - y * 0.2), H * (y + 0.05)]]), 0.75]));
+  if (style === 'chimney') s.push(['p', poly([[W * 0.22, 0], [W * 0.78, 0], [W, H], [0, H]])], ...[0.06, 0.16, 0.26].map((y): Shape => ['c', poly([[W * (0.2 - y * 0.2), H * y], [W * (0.8 + y * 0.2), H * y], [W * (0.81 + y * 0.2), H * (y + 0.05)], [W * (0.19 - y * 0.2), H * (y + 0.05)]]), 1, 'red']));
   else if (style === 'cooling') { const q = W; s.push(['p', `M${q * 0.17} 0H${q * 0.83}C${q * 0.72} 260 ${q * 0.76} 380 ${q} ${H}H0C${q * 0.24} 380 ${q * 0.28} 260 ${q * 0.17} 0z`], ...range(9).map((i): Shape => ['k', line(q * (0.06 + i * 0.11), H * 0.93, q * (0.1 + i * 0.1), H), 6])); }
-  else if (style === 'lighthouse') s.push(['p', poly([[W * 0.24, H * 0.2], [W * 0.76, H * 0.2], [W * 0.94, H], [W * 0.06, H]])], ['p', rect(W * 0.16, H * 0.165, W * 0.68, H * 0.035)], ['p', rect(W * 0.3, H * 0.075, W * 0.4, H * 0.09)], ['c', rect(W * 0.37, H * 0.095, W * 0.26, H * 0.05), 1], ['p', `M${W * 0.24} ${H * 0.078}Q${W * 0.3} ${H * 0.02} ${W / 2} ${H * 0.018}Q${W * 0.7} ${H * 0.02} ${W * 0.76} ${H * 0.078}z`], ['p', rect(W * 0.485, 0, W * 0.03, H * 0.03)], ...[0.34, 0.6].map((y): Shape => ['c', poly([[W * (0.24 - (y - 0.2) * 0.22), H * y], [W * (0.76 + (y - 0.2) * 0.22), H * y], [W * (0.8 + (y - 0.2) * 0.22), H * (y + 0.13)], [W * (0.2 - (y - 0.2) * 0.22), H * (y + 0.13)]]), 0.8]));
+  else if (style === 'lighthouse') s.push(['p', poly([[W * 0.24, H * 0.2], [W * 0.76, H * 0.2], [W * 0.94, H], [W * 0.06, H]])], ['p', rect(W * 0.16, H * 0.165, W * 0.68, H * 0.035)], ['p', rect(W * 0.3, H * 0.075, W * 0.4, H * 0.09)], inlay(rect(W * 0.33, H * 0.085, W * 0.34, H * 0.07), 'light'), ['p', `M${W * 0.24} ${H * 0.078}Q${W * 0.3} ${H * 0.02} ${W / 2} ${H * 0.018}Q${W * 0.7} ${H * 0.02} ${W * 0.76} ${H * 0.078}z`], ['p', rect(W * 0.485, 0, W * 0.03, H * 0.03)], ...[0.34, 0.6].map((y): Shape => ['c', poly([[W * (0.24 - (y - 0.2) * 0.22), H * y], [W * (0.76 + (y - 0.2) * 0.22), H * y], [W * (0.8 + (y - 0.2) * 0.22), H * (y + 0.13)], [W * (0.2 - (y - 0.2) * 0.22), H * (y + 0.13)]]), 1, 'red']));
   else if (style === 'lattice') { s.push(['s', `M${W * 0.03} ${H - 6.5}L${W * 0.46} 6.5M${W * 0.97} ${H - 6.5}L${W * 0.54} 6.5`, 13]); range(9).forEach((i) => { const a = i / 9; const b = (i + 1) / 9; const x = (f: number) => W * (0.03 + 0.43 * f); s.push(['s', `M${x(a)} ${H * (1 - a)}L${W - x(b)} ${H * (1 - b)}M${W - x(a)} ${H * (1 - a)}L${x(b)} ${H * (1 - b)}`, 6]); }); }
   else if (style === 'pylon') { s.push(['s', `M${W * 0.2} ${H - 6}L${W * 0.45} 6M${W * 0.8} ${H - 6}L${W * 0.55} 6`, 12]); range(7).forEach((i) => { const a = i / 7; const b = (i + 1) / 7; const x = (f: number) => W * (0.2 + 0.25 * f); s.push(['s', `M${x(a)} ${H * (1 - a)}L${W - x(b)} ${H * (1 - b)}M${W - x(a)} ${H * (1 - a)}L${x(b)} ${H * (1 - b)}`, 6]); }); for (const [y, q] of [[0.12, 0.72], [0.25, 1], [0.38, 0.8]]) s.push(['s', line(W * (0.5 - q / 2), H * y, W * (0.5 + q / 2), H * y), 12], ['s', `${line(W * (0.5 - q / 2) + 6, H * y, W * (0.5 - q / 2) + 6, H * y + 34)}${line(W * (0.5 + q / 2) - 6, H * y, W * (0.5 + q / 2) - 6, H * y + 34)}`, 9]); }
-  else if (style === 'flagpole') s.push(['p', rect(0, 0, W * 0.07, H)], ['p', `M${W * 0.07} ${H * 0.02}H${W}V${H * 0.02 + W * 0.6}H${W * 0.07}z`]);
+  else if (style === 'flagpole') s.push(['p', rect(0, 0, W * 0.07, H)], on(`M${W * 0.07} ${H * 0.02}Q${W * 0.3} ${H * 0.02 - W * 0.03} ${W * 0.55} ${H * 0.02 + W * 0.02}T${W} ${H * 0.02}V${H * 0.02 + W * 0.6}Q${W * 0.8} ${H * 0.02 + W * 0.64} ${W * 0.55} ${H * 0.02 + W * 0.61}T${W * 0.07} ${H * 0.02 + W * 0.6}z`, 'flag'));
   else if (style === 'obelisk') s.push(['p', poly([[W * 0.5, 0], [W * 0.68, H * 0.06], [W * 0.82, H * 0.94], [W, H * 0.94], [W, H], [0, H], [0, H * 0.94], [W * 0.18, H * 0.94], [W * 0.32, H * 0.06]])]);
-  else if (style === 'column') s.push(['p', poly([[W * 0.3, H * 0.2], [W * 0.7, H * 0.2], [W * 0.72, H * 0.86], [W * 0.28, H * 0.86]])], ['p', rect(W * 0.12, H * 0.165, W * 0.76, H * 0.035)], ['p', rect(W * 0.04, H * 0.86, W * 0.92, H * 0.14)], ['p', smooth([[W * 0.42, H * 0.165], [W * 0.4, H * 0.08], [W * 0.46, H * 0.045], [W * 0.46, H * 0.01], [W * 0.54, H * 0.01], [W * 0.54, H * 0.045], [W * 0.62, H * 0.08], [W * 0.58, H * 0.165]])]);
+  else if (style === 'column') s.push(['p', poly([[W * 0.3, H * 0.2], [W * 0.7, H * 0.2], [W * 0.72, H * 0.86], [W * 0.28, H * 0.86]])], ['p', rect(W * 0.12, H * 0.165, W * 0.76, H * 0.035)], ['p', rect(W * 0.04, H * 0.86, W * 0.92, H * 0.14)], on(smooth([[W * 0.42, H * 0.165], [W * 0.4, H * 0.08], [W * 0.46, H * 0.045], [W * 0.46, H * 0.01], [W * 0.54, H * 0.01], [W * 0.54, H * 0.045], [W * 0.62, H * 0.08], [W * 0.58, H * 0.165]]), 'statue'));
   else if (style === 'silo') s.push(['p', `M0 ${H * 0.12}Q0 0 ${W / 2} 0Q${W} 0 ${W} ${H * 0.12}V${H}H0z`], ...range(8).map((i): Shape => ['k', line(0, H * (0.16 + i * 0.1), W, H * (0.16 + i * 0.1)), 7]));
-  else if (style === 'minaret') s.push(['p', poly([[W * 0.28, H * 0.12], [W * 0.72, H * 0.12], [W * 0.86, H], [W * 0.14, H]])], ['p', `M${W * 0.26} ${H * 0.12}Q${W * 0.28} ${H * 0.05} ${W / 2} ${H * 0.03}Q${W * 0.72} ${H * 0.05} ${W * 0.74} ${H * 0.12}z`], ['p', rect(W * 0.48, 0, W * 0.04, H * 0.04)], ...[0.2, 0.46, 0.72].map((y): Shape => ['p', poly([[W * 0.06, H * y], [W * 0.94, H * y], [W * 0.82, H * (y + 0.03)], [W * 0.18, H * (y + 0.03)]])]));
-  else if (style === 'pagoda') range(5).forEach((i) => { const y = H * (0.18 + i * 0.165); const q = 0.52 + i * 0.09; s.push(['p', `M${W * (0.5 - q / 2)} ${y + H * 0.05}Q${W * (0.5 - q / 4)} ${y + H * 0.035} ${W * (0.5 - q / 5)} ${y}H${W * (0.5 + q / 5)}Q${W * (0.5 + q / 4)} ${y + H * 0.035} ${W * (0.5 + q / 2)} ${y + H * 0.05}z`], ['p', rect(W * (0.5 - q / 3.4), y + H * 0.045, (W * q) / 1.7, H * (i === 4 ? 0.115 : 0.13))]); });
+  else if (style === 'minaret') s.push(['p', poly([[W * 0.28, H * 0.12], [W * 0.72, H * 0.12], [W * 0.86, H], [W * 0.14, H]])], on(`M${W * 0.26} ${H * 0.12}Q${W * 0.28} ${H * 0.05} ${W / 2} ${H * 0.03}Q${W * 0.72} ${H * 0.05} ${W * 0.74} ${H * 0.12}z`, 'dome'), on(rect(W * 0.48, 0, W * 0.04, H * 0.04), 'gold'), ...[0.2, 0.46, 0.72].map((y): Shape => ['p', poly([[W * 0.06, H * y], [W * 0.94, H * y], [W * 0.82, H * (y + 0.03)], [W * 0.18, H * (y + 0.03)]])]));
+  else if (style === 'pagoda') range(5).forEach((i) => { const y = H * (0.18 + i * 0.165); const q = 0.52 + i * 0.09; s.push(['p', rect(W * (0.5 - q / 3.4), y + H * 0.045, (W * q) / 1.7, H * (i === 4 ? 0.115 : 0.13))], on(`M${W * (0.5 - q / 2)} ${y + H * 0.05}Q${W * (0.5 - q / 4)} ${y + H * 0.035} ${W * (0.5 - q / 5)} ${y}H${W * (0.5 + q / 5)}Q${W * (0.5 + q / 4)} ${y + H * 0.035} ${W * (0.5 + q / 2)} ${y + H * 0.05}z`, 'roof')); });
   else s.push(['p', rect(0, 0, W, H)]);
-  if (style === 'pagoda') s.push(['p', rect(W * 0.485, 0, W * 0.03, H * 0.2)]);
+  if (style === 'pagoda') s.push(on(rect(W * 0.485, 0, W * 0.03, H * 0.2), 'bronze'));
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 
@@ -121,7 +124,7 @@ export const causeway = ({ piers = 40, tunnel, head }: P): Art => {
   s.push(['p', rect(0, 8, a, 7)]);
   if (tunnel) s.push(['p', rect(b, 8, 1000 - b, 7)], ['p', poly([[a - 16, 8], [a + 10, 8], [a + 18, H], [a - 22, H]])], ['p', poly([[b - 10, 8], [b + 16, 8], [b + 22, H], [b - 18, H]])], ['s', `M${a + 8} 16Q${(a + b) / 2} 28 ${b - 8} 16`, 3, 0.55]);
   range(piers + 1).forEach((i) => { const x = (i * 995) / piers; if (!tunnel || x < a - 24 || x > b + 24) s.push(['p', rect(x, 8, 5, H - 8)]); });
-  if (head) s.push(['p', rect(944, 1.5, 50, 8)], ['p', poly([[940, 3], [998, 3], [986, 0], [952, 0]])]);
+  if (head) s.push(['p', rect(944, 1.5, 50, 8)], on(poly([[940, 3], [998, 3], [986, 0], [952, 0]]), 'roof'));
   return { w: 1000, h: H, s, m: ['x', 0, 1] };
 };
 
@@ -136,7 +139,7 @@ export const pyramid = ({ base = 230.3, h = 146.6, steps = 0, top = 0, temple = 
     range(steps).forEach((i) => { const q = 1 - (i * (1 - top)) / steps; const y = T + (H - T) * (1 - (i + 1) / steps); s.push(['p', rect((W * (1 - q)) / 2, y, W * q, (H - T) / steps + 0.6)], ['k', line((W * (1 - q)) / 2, y, (W * (1 + q)) / 2, y), 3]); });
     s.push(['k', `${line(W * 0.44, T, W * 0.4, H)}${line(W * 0.56, T, W * 0.6, H)}`, 4]);
   } else s.push(['p', poly([[W * (0.5 - top / 2), T], [W * (0.5 + top / 2), T], [W, H], [0, H]])], ['c', poly([[W * (0.5 + top / 2), T], [W, H], [W * 0.68, H]]), 0.35]);
-  if (T) s.push(['p', rect(W * (0.5 - top * 0.36), 0, W * top * 0.72, T + 1)], ['c', rect(W * 0.5 - W * top * 0.08, T * 0.4, W * top * 0.16, T * 0.6), 1]);
+  if (T) s.push(['p', rect(W * (0.5 - top * 0.36), 0, W * top * 0.72, T + 1)], inlay(rect(W * 0.5 - W * top * 0.08, T * 0.4, W * top * 0.16, T * 0.6), 'dark'));
   return { w: W, h: H, s, ms: { height: ['y', 0, 1], width: ['x', 0, 1], length: ['x', 0, 1] } };
 };
 
@@ -148,7 +151,7 @@ export const dam = ({ len = 379, h = 221, style = 'arch' }: P): Art => {
   if (style === 'arch') s.push(['p', `M0 0H${W}L${W * 0.86} ${H * 0.45}Q${W * 0.7} ${H} ${W * 0.5} ${H}Q${W * 0.3} ${H} ${W * 0.14} ${H * 0.45}z`], ['k', `M0 ${H * 0.05}H${W}`, 6], ...range(4).map((i): Shape => ['k', `M${W * (0.25 + i * 0.165)} ${H * 0.08}V${H * 0.8}`, 4]));
   // Rock-fill dams are hills of stone across a valley, with roads zigzagging up the slope.
   else if (style === 'rockfill') s.push(['p', poly([[0, 0], [W, 0], [W * 0.93, H * 0.34], [W * 0.8, H * 0.72], [W * 0.68, H], [W * 0.36, H], [W * 0.22, H * 0.7], [W * 0.08, H * 0.32]])], ...(H < 200 ? [] : [['k', `M${W * 0.05} ${H * 0.07}H${W * 0.95}`, 5], ['k', `M${W * 0.08} ${H * 0.31}L${W * 0.86} ${H * 0.4}L${W * 0.2} ${H * 0.62}L${W * 0.76} ${H * 0.74}L${W * 0.38} ${H * 0.9}`, 7]] as Shape[]));
-  else s.push(['p', poly([[0, 0], [W, 0], [W * 0.9, H], [W * 0.1, H]])], ['k', line(0, H * 0.1, W, H * 0.1), 5], ...range(12).map((i): Shape => ['c', rect(W * (0.32 + i * 0.03), H * 0.2, W * 0.015, H * 0.55), 0.85]));
+  else s.push(['p', poly([[0, 0], [W, 0], [W * 0.9, H], [W * 0.1, H]])], ['k', line(0, H * 0.1, W, H * 0.1), 5], ...range(12).map((i): Shape => ['c', rect(W * (0.32 + i * 0.03), H * 0.2, W * 0.015, H * 0.55), 1, 'water']));
   return { w: W, h: H, s, ms: { length: ['x', 0, 1], width: ['x', 0, 1], height: ['y', 0, 1] } };
 };
 
@@ -161,7 +164,7 @@ export const mountain = ({ style = 'peak', slope = 0.6, snow: white = true }: P,
   if (style === 'volcano' || style === 'cone') {
     const c = style === 'volcano' ? 0.075 : 0.02;
     s.push(['p', `M0 ${H}Q${W * 0.32} ${H * 0.78} ${W * (0.5 - c)} ${H * 0.02}Q${W * 0.5} ${H * (style === 'volcano' ? 0.07 : -0.02)} ${W * (0.5 + c)} 0Q${W * 0.68} ${H * 0.78} ${W} ${H}z`]);
-    s.push(['c', `M${W * (0.5 - c)} ${H * 0.02}Q${W * 0.5} ${H * 0.07} ${W * (0.5 + c)} 0Q${W * 0.6} ${H * 0.3} ${W * 0.64} ${H * 0.36}L${W * 0.58} ${H * 0.28}L${W * 0.55} ${H * 0.4}L${W * 0.5} ${H * 0.27}L${W * 0.45} ${H * 0.42}L${W * 0.42} ${H * 0.28}L${W * 0.37} ${H * 0.35}Q${W * 0.42} ${H * 0.25} ${W * (0.5 - c)} ${H * 0.02}z`, 0.62]);
+    s.push(['c', `M${W * (0.5 - c)} ${H * 0.02}Q${W * 0.5} ${H * 0.07} ${W * (0.5 + c)} 0Q${W * 0.6} ${H * 0.3} ${W * 0.64} ${H * 0.36}L${W * 0.58} ${H * 0.28}L${W * 0.55} ${H * 0.4}L${W * 0.5} ${H * 0.27}L${W * 0.45} ${H * 0.42}L${W * 0.42} ${H * 0.28}L${W * 0.37} ${H * 0.35}Q${W * 0.42} ${H * 0.25} ${W * (0.5 - c)} ${H * 0.02}z`, 1, 'cap']);
     return { w: W, h: H, s, m: ['y', 0, 1] };
   }
   if (style === 'dune') return { w: W, h: H, s: [['p', `M0 ${H}C${W * 0.3} ${H * 0.9} ${W * 0.42} ${H * 0.3} ${W * 0.62} 0C${W * 0.64} ${H * 0.4} ${W * 0.78} ${H * 0.9} ${W} ${H}z`], ['c', `M${W * 0.62} 0C${W * 0.64} ${H * 0.4} ${W * 0.78} ${H * 0.9} ${W} ${H}H${W * 0.52}C${W * 0.66} ${H * 0.7} ${W * 0.56} ${H * 0.4} ${W * 0.62} 0z`, 0.4]], m: ['y', 0, 1] };
@@ -181,7 +184,7 @@ export const mountain = ({ style = 'peak', slope = 0.6, snow: white = true }: P,
   const snow: Pt[] = [apex];
   const yL = 0.34;
   snow.push([W * (peak + (1 - peak) * 0.3), H * yL], [W * (peak + 0.09), H * 0.26], [W * (peak + 0.05), H * 0.42], [W * peak, H * 0.28], [W * (peak - 0.05), H * 0.45], [W * (peak - 0.08), H * 0.27], [W * peak * 0.74, H * yL]);
-  if (white) s.push(['c', poly(snow), 0.62]);
+  if (white) s.push(inlay(poly(snow), 'cap'));
   s.push(['c', poly([apex, [W * (peak + 0.03), H * 0.5], [W * (peak - 0.03), H * 0.72], [W * (peak + 0.05), H], [W, H], ...[...right].reverse().map(([x, y]): Pt => [x, Math.max(0, Math.min(H, y))])]), 0.22]);
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
@@ -197,9 +200,10 @@ export const waterfall = ({ w = 0.5, drops = 1 }: P, id: string): Art => {
   const s: Shape[] = [['p', rect(0, 0, bank, H)], ['p', rect(W - bank, 0, bank, H)]];
   const n = Math.max(5, Math.min(80, Math.round(fall / 26)));
   const pen = Math.max(5, fall / n / 2.1);
-  range(n).forEach((i) => { const x = bank + ((i + 0.5) * fall) / n; s.push(['s', line(x, pen / 2 + r() * 60, x + (r() - 0.5) * 8, H - pen / 2 - r() * 60), pen, 0.75]); });
+  s.push(on(rect(bank - 1, pen, fall + 2, H - pen), 'water'));
+  range(n).forEach((i) => { const x = bank + ((i + 0.5) * fall) / n; s.push(['s', line(x, pen / 2 + r() * 60, x + (r() - 0.5) * 8, H - pen / 2 - r() * 60), pen, 0.95, 'fall']); });
   range(drops - 1).forEach((i) => { const y = (H * (i + 1)) / drops; s.push(['p', poly([[bank * 0.73, y], [W - bank * 0.73, y], [W - bank * 0.87, y + 26], [bank * 0.87, y + 26]])]); });
-  s.push(['p', rect(bank * 0.9, H - 36, W - bank * 1.8, 36, 18), '', 0.6]);
+  s.push(on(rect(bank * 0.9, H - 36, W - bank * 1.8, 36, 18), 'foam', 0.9));
   return { w: W, h: H, s, m: ['y', 0, 1], ms: { width: ['x', bank / W, 1 - bank / W] } };
 };
 
@@ -218,7 +222,8 @@ export const depth = ({ style = 'trench', a = 0.7 }: P, id: string): Art => {
   const right: Pt[] = range(7).map((i) => [W * (0.94 - 0.4 * (i / 6) ** 0.7) + (r() - 0.5) * W * 0.05, (H * 0.97 * i) / 6]);
   if (style === 'canyon') { left.forEach((p, i) => { p[0] = W * (0.2 + 0.18 * (i / 6)) + (i % 2) * W * 0.03; }); right.forEach((p, i) => { p[0] = W * (0.8 - 0.18 * (i / 6)) - (i % 2) * W * 0.03; }); }
   s.push(['p', poly([[0, 0], ...left, ...[...right].reverse(), [W, 0], [W, H], [0, H]])]);
-  if (style === 'trench') s.push(['p', poly([...left, ...[...right].reverse()]), '', 0.22], ['s', `M${left[0][0]} 3H${right[0][0]}`, 6]);
+  if (style === 'trench') s.push(on(poly([...left, ...[...right].reverse()]), 'water', 0.8), ['s', `M${left[0][0]} 3H${right[0][0]}`, 6, 1, 'foam']);
+  else s.push(['s', `M${left[6][0]} ${left[6][1] - 4}H${right[6][0]}`, 14, 1, 'water']);
   range(4).forEach((i) => { const y = H * (0.2 + i * 0.2); s.push(['k', `${line(0, y, W * 0.12, y + 14)}${line(W * 0.88, y + 14, W, y)}`, 6]); });
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
@@ -227,8 +232,8 @@ export const depth = ({ style = 'trench', a = 0.7 }: P, id: string): Art => {
 export const stadium = ({ style = 'bowl', a = 0.25 }: P): Art => {
   const W = 1000;
   const H = a * W;
-  if (style === 'plan') return { w: W, h: H, s: [['p', ellipse(W / 2, H / 2, W / 2, H / 2)], ['c', ellipse(W / 2, H / 2, W * 0.27, H * 0.24), 1], ['p', rect(W * 0.34, H * 0.39, W * 0.32, H * 0.22), '', 0.5], ['k', ellipse(W / 2, H / 2, W * 0.4, H * 0.39), 6]] };
-  return { w: W, h: H, s: [['p', `M0 ${H * 0.2}Q${W / 2} ${-H * 0.14} ${W} ${H * 0.2}L${W * 0.94} ${H}H${W * 0.06}z`], ['k', `M${W * 0.02} ${H * 0.36}Q${W / 2} ${H * 0.08} ${W * 0.98} ${H * 0.36}`, 8], ...range(21).map((i): Shape => ['k', line(W * (0.08 + i * 0.042), H * 0.42, W * (0.1 + i * 0.04), H * 0.94), 6])], ms: { width: ['x', 0, 1], length: ['x', 0, 1], height: ['y', 0, 1] } };
+  if (style === 'plan') return { w: W, h: H, s: [['p', ellipse(W / 2, H / 2, W / 2, H / 2)], inlay(ellipse(W / 2, H / 2, W * 0.27, H * 0.24), 'turf'), ['k', rect(W * 0.34, H * 0.39, W * 0.32, H * 0.22), 5, 'line'], ['k', ellipse(W / 2, H / 2, W * 0.4, H * 0.39), 6]] };
+  return { w: W, h: H, s: [['p', `M0 ${H * 0.2}Q${W / 2} ${-H * 0.14} ${W} ${H * 0.2}L${W * 0.94} ${H}H${W * 0.06}z`], ['k', `M${W * 0.02} ${H * 0.36}Q${W / 2} ${H * 0.08} ${W * 0.98} ${H * 0.36}`, 8], ...range(21).map((i): Shape => ['k', line(W * (0.08 + i * 0.042), H * 0.42, W * (0.1 + i * 0.04), H * 0.94), 5]), ['k', `M${W * 0.05} ${H * 0.6}Q${W / 2} ${H * 0.4} ${W * 0.95} ${H * 0.6}M${W * 0.06} ${H * 0.8}Q${W / 2} ${H * 0.64} ${W * 0.94} ${H * 0.8}`, H * 0.09, 'glass']], ms: { width: ['x', 0, 1], length: ['x', 0, 1], height: ['y', 0, 1] } };
 };
 
 /** Dome, geodesic or plain. */
@@ -248,7 +253,7 @@ export const wheel = ({ d = 120, h = 135 }: P): Art => {
   const W = R * 2;
   const s: Shape[] = [['s', circle(W / 2, R, R - 16), 9], ['s', circle(W / 2, R, R - 42), 5]];
   range(16).forEach((i) => { const t = (i / 16) * Math.PI * 2; s.push(['s', line(W / 2, R, W / 2 + (R - 18) * Math.cos(t), R + (R - 18) * Math.sin(t)), 2.5, 0.8]); });
-  range(32).forEach((i) => { const t = (i / 32) * Math.PI * 2; s.push(['p', circle(W / 2 + (R - 11) * Math.cos(t), R + (R - 11) * Math.sin(t), 11)]); });
+  range(32).forEach((i) => { const t = (i / 32) * Math.PI * 2; s.push(['p', circle(W / 2 + (R - 11) * Math.cos(t), R + (R - 11) * Math.sin(t), 11), '', 1, 'cabin']); });
   s.push(['s', `M${W * 0.2} ${H - 8}L${W / 2} ${R}L${W * 0.8} ${H - 8}`, 16], ['p', circle(W / 2, R, 20)]);
   return { w: W, h: H, s, ms: { height: ['y', 0, 1], diameter: ['x', 0, 1] } };
 };
@@ -257,7 +262,7 @@ export const wheel = ({ d = 120, h = 135 }: P): Art => {
 export const coaster = (): Art => {
   const track = 'M10 992L180 60Q205 4 236 60L330 720Q352 800 392 720L500 330Q530 260 560 330L640 780Q662 830 690 780L760 560Q790 500 822 560L900 930Q912 990 990 990';
   const s: Shape[] = [['s', track, 20]];
-  for (const [x, y] of [[90, 500], [140, 260], [205, 40], [262, 230], [295, 460], [440, 540], [475, 420], [530, 285], [590, 480], [615, 640], [735, 640], [790, 530], [850, 690], [875, 810]]) s.push(['s', line(x, y, x, 1000), 7, 0.8]);
+  for (const [x, y] of [[90, 500], [140, 260], [205, 40], [262, 230], [295, 460], [440, 540], [475, 420], [530, 285], [590, 480], [615, 640], [735, 640], [790, 530], [850, 690], [875, 810]]) s.unshift(['s', line(x, y, x, 1000), 7, 1, 'post']);
   return { w: 1000, h: 1000, s, m: ['y', 0.02, 1] };
 };
 
@@ -265,7 +270,7 @@ export const coaster = (): Art => {
 export const tunnel = ({ a = 0.16 }: P): Art => {
   const W = 1000;
   const H = a * W;
-  return { w: W, h: H, s: [['p', rect(0, 0, W, H, H * 0.12)], ['c', rect(W * 0.012, H * 0.3, W * 0.976, H * 0.46, H * 0.23), 1], ['s', line(W * 0.03, H * 0.7, W * 0.97, H * 0.7), H * 0.04], ...range(24).map((i): Shape => ['s', line(W * (0.04 + i * 0.04), H * 0.33, W * (0.04 + i * 0.04), H * 0.68), 2, 0.4])], m: ['x', 0, 1] };
+  return { w: W, h: H, s: [['p', rect(0, 0, W, H, H * 0.12)], inlay(rect(W * 0.012, H * 0.3, W * 0.976, H * 0.46, H * 0.23), 'dark'), ['s', line(W * 0.03, H * 0.7, W * 0.97, H * 0.7), H * 0.04, 1, 'metal'], ...range(24).map((i): Shape => ['p', circle(W * (0.04 + i * 0.04), H * 0.36, H * 0.03), '', 1, 'light'])], m: ['x', 0, 1] };
 };
 
 /** A cone-shaped evergreen, `a` = width ÷ height. Every other tree is drawn by hand in scripts/art/trees.mjs. */
@@ -273,7 +278,7 @@ export const conifer = ({ a = 0.4 }: P): Art => {
   const H = 1000;
   const W = a * H;
   const n = 6;
-  const s: Shape[] = [['p', rect(W * 0.46, H * 0.86, W * 0.08, H * 0.14)]];
+  const s: Shape[] = [on(rect(W * 0.46, H * 0.86, W * 0.08, H * 0.14), 'trunk')];
   range(n).forEach((i) => {
     const top = (H * 0.9 * i) / (n + 1.4);
     const foot = Math.min(top + (H * 0.9 * 2.1) / (n + 1.1), H * 0.92);
@@ -309,13 +314,13 @@ export const palace = ({ tiers = [[108, 20]], h = 24, bays = 25, floors = 3, por
       for (let i = 0; i < count; i++) {
         const px = x + step * (i + 0.5);
         if (portico && n === 0 && Math.abs(px - 500) < (portico[0] * k) / 2) continue;
-        s.push(['c', rect(px - step * 0.2, top + cell * 0.16, step * 0.4, cell * (r === 1 || rows === 1 ? 0.62 : 0.5)), 0.92]);
+        s.push(['c', rect(px - step * 0.2, top + cell * 0.16, step * 0.4, cell * (r === 1 || rows === 1 ? 0.62 : 0.5)), 1, 'glass']);
       }
       s.push(['k', line(x, top + cell * 0.93, x + W, top + cell * 0.93), Math.max(1.2, T * 0.012)]);
     }
-    if (ends && n === 0) for (const e of [0, 1000 - ends * k]) s.push(['k', line(e || ends * k, y - T, e || ends * k, y), 3], ['p', poly([[e - (e ? 2 : 0), y - T], [e + (ends * k) / 2, y - T - T * 0.16], [e + ends * k + (e ? 0 : 2), y - T]])]);
+    if (ends && n === 0) for (const e of [0, 1000 - ends * k]) s.push(['k', line(e || ends * k, y - T, e || ends * k, y), 3], on(poly([[e - (e ? 2 : 0), y - T], [e + (ends * k) / 2, y - T - T * 0.16], [e + ends * k + (e ? 0 : 2), y - T]]), 'roof'));
     y -= T;
-    if (roof === 'mansard') s.push(['p', poly([[x + W * 0.005, y + 1], [x + W * 0.012, y - T * 0.16], [x + W * 0.988, y - T * 0.16], [x + W * 0.995, y + 1]])], ['k', line(x, y, x + W, y), 2]);
+    if (roof === 'mansard') s.push(on(poly([[x + W * 0.005, y + 1], [x + W * 0.012, y - T * 0.16], [x + W * 0.988, y - T * 0.16], [x + W * 0.995, y + 1]]), 'roof'), ['k', line(x, y, x + W, y), 2]);
     else s.push(['p', rect(x - W * 0.004, y - T * 0.035, W * 1.008, T * 0.05)]);
   });
   if (portico) {
@@ -327,9 +332,9 @@ export const palace = ({ tiers = [[108, 20]], h = 24, bays = 25, floors = 3, por
     const top = H - P0;
     s.push(['p', rect(x, top + gable, W, P0 - gable)], ['p', poly([[x - W * 0.02, top + gable], [500, top], [x + W * 1.02, top + gable]])], ['k', poly([[x + W * 0.1, top + gable * 0.86], [500, top + gable * 0.26], [x + W * 0.9, top + gable * 0.86]]), 2], ['k', line(x, top + gable * 1.08, x + W, top + gable * 1.08), 2.4]);
     const gap = W / columns;
-    for (let i = 0; i < columns - 1; i++) s.push(['c', rect(x + gap * (i + 0.74), top + gable + P0 * 0.1, gap * 0.52, P0 * 0.56), 0.95]);
+    for (let i = 0; i < columns - 1; i++) s.push(inlay(rect(x + gap * (i + 0.74), top + gable + P0 * 0.1, gap * 0.52, P0 * 0.56), 'shade'));
     s.push(['k', line(x, top + gable + P0 * 0.69, x + W, top + gable + P0 * 0.69), 2.4]);
   }
-  if (flag) s.push(['p', rect(499, 0, 2.4, H * 0.3)]);
+  if (flag) s.push(on(rect(499, 0, 2.4, H * 0.3), 'metal'), on(rect(501, 0, H * 0.13, H * 0.08), 'flag'));
   return { w: 1000, h: H, s, ms: { width: ['x', 0, 1], height: ['y', 0, 1], length: ['x', 0, 1] } };
 };

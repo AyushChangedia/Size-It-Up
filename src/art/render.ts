@@ -1,7 +1,7 @@
 /** Paints a drawing with its look: flat colours first, then light and texture. */
 import { withAlpha } from './canvas';
-import { rgb, toneSurface, type Look, type Region } from './look';
-import { MATERIALS, reliefSteps, type Layer, type Part } from './relief';
+import { rgb, toneSurface, ZONES, type Look, type Region } from './look';
+import { cloudy, MATERIALS, reliefSteps, type Layer, type Part } from './relief';
 import type { Art, Shape } from './types';
 
 export interface Picture {
@@ -26,6 +26,23 @@ export const outlineOf = (s: Shape): Path2D => {
   return p;
 };
 const dim = (color: string, by: number): string => { const [r, g, b] = rgb(color); return `rgb(${r * by},${g * by},${b * by})`; };
+/** A ball seen from the front: each colour says which way the surface faces there. */
+let ball: HTMLCanvasElement | undefined;
+const faces = (): HTMLCanvasElement => {
+  if (ball) return ball;
+  const n = 160;
+  const c = board(n, n);
+  const d = c.createImageData(n, n);
+  for (let y = 0, o = 0; y < n; y++) for (let x = 0; x < n; x++, o += 4) {
+    const [u, v] = [(x + 0.5) / (n / 2) - 1, (y + 0.5) / (n / 2) - 1];
+    const q = Math.min(1, Math.hypot(u, v));
+    d.data.set([(u + 1) * 127.5, (v + 1) * 127.5, Math.sqrt(1 - q * q) * 255, 255], o);
+  }
+  c.putImageData(d, 0, 0);
+  return (ball = c.canvas);
+};
+const ROUND = /^M(-?[\d.]+) (-?[\d.]+)A([\d.]+) ([\d.]+) (-?[\d.]+) 1 1 (-?[\d.]+) (-?[\d.]+)A[^A]*z$/;
+
 /** The tag of a shape, such as "glass" or "wood"; undefined for the main surface. */
 export const toneOf = (s: Shape): string | undefined => (s[0] === 'p' || s[0] === 's' ? s[4] : s[0] === 'c' || s[0] === 'k' ? s[3] : undefined);
 
@@ -46,7 +63,7 @@ function regionPath(where: Region, w: number, h: number): Path2D {
 }
 
 /** Fills holes that are completely surrounded by the drawing. */
-function fillHoles(px: Uint8ClampedArray, map: Uint8ClampedArray | undefined, w: number, h: number, color: [number, number, number], part: number): void {
+function fillHoles(px: Uint8ClampedArray, map: Uint8Array | undefined, w: number, h: number, color: [number, number, number], part: number): void {
   const outside = new Uint8Array(w * h);
   const queue: number[] = [];
   const visit = (i: number) => { if (!outside[i] && px[i * 4 + 3] < 128) { outside[i] = 1; queue.push(i); } };
@@ -67,7 +84,43 @@ function fillHoles(px: Uint8ClampedArray, map: Uint8ClampedArray | undefined, w:
     if (a === 255 || near(i)) continue;
     for (let c = 0; c < 3; c++) px[o + c] = (px[o + c] * a + color[c] * (255 - a)) / 255;
     px[o + 3] = 255;
-    if (map && a < 128) map[o] = part * 20;
+    if (map && a < 128) map[i] = part;
+  }
+}
+
+/** Reads the numbers of the parts. Two parts blend where they meet, so the green value has to match the red one; blends count as their neighbour. */
+function partsOf(px: Uint8ClampedArray, w: number): Uint8Array {
+  const out = new Uint8Array(px.length / 4);
+  for (let i = 0, o = 0; i < out.length; i++, o += 4) {
+    const n = Math.round(px[o] / 20);
+    if (Math.abs(px[o] - n * 20) < 3 && Math.abs(px[o + 1] - ((n * 97) % 251)) < 4) out[i] = n;
+    else out[i] = i % w ? out[i - 1] : i >= w ? out[i - w] : 0;
+  }
+  return out;
+}
+
+/** Tints the zones of a map. A coarse picture of the zone is enlarged, which makes its border soft; noise then frays it. */
+function tintZones(px: Uint8ClampedArray, zones: { path: Path2D; color: string }[], w: number, h: number, k: number, pad: number): void {
+  const size = Math.max(w, h);
+  const q = Math.min(1, 40 / size);
+  const [far, near, fine] = [cloudy(size * 0.16, 41), cloudy(size * 0.05, 43), cloudy(size * 0.016, 47)];
+  for (const { path, color } of zones) {
+    const small = board(Math.ceil(w * q) + 1, Math.ceil(h * q) + 1);
+    small.setTransform(k * q, 0, 0, k * q, pad * q, pad * q);
+    small.fill(path);
+    const large = board(w, h);
+    large.imageSmoothingQuality = 'high';
+    large.drawImage(small.canvas, 0, 0, small.canvas.width / q, small.canvas.height / q);
+    const veil = large.getImageData(0, 0, w, h).data;
+    const c = rgb(color);
+    for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) {
+      const v = veil[o + 3];
+      if (!v || !px[o + 3]) continue;
+      let a = (v / 255 - 0.5) * 2.2 + far(x, y) * 0.5 + near(x, y) * 0.55 + fine(x, y) * 0.3 + 0.5;
+      if (a <= 0) continue;
+      if (a > 1) a = 1;
+      for (let j = 0; j < 3; j++) px[o + j] += (c[j] - px[o + j]) * a;
+    }
   }
 }
 
@@ -88,7 +141,9 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
   const map = place(board(w, h));
   let cuts: CanvasRenderingContext2D | undefined;
   let glow: CanvasRenderingContext2D | undefined;
-  const code = (part: number) => `rgb(${part * 20},0,0)`;
+  let balls: CanvasRenderingContext2D | undefined;
+  const zones: { path: Path2D; color: string }[] = [];
+  const code = (part: number) => `rgb(${part * 20},${(part * 97) % 251},0)`;
 
   for (const s of art.s) {
     const tone = toneOf(s);
@@ -107,6 +162,21 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
         paint.fill(path!, rule);
         map.fill(path!, rule);
         if (cuts && (s[3] ?? 1) > 0.5) { cuts.fillStyle = '#000'; cuts.fill(path!, rule); }
+        if (look.balls && (s[3] ?? 1) > 0.5) {
+          balls ??= place(board(w, h));
+          const d = ROUND.exec(s[1])?.slice(1).map(Number);
+          if (d) {
+            const [x, y, rx, ry, turn, x1, y1] = d;
+            balls.save();
+            balls.clip(path!);
+            balls.translate((x + x1) / 2, (y + y1) / 2);
+            // Only discs keep their light when turned, so tilted ovals stay as they are.
+            if (turn % 90 === 0) balls.scale(...((turn / 90) % 2 ? [ry, rx] : [rx, ry]) as [number, number]);
+            else balls.scale(Math.min(rx, ry), Math.min(rx, ry));
+            balls.drawImage(faces(), -1, -1, 2, 2);
+            balls.restore();
+          } else { balls.globalCompositeOperation = 'destination-out'; balls.fill(path!, rule); balls.globalCompositeOperation = 'source-over'; }
+        }
         break;
       }
       case 's':
@@ -117,7 +187,8 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
         if (cuts && (s[3] ?? 1) > 0.5) { cuts.strokeStyle = '#000'; cuts.lineWidth = s[2]; cuts.stroke(path!); }
         break;
       case 'c':
-        if (tone || (s[2] ?? 1) < 1) {
+        if (tone && ZONES.has(tone)) zones.push({ path: path!, color });
+        else if (tone || (s[2] ?? 1) < 1) {
           // A tinted patch: windows, markings, craters.
           paint.globalCompositeOperation = map.globalCompositeOperation = 'source-atop';
           paint.globalAlpha = s[2] ?? 1;
@@ -205,8 +276,10 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
   }
 
   const layer: Layer = { w, h, rgba: paint.getImageData(0, 0, w, h).data };
-  if (parts.length > 1) layer.parts = map.getImageData(0, 0, w, h).data;
+  if (parts.length > 1) layer.parts = partsOf(map.getImageData(0, 0, w, h).data, w);
   if (cuts) layer.grooves = cuts.getImageData(0, 0, w, h).data;
+  if (balls) layer.balls = balls.getImageData(0, 0, w, h).data;
+  if (zones.length) tintZones(layer.rgba, zones, w, h, k, pad);
   if (holes) fillHoles(layer.rgba, layer.parts, w, h, holes.color, holes.part);
   return { layer, parts, glow: glow?.canvas };
 }

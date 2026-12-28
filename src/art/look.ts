@@ -19,11 +19,48 @@ export const COLORS: Record<string, string> = {
 
 /** Surfaces of tagged pieces of a drawing (wheels, windows, leaves …) unless a look says otherwise. */
 export const TONES: Record<string, string> = {
-  glass: 'glass window', tyre: 'rubber tyre', metal: 'metal steel', wood: 'wood oak', leaf: 'leaf leaf', trunk: 'bark bark', stem: 'blade grass',
-  light: 'lamp #ffe6a0', dark: 'plain #202226', white: 'plain white', screen: 'screen #18222c', water: 'water sea', flame: 'fire #ffab3d', gold: 'gold gold', ground: 'rock #77705f', snow: 'snow white',
+  // glass, metal, wood and the like
+  glass: 'glass window', mirror: 'chrome #c2ced6', tyre: 'rubber tyre', metal: 'metal steel', silver: 'metal silver', gold: 'gold gold', brass: 'gold brass', wood: 'wood oak', cord: 'cloth tan',
+  light: 'lamp #ffe6a0', dark: 'plain #1d1f23', white: 'plain white', thread: 'cloth white', flag: 'cloth red', flame: 'fire #ffab3d',
+  'red-light': 'lamp #ff4a3d', 'green-light': 'lamp #56e06a', 'blue-light': 'lamp #4a86ff',
+  // screens, machines and gadgets
+  screen: 'screen #17212b', lcd: 'screen #8fa27c', keys: 'plastic #33363b', button: 'plastic #a8325e', bezel: 'plastic #565b66', strap: 'rubber #2c2f35', plug: 'plastic #2c2f35', chip: 'plastic #1d1f22', solar: 'glass #24497e',
+  block: '#6f62a8', block2: '#4b8a98', block3: '#a57f52', block4: '#5f8f62', head: 'plaster #b5342c', band: 'gold copper', center: 'gold #d9b04a',
+  // print and pictures
+  ink: 'plain #2a2c31', line: 'paper #f1f3ee', label: 'paper cream', foil: 'gold gold', print: 'paper #3b73ad', photo: 'screen #4f6f86',
+  canvas: 'cloth #5b573a', hair: 'hair #35261c', skin: 'skin skin', dress: 'cloth #40302a', sky: 'cloth #8fb4cc', sunlight: 'cloth #f6dc8a', hills: 'cloth #62754a', field: 'cloth #8f8a45', figure: 'cloth #4a3428',
+  // games and grounds
+  squares: 'wood walnut', squares2: 'wood #e0c594', felt: 'cloth #1f7a4a', turf: 'turf grass', endzone: 'turf #3b6f9a', mesh: 'cloth #a4a9ad', drink: 'water #c98a3a', swirl: 'glass orange', spot: '#6b4a30',
+  // plants and landscapes
+  leaf: 'leaf leaf', trunk: 'bark bark', stem: 'blade grass', petal: 'petal white', ground: 'rock #77705f', land: 'land #6c8a42', snow: 'snow white', cap: 'snow white', water: 'water #2f7fa8', fall: 'water #cfe3ea', foam: 'cloud white',
+  // buildings
+  roof: 'tiles slate', dome: 'metal verdigris', statue: 'metal bronze', aerial: 'metal #c9ced3', pod: 'metal #aab4bc', deck: 'paint yellow', cabin: 'paint white', post: 'metal #dfe2e4',
+  // vehicles
+  engine: 'metal #b4bbc1', tail: 'paint #2f6ec0', keel: 'paint #8e302a', funnel: 'paint #d8743a', sail: 'cloth #ece5d2', mast: 'wood #8a6238', stripe: 'paint #2f6ec0', wheel: 'metal #4a4e54', bumper: 'paint red', roofing: 'metal #7f868c', nozzle: 'metal #54595f', capsule: 'paint white', booster: 'paint white',
+  rim: 'metal #b9c0c6', box: 'paint white', cab: 'paint white', helmet: 'plastic white', wing: 'paint #20232a', gondola: 'paint #4c5259', blade: 'metal #7c838a', strut: 'wood #b98a52', prop: 'wood #7a4d2c', track: 'metal #45484a', roadwheel: 'paint #5b6048',
+  // ways and grounds
+  sleeper: 'wood #6b5238', bank: 'rock #8f8569', coral: 'rock #c98f6a', coral2: 'rock #8fae7a', coral3: 'rock #d9b98a', dust: 'cloud #a88f70', eye: 'water #24557f', core: 'petal #e2ae2c', core2: 'petal #b9801f', begin: 'plastic #4a86d8', goal: 'plastic #e0483c',
+  // molecules, viruses and cells
+  bond: 'plastic #9aa0a6', proton: 'atom #d5463c', neutron: 'atom #6f8fc4', 'light-chain': '#e0a040', strand: '#d8743a', spike: '#c8453c', nucleoid: '#e9dfa8',
+  nucleus: 'cell #6a4a9a', nucleolus: 'cell #3f2a66', vacuole: 'cell #a9cfe0', cytoplasm: 'cell #cfe0a8', chloroplast: 'cell #4f8a34', organelle: 'cell #d8743a', fat: 'cell #efcf6a', dots: 'cell #3f7a2c', daughter: 'cell #5a9a3c',
+  // space
+  'red-spot': '#b0503a', halo: '#efe0c8', ring: 'sand #cdb893', ring2: 'sand #a99470', crack: '#7a4a36', ray: '#dcdad4', 'nucleus-ice': 'rock #cfd6da',
+  'star-white': 'lamp #f4f1ea', 'star-blue': 'lamp #a9c6ff', 'star-gold': 'lamp #ffd98a', 'star-pink': 'lamp #ffb3b8', lane: 'mist #3a2418', shell: 'mist #e0704a', inner: 'mist #7fd0c8', disc: 'mist #d9d3ff', node: 'lamp #ffd98a',
+  from: 'moon #4f86c4', to: 'moon #b5b1a8', 'sea-ball': 'moon #2f6ea8', hall: 'paint #d8743a', floor: '#8a7a62',
+  // animals: "far" is the shaded far side of anything
+  tusk: 'bone ivory', horn: 'bone #6f5b43', antler: 'bone #a1825c', beak: 'bone #d99a35', leg: 'skin #b98a5c', quill: 'hair #d3c9b4', paw: 'skin #d79a92', paddle: 'leather #46403b', face: 'fur #3a332d', mask: 'fur #35302d', hood: '#1f6a48', mantle: '#8f989f',
+  comb: 'skin #c2332c', gill: 'wet #b5463f', flesh: 'wet #c98f70', throat: 'wet #d9d6a8', eyeball: 'wet #c9a437', spots: '#33261b', pale: '#d3dcdc', ocelli: '#2f8fb0', wings: 'glass #b4c2c6', wingspot: '#efe9dc', 'fly-eye': 'chitin #8e2f24', scute: 'shell #5a5432', shellrim: 'shell #7d7146', spiral: 'shell #9a6d40', lip: 'shell #e8a693',
+  // eyes
+  iris: 'wet #4b7fa6', pupil: 'wet #101114',
+  // zones of a map
+  taiga: '#4c6640', tundra: '#8b8a66', steppe: '#a79c58', desert: '#cfab74', jungle: '#3d6b33', high: '#8d7a62', fertile: '#6f8f42', ice: '#eef3f6',
+  // and of planets and moons
+  maria: '#6d6a66', heart: '#efe3cf',
 };
+/** Zones of a map: they fray at the border instead of ending at a line. */
+export const ZONES = new Set(['taiga', 'tundra', 'steppe', 'desert', 'jungle', 'high', 'fertile', 'ice', 'maria', 'heart']);
 
-const PATTERNS = new Set<string>(['belly', 'back', 'deep', 'stripes', 'bands', 'rings', 'spots', 'rosettes', 'patches', 'blotches', 'mottle', 'peaks', 'floors']);
+const PATTERNS = new Set<string>(['belly', 'back', 'deep', 'stripes', 'bands', 'rings', 'belts', 'clouds', 'spots', 'rosettes', 'patches', 'blotches', 'mottle', 'peaks', 'floors']);
 
 interface Surface {
   material?: Material;
@@ -46,6 +83,8 @@ export interface Look {
   seam?: number;
   /** painted regions fade into each other */
   soft?: boolean;
+  /** every disc in the drawing is a ball of its own */
+  balls?: boolean;
 }
 
 export const rgb = (hex: string): RGB => { const n = Number.parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -99,7 +138,11 @@ function extend(look: Look, text: string): Look {
         out.regions.push({ where: { kind: 'area', at }, surface: surface(words, clause) });
         break;
       }
-      case 'holes': out.regions.push({ where: { kind: 'holes' }, surface: surface(words, clause) }); break;
+      case 'holes':
+        out.regions = out.regions.filter((r) => r.where.kind !== 'holes');
+        if (words[0] === 'none') words.shift();
+        else out.regions.push({ where: { kind: 'holes' }, surface: surface(words, clause) });
+        break;
       case 'plain-regions': out.regions = []; break;
       case 'gloss': case 'grain': case 'thick': case 'scale': out.tune[head] = number(words.shift(), clause); break;
       case 'round': out.tune.thick = 9; break;
@@ -109,6 +152,7 @@ function extend(look: Look, text: string): Look {
       case 'open': out.seam = 0; break;
       case 'soft': out.soft = true; break;
       case 'hard': out.soft = false; break;
+      case 'balls': out.balls = true; break;
       default:
         if (!head.endsWith(':')) throw new Error(`"${head}" in "${clause}" is not understood`);
         out.tones[head.slice(0, -1)] = surface(words, clause);
@@ -130,4 +174,15 @@ export function readLook(...texts: (string | undefined)[]): Look {
   }
   return look;
 }
-export const toneSurface = (look: Look, tone: string): Surface => look.tones[tone] ?? (TONES[tone] ? surface(TONES[tone].split(' '), tone) : isColor(tone) ? { color: hex(tone) } : {});
+const mix = (a: string, b: string, t: number): string => { const [p, q] = [rgb(a), rgb(b)]; return `#${p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join('')}`; };
+const surfaces = new Map<string, Surface>();
+/** The surface of a tagged piece: from the look, or the usual one. "shade", "far" and "tint" are darker, a little darker and lighter than the thing itself. */
+export function toneSurface(look: Look, tone: string): Surface {
+  if (look.tones[tone]) return look.tones[tone];
+  if (tone === 'shade') return { color: mix(look.base.color, '#0c0d10', 0.55) };
+  if (tone === 'far') return { color: mix(look.base.color, '#0c0d10', 0.34) };
+  if (tone === 'tint') return { color: mix(look.base.color, '#ffffff', 0.5) };
+  let s = surfaces.get(tone);
+  if (!s) surfaces.set(tone, (s = TONES[tone] ? surface(TONES[tone].split(' '), tone) : isColor(tone) ? { color: hex(tone) } : {}));
+  return s;
+}

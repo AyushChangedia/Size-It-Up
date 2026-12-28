@@ -36,6 +36,8 @@ export interface GameObject {
   description: string;
   source: string[];
   art: ArtRef;
+  /** colours and materials, where they differ from other things with the same drawing (see data/looks.json) */
+  look?: string;
   /** 3 = everybody knows it, 1 = a discovery */
   familiarity: 1 | 2 | 3;
   /** published mass, where a reliable figure exists */

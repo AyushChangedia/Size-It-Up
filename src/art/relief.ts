@@ -7,7 +7,7 @@
 export type RGB = [number, number, number];
 
 /** How the texture of a material is made. */
-type Weave = 'grain' | 'strands' | 'fibres' | 'bumps' | 'pebbles' | 'scallops' | 'courses' | 'cloth' | 'none';
+type Weave = 'grain' | 'strands' | 'fibres' | 'bumps' | 'pebbles' | 'scallops' | 'courses' | 'cloth' | 'swirl' | 'none';
 
 /** Surface properties of one material. */
 interface Finish {
@@ -29,6 +29,8 @@ interface Finish {
   airy?: number;
   /** relief of the bumps */
   deep?: number;
+  /** direction of the fibres, if it is always the same */
+  run?: 'x' | 'y';
 }
 
 export const MATERIALS = {
@@ -38,7 +40,7 @@ export const MATERIALS = {
   hair: { weave: 'strands', grain: 0.55, size: 1.5, gloss: 0.14, tight: 14 },
   wool: { weave: 'bumps', grain: 0.5, deep: 1.1 },
   skin: { weave: 'grain', grain: 0.09, gloss: 0.14, tight: 12 },
-  hide: { weave: 'bumps', grain: 0.26, deep: 0.55, gloss: 0.08, tight: 10 },
+  hide: { weave: 'bumps', grain: 0.26, deep: 0.3, gloss: 0.08, tight: 10 },
   wet: { weave: 'grain', grain: 0.1, gloss: 0.5, tight: 36, mirror: 0.05 },
   scales: { weave: 'scallops', grain: 0.3, gloss: 0.3, tight: 24 },
   reptile: { weave: 'pebbles', grain: 0.4, gloss: 0.14, tight: 16 },
@@ -57,7 +59,7 @@ export const MATERIALS = {
   // building and earth
   stone: { weave: 'bumps', grain: 0.28, deep: 0.35, thick: 0.05 },
   marble: { weave: 'grain', grain: 0.12, gloss: 0.16, tight: 18, thick: 0.06 },
-  rock: { weave: 'bumps', grain: 0.5, deep: 1.1 },
+  rock: { weave: 'bumps', grain: 0.5, deep: 0.8 },
   sand: { weave: 'bumps', grain: 0.26, deep: 0.3 },
   brick: { weave: 'courses', grain: 0.4, thick: 0.03 },
   blocks: { weave: 'courses', grain: 0.36, size: 2, thick: 0.04 },
@@ -65,7 +67,8 @@ export const MATERIALS = {
   plaster: { weave: 'grain', grain: 0.12, thick: 0.03 },
   tiles: { weave: 'scallops', grain: 0.35, gloss: 0.12, tight: 20, thick: 0.05 },
   thatch: { weave: 'strands', grain: 0.6, size: 1.5 },
-  land: { weave: 'bumps', grain: 0.5, deep: 0.6, thick: 0.012 },
+  turf: { weave: 'strands', grain: 0.3, size: 0.45, thick: 0.004, run: 'y' },
+  land: { weave: 'bumps', grain: 0.42, deep: 0.36, thick: 0.012 },
   sea: { weave: 'bumps', grain: 0.16, deep: 0.25, gloss: 0.1, tight: 14, thick: 0.012 },
   // made by people
   metal: { weave: 'fibres', grain: 0.14, gloss: 0.4, tight: 26, mirror: 0.32, thick: 0.06 },
@@ -87,19 +90,19 @@ export const MATERIALS = {
   fire: { weave: 'fibres', grain: 0.5, size: 2, lamp: true, airy: 0.5 },
   lamp: { weave: 'none', grain: 0, lamp: true },
   // space
-  gas: { weave: 'fibres', grain: 0.3, size: 1.6 },
+  gas: { weave: 'swirl', grain: 0.2 },
   sun: { weave: 'bumps', grain: 0.45, deep: 0, lamp: true },
-  moon: { weave: 'bumps', grain: 0.42, deep: 0.6 },
+  moon: { weave: 'bumps', grain: 0.34, deep: 0.2 },
   mist: { weave: 'bumps', grain: 0.7, size: 2.4, deep: 0, lamp: true, airy: 0.8 },
   // under the microscope
-  cell: { weave: 'bumps', grain: 0.3, deep: 0.35, gloss: 0.3, tight: 24 },
+  cell: { weave: 'bumps', grain: 0.2, deep: 0.16, gloss: 0.32, tight: 22 },
   atom: { weave: 'grain', grain: 0, gloss: 0.5, tight: 34, mirror: 0.06 },
 } satisfies Record<string, Finish>;
 export type Material = keyof typeof MATERIALS;
 
 /** A pattern laid over the base colour. What `size` means depends on the pattern. */
 export interface Mark {
-  kind: 'belly' | 'back' | 'deep' | 'stripes' | 'bands' | 'rings' | 'spots' | 'rosettes' | 'patches' | 'blotches' | 'mottle' | 'peaks' | 'floors';
+  kind: 'belly' | 'back' | 'deep' | 'stripes' | 'bands' | 'rings' | 'belts' | 'clouds' | 'spots' | 'rosettes' | 'patches' | 'blotches' | 'mottle' | 'peaks' | 'floors';
   color: RGB;
   size?: number;
   strength?: number;
@@ -125,10 +128,12 @@ export interface Layer {
   h: number;
   /** not premultiplied */
   rgba: Uint8ClampedArray;
-  /** red ÷ 20 = number of the part; left out for a single part */
-  parts?: Uint8ClampedArray;
+  /** number of the part each pixel belongs to; left out for a single part */
+  parts?: Uint8Array;
   /** red = strength of the grooves drawn into the surface */
   grooves?: Uint8ClampedArray;
+  /** which way the balls of a cluster face (red = across, green = down, blue = towards us); clear where there is none */
+  balls?: Uint8ClampedArray;
 }
 
 // ---- noise ----------------------------------------------------------------------------------
@@ -189,6 +194,12 @@ function noise(cell: number, seed: number): Float32Array {
     }
     return out;
   });
+}
+
+/** The same noise for painting: a value for every pixel of a picture. */
+export function cloudy(cell: number, seed: number): (x: number, y: number) => number {
+  const t = noise(cell, seed);
+  return (x, y) => t[((y & MASK) << BITS) | (x & MASK)];
 }
 
 /** Random speckles for fur and grain: every grain has its own brightness. */
@@ -414,7 +425,7 @@ interface Texture {
  * Paints volume, light and texture over flat colours, in small steps so that a long picture never blocks the page.
  * Returns new pixels of the same size.
  */
-export function* reliefSteps({ w, h, rgba, parts: map, grooves }: Layer, parts: Part[], { seam = 0.02 }: ReliefOptions = {}): Generator<void, Uint8ClampedArray<ArrayBuffer>> {
+export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, parts: Part[], { seam = 0.02 }: ReliefOptions = {}): Generator<void, Uint8ClampedArray<ArrayBuffer>> {
   const n = w * h;
   const size = Math.max(w, h);
   const full = new Float32Array(n);
@@ -423,10 +434,20 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves }: Layer, parts: 
     full[i] = rgba[o] / 255;
     solid[i] = grooves ? full[i] * (1 - grooves[o - 3] / 255) : full[i];
   }
+  if (map) {
+    // Where a window or a wheel meets the body there is a fine joint; fur simply runs into skin.
+    const hard = parts.map((p) => MATERIALS[p.material].weave !== 'none' && 'thick' in MATERIALS[p.material]);
+    for (let y = 1; y < h; y++) for (let x = 1, i = y * w + 1; x < w; x++, i++) {
+      const p = map[i];
+      if ((p !== map[i - 1] && (hard[p] || hard[map[i - 1]]) && full[i - 1] > 0.5) || (p !== map[i - w] && (hard[p] || hard[map[i - w]]) && full[i - w] > 0.5)) solid[i] *= 0.55;
+    }
+  }
   let body: Float32Array = full;
   const gap = Math.round((seam * size) / 2 + 0.2);
   if (gap >= 1) {
-    body = sweep(sweep(full, w, h, gap, true, true), w, h, gap, false, true);
+    // Only gaps between solid pieces close, not those between spots on something see-through.
+    body = full.map((a) => (a > 0.5 ? a * 2 - 1 : 0));
+    body = sweep(sweep(body, w, h, gap, true, true), w, h, gap, false, true);
     body = sweep(sweep(body, w, h, gap, true, false), w, h, gap, false, false);
     for (let i = 0; i < n; i++) if (body[i] < full[i]) body[i] = full[i];
   }
@@ -448,9 +469,9 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves }: Layer, parts: 
       weave: m.weave, material: p.material, color: p.color, marks: p.marks, s,
       grain: p.grain ?? m.grain, gloss, mirror: m.mirror ?? 0, thick: p.thick ?? m.thick ?? 9, lamp: !!m.lamp, airy: m.airy ?? 0, deep: m.deep ?? 0,
       shine: Float32Array.from({ length: 257 }, (_, i) => (i / 256) ** tight * gloss),
-      run: p.run ?? (m.weave === 'fibres' ? (w >= h ? 'x' : 'y') : 'along'),
+      run: p.run ?? m.run ?? (m.weave === 'fibres' ? (w >= h ? 'x' : 'y') : 'along'),
       small: speckle(Math.max(1, s * 0.3), 3), mid: noise(Math.max(2, s * 2.2), 5), wide: noise(Math.max(4, s * 7), 7), huge: noise(Math.max(8, px * 24), 11),
-      special: m.weave === 'pebbles' ? pebbles(Math.max(3, s * 1.5), 13) : m.weave === 'bumps' ? noise(Math.max(1.5, s * 1), 19) : tiles.values().next().value as Float32Array,
+      special: m.weave === 'pebbles' ? pebbles(Math.max(3, s * 1.5), 13) : noise(Math.max(1.5, s * 1), 19),
     });
     yield;
   }
@@ -480,7 +501,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves }: Layer, parts: 
       if (cover < 0.004) continue;
       work++;
       const o = i * 4;
-      const t = looks[map ? Math.round(map[o] / 20) : 0] ?? looks[0];
+      const t = looks[map ? map[i] : 0] ?? looks[0];
 
       // --- the way the surface faces
       const fx = (x + 0.5) / f + 0.5;
@@ -489,9 +510,10 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves }: Layer, parts: 
       let nx = rx[ix] + (rx[ix + 1] - rx[ix]) * tx;
       let ny = ry[ix] + (ry[ix + 1] - ry[ix]) * tx;
       let nz = rz[ix] + (rz[ix + 1] - rz[ix]) * tx;
-      const high = (nz * f) / size;
+      let high = (nz * f) / size;
       const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
       if (len > 0) { nx /= len; ny /= len; nz /= len; } else nz = 1;
+      if (balls && balls[o + 3] > 127) { nx = balls[o] / 127.5 - 1; ny = balls[o + 1] / 127.5 - 1; nz = balls[o + 2] / 255; high = nz; }
       const down = ny;
       if (t.thick < 9) {
         const keep = 1 - (t.thick <= 0 ? 1 : ramp(t.thick * 0.35, t.thick, high)) * 0.9;
@@ -511,6 +533,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves }: Layer, parts: 
       let by = 0;
       let cu = 1;
       let cv = 0;
+      let curl = 0;
       if (t.run === 'along' || t.marks.length) {
         // Half the doubled angle, without trigonometry; a small bias lets fur on round shapes run lengthwise.
         const u = ru[ix] + (ru[ix + 1] - ru[ix]) * tx + 0.03;
@@ -583,6 +606,18 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves }: Layer, parts: 
           tone = (Math.sin(x * c) * Math.sin(y * c) * 0.6 + wide * 0.45 + small * 0.2) * g;
           break;
         }
+        case 'swirl': {
+          // Clouds of a gas planet, drawn out sideways and curled a little.
+          const lift = Math.round(t.huge[at] * t.s * 3);
+          const row = ((y + lift) & MASK) << BITS;
+          const far = ((y * 2 + lift) & MASK) << BITS;
+          const q = (x >> 2) & MASK;
+          const e = (x & 3) / 4;
+          const { mid: M, wide: W } = t;
+          curl = M[row | q] + (M[row | ((q + 1) & MASK)] - M[row | q]) * e;
+          tone = (curl * 0.8 + (W[far | q] + (W[far | ((q + 1) & MASK)] - W[far | q]) * e) * 0.7 + mid * 0.25) * g;
+          break;
+        }
         case 'grain': tone = (small * 0.45 + mid * 0.3 + wide * 0.5) * g; break;
       }
 
@@ -611,6 +646,13 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves }: Layer, parts: 
           }
           case 'bands': q = ramp(-0.12, 0.12, Math.sin((x / w) * (m.size ?? 6) * 6.2832 + wide * 0.2)); break;
           case 'rings': q = ramp(-0.12, 0.12, Math.sin((y / h) * (m.size ?? 6) * 6.2832 + wide * 0.2)); break;
+          case 'belts': {
+            // Uneven belts around a gas planet: `size` is about how many.
+            const v = ((y / h) * (m.size ?? 5) + curl * 0.06 + t.huge[at] * 0.1) * 6.2832;
+            q = ramp(-0.25, 0.45, Math.sin(v) * 0.7 + Math.sin(v * 1.71 + 1.3) * 0.5 + wide * 0.25);
+            break;
+          }
+          case 'clouds': q = ramp(0.05, 0.6, t.huge[at] * 0.8 + wide * 0.75 + mid * 0.45); break;
           case 'floors': {
             const c = Math.max(2, size * (m.size ?? 0.025));
             const u = (x / c) % 1;
