@@ -49,6 +49,10 @@ export const near = (shape, w = 1.6) => { const all = [shape].flat(3); return [.
 export const far = (...shapes) => as('far', ...shapes);
 /** A tapering tube with a round end. */
 export const tail = (pts) => { const [x, y, r] = pts[pts.length - 1]; return [tube(pts), dot(x, y, r, false)]; };
+/** Dark bands on a coat, each given as a tapering tube; they only show where the animal is. */
+export const stripes = (...bands) => as('black', ...bands.map((pts) => ({ ...tube(pts), kind: 'c' })));
+/** Bands around a leg: [from, to, height], a little lower in the middle. */
+export const rings = (list, w) => stripes(...list.map(([a, b, y]) => [[a - 1, y - 0.6, w * 0.7], [(a + b) / 2, y + 0.9, w], [b + 1, y - 0.6, w * 0.7]]));
 /** An outline whose edge runs out into locks of hair: every stretch gets points that lie `out` further from the middle. */
 export const locks = (pts, out) => {
   const q = pts.split(' ').map((v) => v.split(',').map(Number));

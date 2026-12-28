@@ -16,7 +16,6 @@ diplodocus G:diplodocus
 
 dove G:dove
 earthworm G:earth-worm
-earwig G:earwig {"rot":-45}
 finch G:finch
 flatfish G:flatfish
 fly G:fly {"rot":90}
@@ -31,12 +30,9 @@ hummingbird G:hummingbird
 ibis G:ibis
 kangaroo G:kangaroo
 koala G:koala
-spider G:long-legged-spider
-spider2 G:spider-alt
 spider3 H:animal-spider
 maggot G:maggot
 
-mite G:mite
 tick H:animal-tick {"rot":90}
 mussel G:mussel
 octopus G:octopus
@@ -76,7 +72,6 @@ dog-side M:dog-side
 dog-sitting P:dog-sitting
 cat-sitting P:cat-sitting
 parrot P:parrot
-mosquito H:mosquito
 shark M:shark
 otter F:otter
 
