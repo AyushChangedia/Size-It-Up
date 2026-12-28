@@ -32,7 +32,7 @@ export const TONES: Record<string, string> = {
   // games and grounds
   squares: 'wood walnut', squares2: 'wood #e0c594', felt: 'cloth #1f7a4a', turf: 'turf grass', endzone: 'turf #3b6f9a', mesh: 'cloth #a4a9ad', drink: 'water #c98a3a', swirl: 'glass orange', spot: '#6b4a30',
   // plants and landscapes
-  leaf: 'leaf leaf', trunk: 'bark bark', stem: 'blade grass', petal: 'petal white', ground: 'rock #77705f', land: 'land #6c8a42', snow: 'snow white', cap: 'snow white', water: 'water #2f7fa8', fall: 'water #cfe3ea', foam: 'cloud white',
+  leaf: 'leaf leaf', woods: 'leaf #45593a', crag: '#55504d', banks: 'land #78855a', fringe: 'leaf #4f6b3a', lagoon: '#58bdbf', deep: '#1d4a66', curb: 'stone #a39c90', hull: 'metal #6d2f2a', pipe: 'concrete #aeaca5', glow2: '#8fa2ff', trunk: 'bark bark', stem: 'blade grass', petal: 'petal white', ground: 'rock #77705f', land: 'land #6c8a42', snow: 'snow white', cap: 'snow white', water: 'water #2f7fa8', fall: 'water #cfe3ea', foam: 'cloud white',
   // buildings
   roof: 'tiles slate', dome: 'metal verdigris', statue: 'metal bronze', aerial: 'metal #c9ced3', pod: 'metal #aab4bc', deck: 'paint yellow', cabin: 'paint white', post: 'metal #dfe2e4',
   clockface: 'paper #f0ead6', hands: 'plain #23262c', crown: 'chrome #d3d8da', skypark: 'paint #e6e8e6', cornice: 'stone #d8ccb0', saucer: 'paint #e9e6dc', lantern: 'metal #3c4248', pedestal: 'stone #a49b8a', quadriga: 'metal verdigris', spire: 'metal #78858c', terrace: 'marble #e2ddd0', podium: 'concrete #c0a88e',

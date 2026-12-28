@@ -1,6 +1,7 @@
 import earth from '../earth.json';
 import { circle, ellipse, fit, line, ngon, poly, rect, seeded, smooth, translate, type Pt } from '../path';
-import { place, spotOn, weather, wisp } from '../sky';
+import { FACES, craters, pit } from '../planets';
+import { weather } from '../sky';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -9,80 +10,6 @@ const range = (n: number) => Array.from({ length: Math.max(0, n) }, (_, i) => i)
 const on = (d: string, tone: string, alpha = 1): Shape => ['p', d, '', alpha, tone];
 const inlay = (d: string, tone: string, alpha = 1): Shape => ['c', d, alpha, tone];
 const R = 500;
-
-/** A crater lit from the top left: its near wall lies in shadow, the far one catches the light. */
-const pit = (x: number, y: number, q: number, b = q): Shape[] => [inlay(ellipse(x, y, q, b), 'shade', 0.5), inlay(ellipse(x + q * 0.14, y + b * 0.14, q * 0.84, b * 0.84), 'tint', 0.3)];
-const craters = (id: string, n: number, big = 0.14): Shape[] => {
-  const r = seeded(id);
-  const out: Shape[] = [];
-  const placed: [number, number, number][] = [];
-  for (let t = 0; t < n * 14; t++) {
-    const q = R * (0.022 + big * r() ** 2.6);
-    const d = Math.sqrt(r()) * (R * 0.93 - q);
-    const a = r() * Math.PI * 2;
-    const [x, y] = [R + d * Math.cos(a), R + d * Math.sin(a)];
-    if (placed.some(([px, py, pq]) => Math.hypot(px - x, py - y) < pq + q + 6)) continue;
-    placed.push([x, y, q]);
-    out.push(...pit(x, y, q));
-    if (out.length >= n * 2) break;
-  }
-  return out;
-};
-
-/** The near side of the Moon with its seas and brightest craters where they really are. */
-const nearSide = (id: string): Shape[] => {
-  const r = seeded(id);
-  const at = place(R);
-  const sea = (alpha: number) => (d: string): Shape => inlay(d, 'maria', alpha);
-  const plain = (pts: Pt[]) => smooth(pts.flatMap(([a, b], i): Pt[] => { const [c, d] = pts[(i + 1) % pts.length]; return [at(a, b), at((a + c) / 2 + (r() - 0.5) * 7, (b + d) / 2 + (r() - 0.5) * 7)]; }), true, 0.15);
-  const seas = [
-    plain([[-46, 42], [-62, 36], [-70, 20], [-67, 6], [-58, -4], [-44, -9], [-32, -4], [-22, 2], [-24, 12], [-36, 18], [-40, 28]]), spotOn(at, r, -16, 34, 19, 18, 0.1), spotOn(at, r, 18, 28, 11.5, 10.5, 0.1),
-    plain([[17, 18], [30, 19], [44, 14], [45, 3], [33, -3], [22, 0], [17, 8]]), spotOn(at, r, 59, 17, 9, 8, 0.08), plain([[44, 1], [56, 2], [60, -8], [54, -20], [46, -16], [42, -6]]), spotOn(at, r, 35, -15, 6.5, 6, 0.1),
-    plain([[-10, -10], [-6, -20], [-12, -31], [-24, -29], [-28, -18], [-20, -11]]), spotOn(at, r, -39, -24, 7, 6.5, 0.08), spotOn(at, r, -24, -9, 7, 5.5), spotOn(at, r, 4, 13, 5, 4), spotOn(at, r, -8, 13, 6, 3.5), plain([[-48, 58], [-20, 60], [8, 60], [34, 57], [34, 53], [8, 55], [-20, 55], [-46, 52]]), spotOn(at, r, 68, 2, 4, 5), spotOn(at, r, -68, -5, 2.6, 3), spotOn(at, r, -9, 51.6, 2, 1.6),
-  ];
-  const rays = (lon: number, lat: number, n: number, reach: number, w: number): Shape[] => { const [x, y] = at(lon, lat); return range(n).map((i): Shape => { const t = (i / n) * 6.283 + (r() - 0.5) * 0.3; const q = reach * (0.45 + 0.55 * r()); return inlay(poly([[x + 8 * Math.cos(t - 0.5), y + 8 * Math.sin(t - 0.5)], [x + q * Math.cos(t - 0.012), y + q * Math.sin(t - 0.012)], [x + q * Math.cos(t + 0.012), y + q * Math.sin(t + 0.012)], [x + 8 * Math.cos(t + 0.5), y + 8 * Math.sin(t + 0.5)]]), 'ray', w); }); };
-  const bright = (lon: number, lat: number, q: number): Shape[] => { const [x, y] = at(lon, lat); return [inlay(circle(x, y, q * 1.8), 'ray', 0.5), inlay(circle(x, y, q), 'ray', 0.95), ...pit(x, y, q * 0.62)]; };
-  return [...seas.map(sea(0.72)), ...range(26).map((): Shape => inlay(spotOn(at, r, r() * 100 - 62, r() * 66 - 28, 2 + r() * 4), 'maria', 0.16)), ...craters(id, 46, 0.03), ...rays(-11, -43, 15, R * 0.86, 0.5), ...rays(-20, 9.6, 11, R * 0.24, 0.5), ...rays(-38, 8, 9, R * 0.16, 0.5), ...bright(-11, -43, 17), ...bright(-20, 9.6, 15), ...bright(-38, 8, 9), ...bright(-47, 24, 10), ...bright(61, -9, 12), ...bright(-14, -58, 20)];
-};
-/** Mars with its great canyon in the middle, three volcanoes in a row to the left of it and Olympus Mons at the edge. */
-const redPlanet = (id: string): Shape[] => {
-  const r = seeded(id);
-  const at = place(R, -78);
-  const dark = (pts: Pt[], alpha = 0.62): Shape[] => {
-    // Fine jags at the border, and a paler fringe around the dark ground
-    const [cx, cy] = [0, 1].map((i) => pts.reduce((q, p) => q + p[i], 0) / pts.length);
-    const jag = (k: number) => smooth(pts.flatMap(([a, b], i): Pt[] => { const [c, d] = pts[(i + 1) % pts.length]; return range(4).map((j): Pt => { const [x, y] = [a + ((c - a) * j) / 4 + (r() - 0.5) * 4, b + ((d - b) * j) / 4 + (r() - 0.5) * 4]; return at(cx + (x - cx) * k, cy + (y - cy) * k); }); }), true, 0.15);
-    return [1.16, 1.05, 0.92, 0.74].map((k) => inlay(jag(k), 'maria', alpha * 0.42));
-  };
-  const volcano = (lon: number, lat: number, q: number): Shape[] => { const [x, y] = at(lon, lat); return [inlay(ellipse(x, y, q * 1.5, q * 1.6), 'crack', 0.16), inlay(ellipse(x, y, q, q * 1.08), 'crack', 0.34), ...pit(x, y, q * 0.36)]; };
-  const canyon: Pt[] = [[-104, -6], [-97, -7], [-92, -8], [-84, -9], [-77, -11], [-70, -12.5], [-62, -13.5], [-54, -13], [-46, -10], [-40, -6], [-35, 1]];
-  return [
-    ...dark([[-52, 58], [-34, 62], [-18, 54], [-20, 38], [-32, 28], [-44, 38], [-54, 48]]), ...dark([[-62, -20], [-46, -18], [-32, -12], [-18, -14], [-16, -30], [-34, -40], [-56, -36], [-66, -28]]), ...dark([[-98, -24], [-84, -21], [-76, -26], [-82, -33], [-96, -32]], 0.5), ...dark([[-150, -30], [-132, -26], [-112, -34], [-96, -40], [-72, -46], [-90, -54], [-130, -48], [-152, -42]], 0.5), ...dark([[-110, 50], [-90, 54], [-70, 50], [-78, 44], [-100, 44]], 0.24),
-    inlay(spotOn(at, r, -43, -50, 9, 7), 'heart', 0.34), ...range(18).map((): Shape => inlay(spotOn(at, r, -78 + (r() - 0.5) * 130, (r() - 0.5) * 110, 3 + r() * 8, 2 + r() * 4), r() < 0.5 ? 'maria' : 'heart', 0.13)),
-    ...craters(id, 26, 0.03), ...volcano(-134, 18.6, 30), ...volcano(-104, 11, 22), ...volcano(-112.5, 1, 20), ...volcano(-120, -8.5, 22),
-    inlay(smooth([...canyon.map(([a, b], i) => at(a, b + 0.8 + 2.4 * Math.sin((Math.PI * (i + 0.4)) / 10.6))), ...canyon.map(([a, b], i) => at(a, b - 0.8 - 2 * Math.sin((Math.PI * (i + 0.4)) / 10.6))).reverse()], true, 0.12), 'crack', 0.9), ...[[-76, -5, 7], [-82, -13, 5], [-68, -8, 6]].map(([a, b, q]): Shape => inlay(spotOn(at, r, a, b, q, 1.1), 'crack', 0.7)),
-    inlay(smooth([...range(13).map((i) => at(-168 + i * 15, 77 + 2.4 * Math.sin(i * 1.9))), at(12, 89), at(-168, 89)], true, 0.1), 'ice'), inlay(smooth([...range(9).map((i) => at(-150 + i * 18, -84 + Math.sin(i * 2.1))), at(-6, -89), at(-150, -89)], true, 0.1), 'ice', 0.8),
-    ...wisp([at(-140, 24), at(-134, 26), at(-128, 26)], 14, r, 0.16), ...wisp([at(-60, -50), at(-48, -53), at(-34, -52)], 16, r, 0.14),
-  ];
-};
-/** Belts and zones of Jupiter at their true latitudes, with the Great Red Spot in its hollow. */
-const jovian = (id: string): Shape[] => {
-  const r = seeded(id);
-  const y = (lat: number) => R - R * Math.sin((lat * Math.PI) / 180);
-  const belt = (from: number, to: number, tone: string, alpha: number, wave = 5): Shape => {
-    const [f, g] = [r() * 6, r() * 6];
-    const edge = (lat: number, p: number): Pt[] => range(41).map((i): Pt => [(i / 40) * 2 * R, y(lat) + wave * (Math.sin(i * 0.62 + p) * 0.5 + Math.sin(i * 1.37 + p * 2) * 0.35 + Math.sin(i * 0.23 + p) * 0.4)]);
-    return inlay(smooth([...edge(from, f), ...edge(to, g).reverse()], true, 0.16), tone, alpha);
-  };
-  const spot = (lon: number, lat: number, a: number, b: number, tone: string, alpha: number): Shape => inlay(ellipse(R + R * Math.cos((lat * Math.PI) / 180) * Math.sin(lon), y(lat), a, b), tone, alpha);
-  const s: Shape[] = [belt(90, 48, 'belt-grey', 0.5, 4), belt(43, 38, 'belt-mid', 0.45), belt(33, 24, 'belt-mid', 0.62), belt(20, 7, 'belt-dark', 0.95, 9), belt(-7, -20.5, 'belt-dark', 0.8, 8), belt(-12.5, -15, 'zone', 0.5, 5), belt(-28, -33, 'belt-mid', 0.6), belt(-39, -43, 'belt-mid', 0.4), belt(-50, -90, 'belt-grey', 0.55, 4), belt(1.2, -0.6, 'belt-mid', 0.35, 4)];
-  // Bluish festoons hang from the belt into the bright zone, pearls line up in the south.
-  range(7).forEach((i) => { const x = 60 + i * 140 + r() * 40; s.push(inlay(`M${x} ${y(7)}q30 ${12 + r() * 10} 84 ${18 + r() * 8}q-56 6 -112 -16z`, 'festoon', 0.55)); });
-  range(26).forEach(() => { const lat = [13, 15, -9, -18, 28, -31][Math.floor(r() * 6)]; const lon = (r() - 0.5) * 2.7; s.push(spot(lon, lat, (12 + r() * 34) * Math.cos(lon), 2.5 + r() * 4, r() < 0.5 ? 'zone' : 'belt-deep', 0.4)); });
-  range(7).forEach((i) => s.push(spot(-1.1 + i * 0.3, -40.5, 9 * Math.cos(-1.1 + i * 0.3), 7, 'zone', 0.85)));
-  s.push(spot(0.5, -21.5, 88, 52, 'zone', 0.9), spot(0.5, -22, 62, 38, 'red-spot', 1), spot(0.5, -22, 40, 22, 'belt-dark', 0.35));
-  return s;
-};
 
 /** Planets, moons and dwarf planets. */
 export const planet = ({ style = 'cratered', ring = 0, n = 16, view = 'afro' }: P, id: string): Art => {
@@ -93,24 +20,25 @@ export const planet = ({ style = 'cratered', ring = 0, n = 16, view = 'afro' }: 
   if (style === 'cratered') over.push(...craters(id, n));
   else if (style === 'earth') over.push(...Object.entries((earth as unknown as Record<string, Record<string, string>>)[view]).map(([zone, d]): Shape => (zone === 'land' ? ['p', d, '', 1, 'land'] : ['c', d, 1, zone])), ...weather(R, r, 30));
   else if (style === 'world') over.push(...range(n > 9 ? 6 : n).map((): Shape => { const a = r() * 6.283; const q = 0.2 + r() * 0.6; const z = R * (0.16 + r() * 0.24); return inlay(smooth(range(11).map((i): Pt => { const t = (i / 11) * 6.283; const k = z * (0.55 + r() * 0.6); return [R + R * q * Math.cos(a) + k * 1.25 * Math.cos(t), R + R * q * Math.sin(a) + k * 0.8 * Math.sin(t)]; })), 'land2'); }), ...weather(R, r, 28));
-  else if (style === 'jupiter') over.push(...jovian(id));
-  else if (style === 'mars') over.push(...redPlanet(id));
-  else if (style === 'moon') over.push(...nearSide(id));
-  else if (style === 'cracked') { over.push(...range(9).map((): Shape => { const a = r() * 6.28; const b = a + 1.8 + r() * 1.6; return ['k', `M${R + R * 0.98 * Math.cos(a)} ${R + R * 0.98 * Math.sin(a)}Q${R + R * (r() - 0.5)} ${R + R * (r() - 0.5)} ${R + R * 0.98 * Math.cos(b)} ${R + R * 0.98 * Math.sin(b)}`, 5 + r() * 8, 'crack']; })); }
-  else if (style === 'spotted') range(n).forEach((i) => { const a = r() * 6.283; const d = Math.sqrt(r()) * R * 0.82; const q = R * (0.05 + 0.13 * r() ** 2); over.push(['c', ellipse(R + d * Math.cos(a), R + d * Math.sin(a), q * 1.5, q, r() * 60 - 30), 1, i % 3 ? 'maria' : 'heart']); });
-  else if (style === 'heart') over.push(['c', `M${R * 1.0} ${R * 1.02}C${R * 0.72} ${R * 0.72} ${R * 0.62} ${R * 1.22} ${R * 1.06} ${R * 1.62}C${R * 1.62} ${R * 1.3} ${R * 1.56} ${R * 0.74} ${R * 1.0} ${R * 1.02}z`, 1, 'heart'], ['c', smooth([[R * 0.12, R * 1.0], [R * 0.5, R * 0.98], [R * 0.62, R * 1.2], [R * 0.4, R * 1.36], [R * 0.16, R * 1.25]]), 1, 'maria'], ...craters(id, 9, 0.04));
+  else if (FACES[style]) over.push(...FACES[style](id));
   else if (style === 'deathstar') over.push(...craters(id, 24, 0.06), ...pit(R * 1.36, R * 0.62, 150), on(circle(R * 1.36, R * 0.62, 30), 'tint'));
   if (!ring) return { w: 2 * R, h: 2 * R, s: [body, ...over], ms: { diameter: ['x', 0, 1] } };
   const W = 2 * R * ring;
   const cx = W / 2;
   const tilt = 0.24;
-  const shift = (sh: Shape): Shape => (sh[0] === 'p' || sh[0] === 'c' || sh[0] === 'k' ? ([sh[0], moveX(sh[1] as string, cx - R), ...sh.slice(2)] as unknown as Shape) : sh);
-  /** Half of a flat ring between two distances: the far half passes behind the planet. */
-  const flat = (from: number, to: number, far: boolean): string => { const [a, b] = [R * from, R * to]; const [o, i] = far ? [1, 0] : [0, 1]; return `M${cx - b} ${R}A${b} ${b * tilt} 0 0 ${o} ${cx + b} ${R}L${cx + a} ${R}A${a} ${a * tilt} 0 0 ${i} ${cx - a} ${R}z`; };
+  const shift = (sh: Shape): Shape => (sh[0] === 'g' ? (['g', sh[1] + cx - R, ...sh.slice(2)] as unknown as Shape) : sh[0] === 'p' || sh[0] === 'c' || sh[0] === 'k' ? ([sh[0], moveX(sh[1] as string, cx - R), ...sh.slice(2)] as unknown as Shape) : sh);
   const q = ring / 2.35;
-  const rings: [number, number, string, number][] = [[1.28, 1.58, 'ring3', 0.5], [1.58, 1.76, 'ring', 0.92], [1.76, 2.02, 'ring4', 1], [2.1, 2.35, 'ring2', 1]];
-  const half = (far: boolean): Shape[] => [...rings.map(([a, b, tone, alpha]): Shape => on(flat(a * q, b * q, far), tone, alpha)), ...range(9).map((i) => inlay(flat((1.61 + i * 0.045) * q, (1.62 + i * 0.045 + (i % 3) * 0.004) * q, far), 'ring3', 0.35)), inlay(flat(2.293 * q, 2.3 * q, far), 'dark', 0.8)];
-  s.push(...half(true), shift(body), ...over.map(shift), inlay(moveX(ellipse(R, R + R * 0.12, R * 1.02, R * 0.13), cx - R), 'dark', 0.28), ...half(false));
+  /** A flat ring between two distances from the middle, in radii of the planet. */
+  const whole = (a: number, b: number): string => ellipse(cx, R, R * b * q, R * b * q * tilt) + ellipse(cx, R, R * a * q, R * a * q * tilt);
+  /** The part of it that passes in front of the planet. */
+  const front = (a: number, b: number): string => {
+    const edge = (d: number): [number, number, number] => { const z = R * d * q; const x = Math.sqrt(Math.max(0, (R * R - (tilt * z) ** 2) / (1 - tilt * tilt))); return [z, Math.min(x, z), R + tilt * Math.sqrt(Math.max(0, z * z - Math.min(x, z) ** 2))]; };
+    const [[o, x, y], [i, u, v]] = [edge(b), edge(a)];
+    return `M${cx - x} ${y}A${o} ${o * tilt} 0 0 0 ${cx + x} ${y}L${cx + u} ${v}A${i} ${i * tilt} 0 0 1 ${cx - u} ${v}z`;
+  };
+  // Faint C ring, bright B ring, the Cassini Division, A ring with its narrow gap, and the thread of the F ring
+  const bands: [number, number, string, number][] = [[1.24, 1.33, 'ring3', 0.42], [1.33, 1.45, 'ring3', 0.6], [1.45, 1.525, 'ring3', 0.78], [1.525, 1.6, 'ring', 0.95], [1.6, 1.655, 'ring2', 1], [1.655, 1.74, 'ring', 1], [1.74, 1.79, 'ring4', 1], [1.79, 1.82, 'ring', 1], [1.82, 1.95, 'ring4', 1], [1.95, 2.03, 'ring3', 0.24], [2.03, 2.1, 'ring', 0.95], [2.1, 2.21, 'ring2', 0.95], [2.222, 2.27, 'ring2', 0.9], [2.336, 2.35, 'ring', 0.4]];
+  s.push(...bands.map(([a, b, tone, alpha]): Shape => ['p', whole(a, b), 'e', alpha, tone]), shift(body), ...over.map(shift), inlay(front(1.03, 1.24), 'shade', 0.5), ...bands.slice(0, -1).map(([a, b, tone, alpha]): Shape => inlay(front(a, b), tone, Math.min(1, alpha * (a < 1.52 ? 0.9 : 1)))), inlay(front(1.95, 2.03), 'shade', 0.4));
   return { w: W, h: 2 * R, s, ms: { diameter: ['x', (cx - R) / W, (cx + R) / W], ring: ['x', 0, 1] } };
 };
 

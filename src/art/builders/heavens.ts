@@ -1,4 +1,4 @@
-import { circle, ellipse, fit, line, outline, poly, rect, seeded, smooth, type Pt } from '../path';
+import { circle, ellipse, fit, line, poly, rect, seeded, smooth, type Pt } from '../path';
 import { wisp } from '../sky';
 import type { Art, Shape } from '../types';
 
@@ -8,6 +8,8 @@ const range = (n: number) => Array.from({ length: Math.max(0, n) }, (_, i) => i)
 const on = (d: string, tone: string, alpha = 1): Shape => ['p', d, '', alpha, tone];
 const inlay = (d: string, tone: string, alpha = 1): Shape => ['c', d, alpha, tone];
 const TAU = Math.PI * 2;
+/** a soft change of colour on what is there already */
+const stain = (x: number, y: number, a: number, b: number, tone: string, alpha: number): Shape => ['g', x, y, a, [[0, alpha], [0.5, alpha * 0.6], [1, 0]], tone, b, true];
 
 /** Hundreds of stars in a handful of shapes: one for each colour. */
 const STARS = ['star-white', 'star-blue', 'star-gold', 'star-pink'];
@@ -125,12 +127,24 @@ export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string)
     const high = range(5).map((i): Dot => { const q = H * (0.19 + 0.08 * r() + (i === 2 ? 0.05 : 0)); return [W * (0.27 + i * 0.115), i === 2 ? q : H * (0.27 + 0.1 * Math.abs(i - 2)) + H * 0.05 * r(), q]; });
     s.push(['p', poly([[H * 0.2, H], [W - H * 0.2, H], [W * 0.76, H * 0.42], [W * 0.26, H * 0.42]])], ...[...high, ...low].map(([x, y, q]): Shape => ['p', circle(x, y, q)]));
   } else if (style === 'pillar') {
+    // Ragged columns of cold dust; their edges glow where starlight boils them away
     haze(16, 0.7, 'inner', 0.4, 0.42);
     haze(7, 0.5, 'hot', 0.3, 0.3);
     s.push(...sprinkle(70, 0.96, 6));
-    const column = (pts: number[][]) => outline(pts.map(([x, y]): Pt => [W * x, H * y]), pts.map(([, y]) => y === 1));
-    s.push(['p', column([[0.13, 1], [0.17, 0.72], [0.1, 0.5], [0.13, 0.28], [0.08, 0.14], [0.17, 0.004], [0.27, 0.03], [0.34, 0.1], [0.31, 0.24], [0.4, 0.42], [0.36, 0.6], [0.44, 0.78], [0.42, 1]])], ['p', column([[0.4, 1], [0.44, 0.8], [0.45, 0.6], [0.41, 0.42], [0.47, 0.3], [0.56, 0.27], [0.62, 0.36], [0.58, 0.5], [0.64, 0.66], [0.62, 0.84], [0.68, 1]])], ['p', column([[0.62, 1], [0.66, 0.84], [0.64, 0.68], [0.7, 0.56], [0.8, 0.53], [0.85, 0.63], [0.8, 0.74], [0.88, 0.86], [0.9, 1]])]);
-    range(16).forEach((i) => { const x = [0.24, 0.52, 0.76][i % 3] + bell(r) * 0.06; const y = 0.42 + r() * 0.5; s.push(['k', smooth([[W * x, H * y], [W * (x + bell(r) * 0.04), H * (y + 0.07)], [W * (x + bell(r) * 0.05), H * (y + 0.15)]], false), 8 + r() * 14, 'lane']); });
+    const ragged = (pts: number[][]): Pt[] => pts.flatMap(([a, b], i): Pt[] => { const next = pts[i + 1]; if (!next) return [[W * a, H * b]]; return range(4).map((k): Pt => { const t = k / 4; const rough = k && b < 0.99 ? 1 : 0; return [W * (a + (next[0] - a) * t + rough * (r() - 0.5) * 0.026), H * Math.max(0.006, b + (next[1] - b) * t + rough * (r() - 0.5) * 0.012)]; }); });
+    const columns: [number[][], number[][]][] = [
+      [[[0.1, 1], [0.14, 0.86], [0.115, 0.7], [0.15, 0.56], [0.13, 0.42], [0.165, 0.3], [0.15, 0.17], [0.2, 0.08], [0.25, 0.025], [0.3, 0.004]], [[0.3, 0.004], [0.345, 0.03], [0.325, 0.075], [0.275, 0.12], [0.3, 0.2], [0.275, 0.3], [0.33, 0.4], [0.315, 0.52], [0.375, 0.62], [0.355, 0.74], [0.42, 0.85], [0.44, 1]]],
+      [[[0.42, 1], [0.455, 0.88], [0.44, 0.76], [0.485, 0.64], [0.47, 0.54], [0.51, 0.44], [0.525, 0.37], [0.57, 0.325]], [[0.57, 0.325], [0.62, 0.34], [0.605, 0.395], [0.57, 0.45], [0.595, 0.56], [0.57, 0.66], [0.625, 0.78], [0.61, 0.88], [0.66, 1]]],
+      [[[0.64, 1], [0.675, 0.9], [0.66, 0.82], [0.705, 0.72], [0.72, 0.62], [0.775, 0.555]], [[0.775, 0.555], [0.825, 0.575], [0.8, 0.63], [0.77, 0.7], [0.815, 0.8], [0.8, 0.9], [0.86, 1]]],
+    ];
+    for (const [left, right] of columns) {
+      const [a, b] = [ragged(left), ragged(right)];
+      const puff = ([x, y]: Pt, z: number, tone: string, alpha: number) => { const q = Math.min(z, x, y, W - x, H - y); if (q > 6) s.push(['g', x, y, q, [[0, alpha], [0.5, alpha * 0.5], [1, 0]], tone]); };
+      [...a, ...b].forEach((q, i) => { if (i % 2 && q[1] < H * 0.9) puff(q, W * 0.05, 'hot', 0.34); });
+      s.push(['p', smooth([...a, ...b.slice(1)], true, 0.1)]);
+      // Folds in the dust, and light on the side of the young stars
+      range(17).forEach((i) => { const y = 0.97 - (i * 0.055) - r() * 0.03; const near = (e: Pt[]): Pt => e.reduce((m, q) => (Math.abs(q[1] - H * y) < Math.abs(m[1] - H * y) ? q : m)); const [u, v] = [near(a), near(b)]; if (Math.abs(u[1] - H * y) > H * 0.03 || Math.abs(v[1] - H * y) > H * 0.03) return; const t = 0.5 + 0.34 * r(); const d = v[0] - u[0]; s.push(stain(u[0] + d * t, H * y, d * (0.3 + 0.24 * r()), H * 0.05, 'lane', 0.85), stain(u[0] + d * (0.04 + 0.14 * r()), H * (y - 0.02), d * 0.26, H * 0.04, 'hot', 0.5)); });
+    }
     return { w: W, h: H, s, m: ['y', 0.004, 1] };
   } else if (style === 'horsehead') {
     // The dark head of a horse in front of glowing hydrogen
@@ -139,8 +153,8 @@ export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string)
     back(cx, H * 0.4, Math.min(cx, H * 0.4), 0.75); back(W * 0.3, H * 0.62, W * 0.3, 0.6); back(W * 0.72, H * 0.6, W * 0.28, 0.6); back(cx, H * 0.7, H * 0.3, 0.5);
     s.push(...sprinkle(26, 0.9, 5));
     s.push(['p', smooth(fit(([[0.02, 1], [0.04, 0.9], [0.2, 0.86], [0.33, 0.76], [0.36, 0.6], [0.3, 0.46], [0.34, 0.3], [0.45, 0.14], [0.5, 0.02], [0.56, 0.006], [0.58, 0.09], [0.68, 0.16], [0.78, 0.29], [0.87, 0.37], [0.86, 0.46], [0.78, 0.49], [0.68, 0.45], [0.61, 0.47], [0.62, 0.6], [0.68, 0.74], [0.82, 0.84], [0.97, 0.9], [0.98, 1]] as Pt[]), w, H, 0.15).map(([x, y]): Pt => [W * 0.025 + x, y]), true, 0.15)]);
-    range(12).forEach(() => { const y = 0.2 + r() * 0.72; const x = 0.42 + r() * 0.2; s.push(['k', smooth([[W * x, H * y], [W * (x + 0.03), H * (y + 0.06)], [W * (x + bell(r) * 0.05), H * (y + 0.13)]], false), 9 + r() * 12, 'lane']); });
-    s.push(['s', smooth([[W * 0.33, H * 0.44], [W * 0.37, H * 0.29], [W * 0.48, H * 0.13], [W * 0.54, H * 0.03]], false), 8, 0.55, 'hot']);
+    range(26).forEach(() => { const y = 0.12 + r() * 0.86; s.push(stain(W * (0.42 + 0.24 * r()), H * y, W * (0.05 + 0.09 * r()), H * (0.03 + 0.05 * r()), 'lane', 0.5)); });
+    range(12).forEach((i) => { const y = 0.05 + i * 0.075; s.push(stain(W * (0.5 - 0.19 * Math.sin(Math.min(1, y * 1.6) * 1.57) - (y > 0.75 ? (y - 0.75) * 1.2 : 0)), H * y, W * 0.07, H * 0.05, 'hot', 0.42)); });
     return { w: W, h: H, s, m: ['y', 0, 1] };
   } else if (style === 'dark') {
     // So much dust that no star shines through; stars stand all around it.
@@ -174,9 +188,19 @@ export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string)
     if (!rose) haze(4, 0.16, 'hot', 0.7, 0.14);
     s.push(['p', smooth(fit(lump(cx, cy, cx, cy, 17, 0.26), W, H)), '', 0.24, 'outer']);
     if (rose) range(6).forEach((i) => s.push(['p', `${smooth(lump(cx, cy, cx * (0.94 - i * 0.07), cy * (0.94 - i * 0.07), 15, 0.16))}${ellipse(cx, cy, cx * (0.26 + i * 0.03), cy * (0.26 + i * 0.03))}`, 'e', 0.24, i % 2 ? 'shell' : undefined]));
-    else range(7).forEach((i) => s.push(['p', smooth(lump(cx + bell(r) * 90, cy + bell(r) * 70 * a, cx * (0.86 - i * 0.11), cy * (0.8 - i * 0.1), 13, 0.42)), '', 0.22, i < 3 ? 'shell' : i < 6 ? 'inner' : 'hot']));
-    // Dark dust that drifts in front
-    range(rose ? 16 : 11).forEach(() => { const t = r() * TAU; const q = (rose ? 0.45 : 0.25) + r() * 0.4; const [x, y] = [cx + cx * q * Math.cos(t), cy + cy * q * Math.sin(t)]; s.push(['k', smooth([[x, y], [x + bell(r) * 60, y + bell(r) * 60], [x + bell(r) * 130, y + bell(r) * 120]], false), 8 + r() * 24, 'lane']); });
+    else {
+      range(9).forEach((i) => s.push(['p', smooth(lump(cx + bell(r) * 90, cy + bell(r) * 70 * a, cx * (0.88 - i * 0.075), cy * (0.82 - i * 0.07), 17, 0.4)), '', 0.13, i < 5 ? 'shell' : 'inner']));
+      haze(10, 0.3, 'inner', 0.5, 0.2);
+      haze(5, 0.14, 'hot', 0.6, 0.17);
+    }
+    // Dark dust that drifts in front: bands of soft puffs that follow one another, thinner towards their ends
+    range(rose ? 7 : 6).forEach(() => {
+      const t = r() * TAU;
+      const q = (rose ? 0.42 : 0.16) + r() * 0.42;
+      let [x, y, turn] = [cx + cx * q * Math.cos(t), cy + cy * q * Math.sin(t), r() * TAU];
+      const wide = 26 + r() * 40;
+      range(13).forEach((k) => { const z = wide * (0.35 + 0.65 * Math.sin((Math.PI * (k + 0.7)) / 13.4)) * (0.7 + 0.5 * r()); if (Math.hypot((x - cx) / (cx - z), (y - cy) / (cy - z)) < 0.86) s.push(['g', x, y, z, [[0, 0.62], [0.45, 0.42], [0.8, 0.1], [1, 0]], 'lane', z * (0.7 + 0.4 * r())]); turn += bell(r) * 0.5; x += Math.cos(turn) * z * 0.62; y += Math.sin(turn) * z * 0.5; });
+    });
     s.push(...sprinkle(110, 0.95, 6), ...stars(range(rose ? 9 : 5).map((): Dot => [cx + bell(r) * 70, cy + bell(r) * 60 * a, 5 + r() * 6]), ['star-blue', 'star-white']));
   }
   return { w: W, h: H, s, m: ['x', 0, 1] };

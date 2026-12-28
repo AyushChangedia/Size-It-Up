@@ -1,4 +1,4 @@
-import { circle, line, poly, rect, seeded, smooth, type Pt } from '../path';
+import { circle, ellipse, line, poly, rect, seeded, smooth, type Pt } from '../path';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -151,27 +151,92 @@ export const dam = ({ len = 379, h = 221, style = 'arch' }: P): Art => {
   return { w: W, h: H, s, ms: { length: ['x', 0, 1], width: ['x', 0, 1], height: ['y', 0, 1] } };
 };
 
-/** Mountains and volcanoes: a ridge line; `slope` is height ÷ base width. */
-export const mountain = ({ style = 'peak', slope = 0.6, snow: white = true }: P, id: string): Art => {
+/**
+ * What covers a mountain, given its skyline from the left foot to the right one: woods up to a ragged line (`green`),
+ * snow that runs down the gullies (`snow`, both as shares of the height), and spurs whose far side lies in the shade.
+ */
+const massif = (sky: Pt[], W: number, H: number, r: () => number, { green = 0, snow = 0, spurs = 7, main = 0.56 }): Shape[] => {
+  const cross = (pts: Pt[], y: number): number => { for (let i = 1; i < pts.length; i++) { const [[a, b], [c, d]] = [pts[i - 1], pts[i]]; if ((b - y) * (d - y) <= 0 && b !== d) return a + ((c - a) * (y - b)) / (d - b); } return pts[0][0]; };
+  const back = [...sky].reverse();
+  /** the point at height h (0 to 1), q of the way from the left edge to the right one */
+  const at = (q: number, h: number): Pt => { const y = H * (1 - Math.max(0, Math.min(1, h))); const a = cross(sky, y); return [a + (cross(back, y) - a) * q, y]; };
+  const wave = range(6).map(() => r() * 6.283);
+  const swell = (q: number, k = 0) => 0.6 * Math.sin(q * 11 + wave[k]) + 0.4 * Math.sin(q * 27 + wave[k + 1]);
+  const s: Shape[] = [];
+  if (green) {
+    // Three layers, so that the wood thins out; a few clumps of trees stand higher up
+    for (const [up, alpha] of [[0.05, 0.4], [0.025, 0.6], [0, 1]]) s.push(inlay(poly([...range(61).map((i): Pt => at(i / 60, green + up + 0.028 * swell(i / 60) + 0.022 * (r() - 0.5))), [W, H], [0, H]]), 'woods', alpha));
+    s.push(inlay(range(34).map(() => { const q = r(); const [x, y] = at(q, green + 0.05 + 0.028 * swell(q) + 0.09 * r() ** 2); return ellipse(x, y, 5 + r() * 9, 3.5 + r() * 5); }).join(''), 'woods', 0.8));
+  }
+  if (snow) {
+    const n = 13;
+    const line = 1 - snow;
+    // Two layers: a thin veil that reaches further down, and the thick snow above it
+    for (const [down, alpha] of [[0.16, 0.45], [0, 1]]) s.push(inlay(poly([[-9, -9], [W + 9, -9], ...range(2 * n + 1).map((i): Pt => { const q = 1 - i / (2 * n); return at(Math.max(0, Math.min(1, q + (r() - 0.5) * 0.045)), line + snow * (0.14 * swell(q, 2) - down + (i % 2 ? -0.06 - 0.36 * r() ** 1.6 : 0.08 + 0.2 * r()))); })]), 'cap', alpha));
+    // Drifts that lie on in the gullies below, and bare rock too steep to hold snow
+    const sliver = (h: number, long: number, wide: number): string => { const q = 0.06 + r() * 0.88; const d = wide * (0.5 + r()); return poly([at(q, h + long), at(q + d, h + long * 0.45), at(q + d * 0.5, h), at(q - d * 0.8, h + long * (0.2 + 0.3 * r()))]); };
+    range(18).forEach(() => s.push(inlay(sliver(line - snow * (0.1 + 0.55 * r()), snow * (0.1 + 0.2 * r()), 0.011), 'cap', 0.85)));
+    range(Math.round(34 * snow)).forEach(() => s.push(inlay(sliver(line + snow * (0.02 + 0.66 * r()), snow * (0.06 + 0.13 * r()), 0.017), 'crag', 0.6)));
+  }
+  // The side away from the light, then the spurs that run down from the crest
+  const run = (q: number, from: number, to: number, jag: number): Pt[] => { const m = 9; let x = q; return range(m + 1).map((i): Pt => { x += (r() - 0.5) * jag; return at(Math.max(0.02, Math.min(0.98, x)), from + ((to - from) * i) / m); }); };
+  const crest = run(main, 1, 0, 0.09);
+  s.push(['c', poly([...crest, [W + 9, H + 9], [W + 9, -9]]), 0.26]);
+  range(spurs).forEach((i) => {
+    const q = (i + 0.35 + 0.5 * r()) / spurs;
+    const from = 0.94 - 1.1 * Math.abs(q - 0.5) * r() - 0.24 * r();
+    const to = Math.max(0, from - 0.35 - 0.6 * r());
+    const line = run(q, from, to, 0.05);
+    const wide = 0.05 + 0.07 * r();
+    s.push(['c', poly([...line, ...[...line].reverse().map(([x, y], k): Pt => { const t = 1 - k / (line.length - 1); return [x + W * wide * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)) * (0.5 + 0.5 * r()), Math.min(H, y + H * 0.02)]; })]), 0.24]);
+  });
+  return s;
+};
+
+/** Skyline of a mountain from side to side: smooth flanks, roughened, with a lower summit on one of them. */
+const crags = (W: number, H: number, peak: number, r: () => number, steep = 1.22): Pt[] => {
+  const w = range(6).map(() => r() * 6.283);
+  const [side, tc, big] = [r() < 0.5 ? 0 : 1, 0.55 + 0.2 * r(), 0.05 + 0.06 * r()];
+  const flank = (k: number): Pt[] => range(30).map((i): Pt => {
+    const t = i / 30;
+    const rough = 0.5 * Math.sin(t * 13 + w[k * 3]) + 0.35 * Math.sin(t * 31 + w[k * 3 + 1]) + 0.9 * (r() - 0.5);
+    const y = 1 - t ** steep - Math.sin(Math.PI * t) ** 0.7 * 0.036 * rough - (k === side ? big * Math.exp(-(((t - tc) / 0.07) ** 2)) : 0);
+    return [W * (k ? 1 - (1 - peak) * t : peak * t), H * Math.max(0.012 + 0.5 * (1 - t) * 0.1, Math.min(1, y))];
+  });
+  return [...flank(0), [W * peak, 0], ...flank(1).reverse()];
+};
+
+/** The Matterhorn: a four-sided horn whose tip leans over. */
+const HORN: Pt[] = [[0, 1], [0.07, 0.93], [0.13, 0.84], [0.2, 0.75], [0.25, 0.63], [0.31, 0.53], [0.34, 0.41], [0.38, 0.31], [0.4, 0.21], [0.43, 0.135], [0.45, 0.07], [0.485, 0.03], [0.52, 0], [0.534, 0.032], [0.536, 0.085], [0.558, 0.15], [0.6, 0.205], [0.612, 0.29], [0.655, 0.38], [0.675, 0.48], [0.73, 0.57], [0.77, 0.68], [0.84, 0.76], [0.9, 0.88], [1, 1]];
+
+/** Mountains and volcanoes. `slope` is height ÷ base width, `green` and `snow` say how far wood and snow reach. */
+export const mountain = ({ style = 'peak', slope = 0.6, green = 0, snow = 0, form = '' }: P, id: string): Art => {
   const r = seeded(id);
   const W = 1000;
   const H = Math.max(140, slope * W);
   const s: Shape[] = [];
+  const all = (sky: Pt[], more: Shape[]): Art => ({ w: W, h: H, s: [['p', poly(sky)], ...more], m: ['y', 0, 1] });
   if (style === 'volcano') {
-    const c = style === 'volcano' ? 0.075 : 0.02;
-    s.push(['p', `M0 ${H}Q${W * 0.32} ${H * 0.78} ${W * (0.5 - c)} ${H * 0.02}Q${W * 0.5} ${H * (style === 'volcano' ? 0.07 : -0.02)} ${W * (0.5 + c)} 0Q${W * 0.68} ${H * 0.78} ${W} ${H}z`]);
-    s.push(['c', `M${W * (0.5 - c)} ${H * 0.02}Q${W * 0.5} ${H * 0.07} ${W * (0.5 + c)} 0Q${W * 0.6} ${H * 0.3} ${W * 0.64} ${H * 0.36}L${W * 0.58} ${H * 0.28}L${W * 0.55} ${H * 0.4}L${W * 0.5} ${H * 0.27}L${W * 0.45} ${H * 0.42}L${W * 0.42} ${H * 0.28}L${W * 0.37} ${H * 0.35}Q${W * 0.42} ${H * 0.25} ${W * (0.5 - c)} ${H * 0.02}z`, 1, 'cap']);
-    return { w: W, h: H, s, m: ['y', 0, 1] };
+    // Flanks that grow steeper towards an uneven crater rim
+    const c = form === 'broad' ? 0.13 : 0.07;
+    const flank = (k: number): Pt[] => range(26).map((i): Pt => { const t = i / 26; const x = t * (0.5 - c); return [W * (k ? 1 - x : x), H * Math.min(1, 1 - (0.36 * t + 0.64 * t ** 2.5) * (k ? 1 : 0.985) + 0.012 * (r() - 0.5) * Math.sin(Math.PI * t))]; });
+    const sky: Pt[] = [...flank(0), [W * (0.5 - c), H * 0.015], [W * (0.5 - c * 0.7), H * 0.022], [W * (0.5 - c * 0.35), H * 0.05], [W * (0.5 + c * 0.1), H * 0.043], [W * (0.5 + c * 0.5), H * 0.03], [W * (0.5 + c * 0.85), 0], [W * (0.5 + c), H * 0.004], ...flank(1).reverse()];
+    return all(sky, massif(sky, W, H, r, { green, snow, spurs: 11, main: 0.6 }));
   }
   if (style === 'dune') return { w: W, h: H, s: [['p', `M0 ${H}C${W * 0.3} ${H * 0.9} ${W * 0.42} ${H * 0.3} ${W * 0.62} 0C${W * 0.64} ${H * 0.4} ${W * 0.78} ${H * 0.9} ${W} ${H}z`], ['c', `M${W * 0.62} 0C${W * 0.64} ${H * 0.4} ${W * 0.78} ${H * 0.9} ${W} ${H}H${W * 0.52}C${W * 0.66} ${H * 0.7} ${W * 0.56} ${H * 0.4} ${W * 0.62} 0z`, 0.4]], m: ['y', 0, 1] };
   // Bare domes of rock, like the Sugarloaf.
-  if (style === 'dome') return { w: W, h: H, s: [['p', `M0 ${H}C${W * 0.1} ${H * 0.86} ${W * 0.1} ${H * 0.5} ${W * 0.2} ${H * 0.24}C${W * 0.27} ${H * 0.06} ${W * 0.4} 0 ${W * 0.5} 0C${W * 0.64} 0 ${W * 0.72} ${H * 0.12} ${W * 0.76} ${H * 0.34}C${W * 0.81} ${H * 0.62} ${W * 0.84} ${H * 0.86} ${W} ${H}z`], ['c', `M${W * 0.5} 0C${W * 0.64} 0 ${W * 0.72} ${H * 0.12} ${W * 0.76} ${H * 0.34}C${W * 0.81} ${H * 0.62} ${W * 0.84} ${H * 0.86} ${W} ${H}H${W * 0.58}C${W * 0.5} ${H * 0.7} ${W * 0.62} ${H * 0.4} ${W * 0.5} 0z`, 0.22]], m: ['y', 0, 1] };
-  if (style === 'mesa') return { w: W, h: H, s: [['p', poly([[0, H], [W * 0.14, H * 0.62], [W * 0.17, H * 0.06], [W * 0.3, 0], [W * 0.72, H * 0.03], [W * 0.84, H * 0.08], [W * 0.87, H * 0.6], [W, H]])], ...[0.27, 0.4, 0.55, 0.68, 0.78].map((x, i): Shape => ['k', line(W * x, H * 0.12, W * (x - 0.01), H * (0.45 + (i % 2) * 0.1)), 6]), ['k', line(W * 0.14, H * 0.62, W * 0.87, H * 0.6), 6]], m: ['y', 0, 1] };
+  if (style === 'dome') {
+    const sky: Pt[] = ([[0, 1], [0.05, 0.93], [0.1, 0.8], [0.13, 0.6], [0.16, 0.4], [0.2, 0.22], [0.27, 0.09], [0.36, 0.025], [0.47, 0], [0.57, 0.012], [0.66, 0.07], [0.73, 0.19], [0.77, 0.36], [0.8, 0.55], [0.84, 0.76], [0.91, 0.91], [1, 1]] as Pt[]).map(([a, b]): Pt => [W * a, H * b]);
+    return { ...all(sky, massif(sky, W, H, r, { green, spurs: 5, main: 0.64 })), s: [['p', `${smooth(sky, false, 0.14)}z`], ...massif(sky, W, H, r, { green, spurs: 5, main: 0.64 })] };
+  }
+  if (style === 'mesa') {
+    const sky: Pt[] = ([[0, 1], [0.05, 0.9], [0.1, 0.74], [0.145, 0.58], [0.165, 0.3], [0.18, 0.1], [0.2, 0.03], [0.27, 0.012], [0.34, 0.02], [0.45, 0.004], [0.56, 0], [0.66, 0.014], [0.76, 0.02], [0.82, 0.05], [0.845, 0.14], [0.86, 0.34], [0.885, 0.6], [0.93, 0.76], [0.97, 0.92], [1, 1]] as Pt[]).map(([a, b]): Pt => [W * a, H * b]);
+    return all(sky, [...massif(sky, W, H, r, { green, spurs: 8, main: 0.72 }), ...range(11).map((i): Shape => { const x = 0.2 + i * 0.058 + 0.02 * r(); return ['k', `M${W * x} ${H * (0.05 + 0.05 * r())}L${W * (x + 0.008)} ${H * 0.2}L${W * (x - 0.004)} ${H * (0.32 + 0.16 * r())}`, 3 + r() * 3]; })]);
+  }
   // Old, worn-down mountains with broad shoulders.
   if (style === 'round') {
-    const top: Pt[] = [[0, 1], [0.05, 0.95], [0.12, 0.8], [0.2, 0.66], [0.28, 0.5], [0.35, 0.27], [0.42, 0.1], [0.5, 0.012], [0.55, 0], [0.61, 0.04], [0.67, 0.2], [0.73, 0.34], [0.8, 0.42], [0.87, 0.66], [0.94, 0.88], [1, 1]].map(([a, b]) => [W * a, H * b]);
-    const fold = (pts: Pt[]): Shape => ['c', smooth(pts.map(([a, b]) => [W * a, H * b])), 0.3, 'shade'];
-    return { w: W, h: H, s: [['p', `${smooth(top, false, 0.12)}V${H}H0z`], fold([[0.55, 0.02], [0.64, 0.16], [0.7, 0.36], [0.66, 0.6], [0.7, 0.98], [0.56, 0.98], [0.6, 0.6], [0.53, 0.3]]), fold([[0.36, 0.3], [0.42, 0.5], [0.38, 0.72], [0.42, 0.98], [0.3, 0.98], [0.33, 0.7], [0.3, 0.52]]), fold([[0.8, 0.44], [0.86, 0.68], [0.84, 0.98], [0.77, 0.98], [0.79, 0.7]])], m: ['y', 0, 1] };
+    const sky: Pt[] = ([[0, 1], [0.05, 0.94], [0.12, 0.8], [0.2, 0.66], [0.28, 0.5], [0.35, 0.28], [0.42, 0.1], [0.5, 0.014], [0.55, 0], [0.61, 0.04], [0.67, 0.2], [0.73, 0.33], [0.8, 0.42], [0.87, 0.66], [0.94, 0.88], [1, 1]] as Pt[]).map(([a, b], i): Pt => [W * a, H * Math.max(0, Math.min(1, b + (i % 15 && b ? (r() - 0.5) * 0.03 : 0)))]);
+    return { w: W, h: H, s: [['p', `${smooth(sky, false, 0.12)}V${H}H0z`], ...massif(sky, W, H, r, { green, snow, spurs: 8, main: 0.6 })], m: ['y', 0, 1] };
   }
   // A plateau that breaks off in a sheer wall.
   if (style === 'cliff') {
@@ -184,21 +249,8 @@ export const mountain = ({ style = 'peak', slope = 0.6, snow: white = true }: P,
     const flutes = range(15).map((i): Shape => { const t = (i + 1) / 16; const x = (a: number, b: number) => W * (a + (b - a) * t); return ['k', `M${x(0.35, 0.655)} ${H * 0.05}Q${x(0.31, 0.69)} ${H * 0.45} ${x(0.27, 0.73)} ${H * (0.7 + (i % 3) * 0.04)}`, 5]; });
     return { w: W, h: H, s: [['p', poly([...side, [0.5, 0], ...side.map(([a, b]): Pt => [1 - a, b]).reverse()].map(([a, b]): Pt => [W * a, H * b]))], ...flutes], m: ['y', 0, 1] };
   }
-  const peak = 0.4 + r() * 0.2;
-  const ridge: Pt[] = [[0, H]];
-  const n = 7;
-  range(n).forEach((i) => { const t = (i + 1) / (n + 1); ridge.push([W * peak * t, H * (1 - t ** 1.25) + (r() - 0.35) * H * 0.07]); });
-  const apex: Pt = [W * peak, 0];
-  ridge.push(apex);
-  const right: Pt[] = [];
-  range(n).forEach((i) => { const t = (i + 1) / (n + 1); right.push([W * (peak + (1 - peak) * t), H * (1 - (1 - t) ** 1.25) + (r() - 0.35) * H * 0.07]); });
-  const all: Pt[] = [...ridge, ...right, [W, H]];
-  s.push(['p', poly(all.map(([x, y]): Pt => [x, Math.max(0, Math.min(H, y))]))]);
-  const snow: Pt[] = [apex];
-  const yL = 0.34;
-  snow.push([W * (peak + (1 - peak) * 0.3), H * yL], [W * (peak + 0.09), H * 0.26], [W * (peak + 0.05), H * 0.42], [W * peak, H * 0.28], [W * (peak - 0.05), H * 0.45], [W * (peak - 0.08), H * 0.27], [W * peak * 0.74, H * yL]);
-  if (white) s.push(inlay(poly(snow), 'cap'));
-  s.push(['c', poly([apex, [W * (peak + 0.03), H * 0.5], [W * (peak - 0.03), H * 0.72], [W * (peak + 0.05), H], [W, H], ...[...right].reverse().map(([x, y]): Pt => [x, Math.max(0, Math.min(H, y))])]), 0.22]);
+  const sky = form === 'horn' ? HORN.map(([a, b]): Pt => [W * a, H * b]) : crags(W, H, 0.4 + r() * 0.2, r);
+  s.push(['p', poly(sky)], ...massif(sky, W, H, r, { green, snow, spurs: 8, main: form === 'horn' ? 0.52 : 0.58 }));
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 

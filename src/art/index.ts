@@ -4,6 +4,7 @@ import * as cars from './builders/cars';
 import * as sea from './builders/sea';
 import * as flat from './builders/flat';
 import * as micro from './builders/micro';
+import * as courses from './builders/courses';
 import * as nature from './builders/nature';
 import * as space from './builders/space';
 import * as structures from './builders/structures';
@@ -19,7 +20,7 @@ type Builder = (params: Record<string, any>, id: string) => Art;
 
 /** Every drawing recipe that can be named in the data as {"k": "<name>", …}. */
 export const builders: Record<string, Builder> = {};
-for (const file of [flat, structures, vehicles, space, micro, nature, fishes, tiny, heavens, gadgets, cars, air, sea]) {
+for (const file of [flat, structures, vehicles, space, micro, nature, courses, fishes, tiny, heavens, gadgets, cars, air, sea]) {
   for (const [name, build] of Object.entries(file)) {
     if (name in builders) throw new Error(`two drawing recipes are called "${name}"`);
     builders[name] = build as unknown as Builder;

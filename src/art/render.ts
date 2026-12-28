@@ -210,7 +210,7 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { plain: 
           paint.globalAlpha = s[2] ?? 1;
           if (!tone) paint.fillStyle = dim(base.color, 0.3);
           paint.fill(path!);
-          if (part) map.fill(path!);
+          if (part || tone === 'self') map.fill(path!);
         } else {
           paint.globalCompositeOperation = map.globalCompositeOperation = 'destination-out';
           paint.fill(path!);
@@ -223,7 +223,7 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { plain: 
           paint.lineWidth = map.lineWidth = s[2];
           paint.stroke(path!);
           // A line of a few pixels is only a colour: with joints on both sides it would look ragged.
-          if (part && s[2] * k > 3) map.stroke(path!);
+          if ((part || tone === 'self') && s[2] * k > 3) map.stroke(path!);
         } else {
           if (!cuts) { cuts = place(board(w, h)); cuts.setTransform(1, 0, 0, 1, 0, 0); cuts.fillStyle = '#000'; cuts.fillRect(0, 0, w, h); place(cuts); }
           cuts.strokeStyle = '#f00';
@@ -232,18 +232,20 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { plain: 
         }
         break;
       case 'g': {
-        const [, x, y, r, stops, , ry = r] = s;
-        glow ??= place(board(w, h));
-        const g = glow.createRadialGradient(0, 0, 0, 0, 0, r);
+        const [, x, y, r, stops, , ry = r, tint] = s;
+        // Light behind everything, or a soft change of colour on what is there already
+        const to = tint ? paint : (glow ??= place(board(w, h)));
+        const g = to.createRadialGradient(0, 0, 0, 0, 0, r);
         for (const [at, a] of stops) g.addColorStop(at, withAlpha(tone ? color : look.tones.glow?.color ?? base.color, a));
-        glow.save();
-        glow.translate(x, y);
-        glow.scale(1, ry / r);
-        glow.fillStyle = g;
-        glow.beginPath();
-        glow.arc(0, 0, r, 0, 6.2832);
-        glow.fill();
-        glow.restore();
+        to.save();
+        if (tint) to.globalCompositeOperation = 'source-atop';
+        to.translate(x, y);
+        to.scale(1, ry / r);
+        to.fillStyle = g;
+        to.beginPath();
+        to.arc(0, 0, r, 0, 6.2832);
+        to.fill();
+        to.restore();
         break;
       }
       case 't':
