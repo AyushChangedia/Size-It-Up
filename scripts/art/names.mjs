@@ -439,4 +439,16 @@ export const names = {
   'compact-computer': 'dark 1, screen 2, white 3-6, dark 7 8',
   'desktop-1981': 'dark 12 16, dark 11 15',
   'wax-cylinder': 'dark 1',
+  // vehicles: aircraft from above
+  'top-concorde': 'engine 1 2, glass 7', 'top-sr71': 'tail 7 8, glass 9', 'top-f14': 'tail 7 8, glass 9', 'top-a10': 'engine 2 3, glass 7', 'top-f16': 'glass 3', 'top-f22': 'tail 5 6, glass 7', 'top-f35': 'tail 3 4, glass 5', 'top-f15': 'tail 3 4, glass 5',
+  'top-eurofighter': 'glass 3', 'top-rafale': 'glass 3', 'top-tejas': 'glass 3', 'top-mig21': 'dark 1 2, glass 5', 'top-vulcan': 'glass 5', 'top-x15': 'glass 3', 'top-x1': 'glass 3', 'top-stratolaunch': 'engine 5-10, tail 3 4, glass 15 16', 'top-albatross': 'gondola 3, prop 4, metal 1', 'top-spitfire': 'prop 1, glass 4', 'top-b2': 'dark 1 2, glass 5',
+  // vehicles: machines, rails and small craft
+  'farm-tractor': 'tyre 17 21, rim 18 22, dark 19 23 7 8 9 12, leather 11, metal 13 15, fender 14, top 6',
+  'track-dozer': 'track 0, metal 3 13 14, glass 10 11, dark 1 2 12, top 8, ripper 16 17',
+  'bucket-wheel-excavator': 'track 0 1 62, glass 5, girder 6-33 50-57 59-61, bucket 34-49',
+  'launch-crawler': 'track 8 26, roadwheel 10-15 28-33, glass 5 6, girder 2',
+  'racing-kart': 'dark 0 4 5 6, metal 7 10, tyre 12 16, rim 13 17, dark 14 18',
+  bathyscaphe: 'metal 3 5, dark 6, tower2 1 2, hopper 7 8',
+  'sail-raft': 'bamboo 7, thatch 8, dark 9, mast 11 12 13 17, sail 14, cord 18 19, emblem 15 16',
+  'cable-tram': 'glass 1-9, top 0 10, cream 11-19, bench2 21-23, wheel 29 33, dark 27 31 35',
 };
