@@ -29,7 +29,7 @@ function Demo({ data }: { data: Dataset }) {
       const over = a + (b - a) * 1.13;
       const log = c < 2 ? a + (over - a) * smooth((c - 0.6) / 1.4) : over + (b - over) * smooth((c - 2) / 0.8);
       const scene = {
-        w, h, reference: bodyOf(known), refSize: known.meters, target: bodyOf(yours), size: 10 ** log, start: yours.meters * 0.9, fill: 1, also: yours.meters * 1.45,
+        w, h, reference: bodyOf(known), refSize: known.meters, target: bodyOf(yours), size: 10 ** log, start: yours.meters * 0.9, fill: 1, also: yours.meters * 1.14,
         refLabel: sizeText(known, 'size', system), label: formatLength(10 ** log, system, 2).text, grip: 1,
       };
       const p = place(scene);
@@ -69,6 +69,7 @@ function Demo({ data }: { data: Dataset }) {
 }
 
 export function Tutorial({ data, starting, onClose }: { data?: Dataset; starting: boolean; onClose: (play: boolean) => void }) {
+  const { system } = useSettings();
   return (
     <Dialog title="How to play" onClose={() => onClose(false)} className="tutorial">
       {data ? <Demo data={data} /> : <div className="demo" />}
@@ -77,7 +78,7 @@ export function Tutorial({ data, starting, onClose }: { data?: Dataset; starting
         <li><strong>Drag the yellow shape bigger or smaller.</strong> <span className="with-touch">Pinching and the ruler work too.</span><span className="with-mouse">The mouse wheel, the ruler and the arrow keys work too.</span></li>
         <li><strong>Submit your guess.</strong> The closer you are, the more points you get, up to 1,000 a round.</li>
       </ol>
-      <p className="note">Things too small to see get a magnifier. On the ruler, each long mark is ten times the one before.</p>
+      <p className="note">Things too small to see get a magnifier. On the ruler, each long mark is {system === 'imperial' ? 'about ' : ''}ten times the one before.</p>
       <div className="tutorial-foot"><button type="button" className="main-button" onClick={() => onClose(true)}>{starting ? 'Start playing' : 'Play Classic'}</button></div>
     </Dialog>
   );

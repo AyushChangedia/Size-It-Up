@@ -22,7 +22,8 @@ export function Dial({ board, system, blind }: Props) {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const marks = ticks(system, board.kind);
-    const labels = new Set<number>();
+    /** marks with a number, and half the width of that number */
+    const labels = new Map<number, number>();
     let w = 0;
     let h = 0;
     /** pixels per power of ten */
@@ -54,13 +55,15 @@ export function Dial({ board, system, blind }: Props) {
         if (t.at < from) continue;
         if (t.at > to) break;
         const x = X(t.at);
-        const fade = Math.max(0, 1 - Math.abs(x - mid) / (mid * 1.04)) ** 0.7;
+        const fade = Math.max(0, 1 - Math.abs(x - mid) / (mid * 1.04)) ** 0.55;
         const tall = [0, 7, 11, 17][t.weight];
         ctx.fillStyle = t.weight === 3 ? COLOR.chalk : COLOR.ash;
         ctx.globalAlpha = fade * (t.weight === 3 ? 0.95 : 0.5);
         ctx.fillRect(x - 0.6, 0, 1.2, tall);
-        if (labels.has(i)) {
-          ctx.globalAlpha = fade * 0.9;
+        const half = labels.get(i);
+        if (half !== undefined) {
+          // A number leaves as a whole: "10 in" must never read "0 in" at the edge.
+          ctx.globalAlpha = fade * 0.9 * Math.max(0, Math.min(1, (Math.min(x, w - x) - half) / 10));
           ctx.font = LABEL;
           ctx.fillText(t.label, x, 34);
         }
@@ -105,7 +108,7 @@ export function Dial({ board, system, blind }: Props) {
       const ratio = Math.min(3, window.devicePixelRatio || 1);
       w = Math.round(r.width);
       h = Math.round(r.height);
-      decade = w < 320 ? 96 : 132;
+      decade = w < 260 ? 84 : w < 320 ? 96 : 132;
       // The same marks keep their numbers wherever the ruler stands.
       labels.clear();
       ctx.font = LABEL;
@@ -113,7 +116,7 @@ export function Dial({ board, system, blind }: Props) {
       if (!blind) marks.forEach((t, i) => {
         const half = ctx.measureText(t.label).width / 2;
         if (t.weight !== 3 || t.at * decade - half < end + 16) return;
-        labels.add(i);
+        labels.set(i, half);
         end = t.at * decade + half;
       });
       canvas.width = Math.round(w * ratio);

@@ -2,8 +2,9 @@
 
 .play-bar { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left)); border-block-end: 1.5px solid var(--line); }
 .play-where { flex: 1; display: grid; gap: 6px; }
+.play-where p { display: flex; flex-wrap: wrap; column-gap: 9px; }
 .play-where strong { font-weight: 640; }
-.mode-name { color: var(--ash); margin-inline-start: 6px; white-space: nowrap; }
+.mode-name { color: var(--ash); white-space: nowrap; }
 .progress { display: flex; gap: 4px; max-inline-size: 420px; }
 .progress li { flex: 1; block-size: 5px; border-radius: 3px; background: var(--slate); overflow: hidden; }
 .progress li.now { background: var(--ash); }

@@ -13,7 +13,7 @@ import type { Dataset, GameObject } from '../engine/types';
 import { formatPublished } from '../engine/units';
 import { sound } from '../lib/sound';
 import { useValue } from '../lib/value';
-import { actualLabel, measuredText, question, relation, verdict } from '../lib/words';
+import { actualLabel, measuredText, question, comparison, verdict } from '../lib/words';
 import { Board, guessText, sizeText } from '../stage/board';
 import { Dial } from '../stage/Dial';
 import { StageCanvas } from '../stage/StageCanvas';
@@ -234,7 +234,7 @@ function Outcome({ data, round, reference, target, children }: { data: Dataset; 
           <div className="was"><dt>Your guess</dt><dd>{guessText(round.guess ?? 0, round.kind, system, target)}</dd></div>
           <div className="is"><dt>{actualLabel(target, round.kind)}</dt><dd>{sizeText(target, round.kind, system)}</dd></div>
         </dl>
-        <p className="why">{round.why ?? `${target.name} is ${relation(mass ? target.kg! : target.meters, mass ? reference.kg! : reference.meters, round.kind)} ${reference.name}.`}</p>
+        <p className="why">{round.why ?? comparison(target, reference, round.kind)}</p>
         <p>{target.description}</p>
         {range && <p className="note">Usually between {range[0]} and {range[1]}.</p>}
         <SourceList data={data} o={target} />

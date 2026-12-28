@@ -37,13 +37,29 @@ export function verdict(ratio: number, what: Dimension | 'mass'): string {
   return `${formatRatio(off)} times ${word}`;
 }
 
-/** "4.6 times larger", "about the same size" */
-export function relation(a: number, b: number, kind: Quantity): string {
-  const r = a / b;
-  const off = Math.max(r, 1 / r);
-  if (off < 1.03) return kind === 'mass' ? 'as heavy as' : 'the same size as';
-  const word = kind === 'mass' ? (r > 1 ? 'heavier than' : 'lighter than') : r > 1 ? 'larger than' : 'smaller than';
-  return off < 1.995 && r > 1 ? `${Math.round((off - 1) * 100)}% ${word}` : off < 1.995 ? `${Math.round((1 - 1 / off) * 100)}% ${word}` : `${formatRatio(off)} times ${word}`;
+const HOW: Record<Dimension | 'any', [plain: string, more: string]> = {
+  length: ['long', 'longer'], height: ['tall', 'taller'], width: ['wide', 'wider'], diameter: ['wide', 'wider'], depth: ['deep', 'deeper'], wingspan: ['wide', 'wider'], any: ['large', 'larger'],
+};
+const QUANTITY = /\b(width|height|length|depth|thickness)\b/i;
+const MANY = /\b(sticks|scissors|glasses|lungs|towers|pylons|cliffs|crystals|falls|tides|andes|himalayas|mountains|alps|pyrenees|ghats|vosges|plains|dardanelles|hips|antlers|rings|pillars|pleiades|bubbles|jets|reels)$/i;
+const are = (o: GameObject) => (MANY.test(o.name.split(/,| (?:of|on|in|for) /)[0]) ? 'are' : 'is');
+
+/** "Burj Khalifa is 2.5 times as tall as Eiffel Tower." The larger thing always comes first. */
+export function comparison(a: GameObject, b: GameObject, kind: Quantity): string {
+  const size = (o: GameObject) => (kind === 'mass' ? (o.kg ?? 1) : o.meters);
+  const [x, y] = size(a) >= size(b) ? [a, b] : [b, a];
+  const r = size(x) / size(y);
+  let [plain, more] = ['heavy', 'heavier'];
+  let end = '';
+  if (kind === 'size') {
+    // The thickness of a hair is neither long nor wide: such things are simply "larger".
+    const what = QUANTITY.test(x.name) || QUANTITY.test(y.name) ? 'any' : x.dimension;
+    [plain, more] = HOW[what];
+    if (what !== 'any' && HOW[y.dimension][0] !== plain) end = ` ${are(y)} ${HOW[y.dimension][0]}`;
+  }
+  const times = formatRatio(r);
+  const much = r < 1.03 ? `as ${plain} as` : r < 1.995 ? `${Math.round((r - 1) * 100)}% ${more} than` : `${times === '2' ? 'twice' : `${times} times`} as ${plain} as`;
+  return `${x.name} ${are(x)} ${much} ${y.name.replace(/^The /, 'the ')}${end}.`;
 }
 
 export const plural = (n: number, one: string, many = `${one}s`): string => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;

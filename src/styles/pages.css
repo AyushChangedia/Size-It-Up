@@ -82,7 +82,7 @@ select { min-block-size: 52px; padding: 0 40px 0 16px; border: 0; border-radius:
 .switch[aria-checked="true"] i { translate: 24px 0; background: #0b0c02; }
 .switch:focus-visible { border-radius: 17px; }
 
-.demo { inline-size: 100%; block-size: clamp(170px, 30svh, 240px); border-radius: 16px; background: var(--void); }
+.demo { inline-size: 100%; block-size: clamp(186px, 24svh, 240px); border-radius: 16px; background: var(--void); }
 .tutorial-foot { position: sticky; inset-block-end: 0; display: grid; margin-block-end: -28px; padding-block: 4px 24px; background: linear-gradient(transparent, var(--coal) 10px); }
 .with-touch { display: none; }
 @media (hover: none) { .with-touch { display: inline; } .with-mouse { display: none; } }

@@ -267,6 +267,25 @@ export const device = ({ w = 71, h = 147, style = 'phone', t }: P): Art => {
     s.push(['p', poly([[W * 0.2, 0], [W * 0.8, 0], [W * 0.86, H * 0.24], [W * 0.14, H * 0.24]])], ['p', poly([[W * 0.2, H], [W * 0.8, H], [W * 0.86, H * 0.76], [W * 0.14, H * 0.76]])], ['p', rect(0, H * 0.22, W, H * 0.56, m * 0.24)], ['c', rect(W * 0.08, H * 0.27, W * 0.84, H * 0.46, m * 0.19), 0.88]);
   } else if (style === 'cube') {
     s.push(['p', rect(0, 0, W, H, m * 0.08)], ['c', circle(W / 2, H * 0.42, m * 0.24), 0.9], ['p', circle(W / 2, H * 0.42, m * 0.13)]);
+  } else if (style === 'pixel') {
+    range(3).forEach((i) => s.push(['p', rect(i * W * 0.355, 0, W * 0.29, H, m * 0.05), '', [1, 0.75, 0.5][i]]));
+  } else if (style === 'panel') {
+    s.push(['p', rect(0, 0, W, H, m * 0.05)], ['k', line(W * 0.04, H * 0.06, W * 0.04, H * 0.94), m * 0.012], ['k', line(W * 0.42, H * 0.1, W * 0.58, H * 0.1), m * 0.03]);
+  } else if (style === 'strings') {
+    // Light sensors on strings, frozen into a block of ice.
+    s.push(['p', rect(0, 0, W, H), '', 0.28]);
+    range(9).forEach((i) => { const x = W * (0.08 + i * 0.105); s.push(['p', rect(x - 1.5, 0, 3, H)], ...range(10).map((j): Shape => ['p', circle(x, H * (0.05 + j * 0.1), m * 0.013)])); });
+  } else if (style === 'solar') {
+    s.push(['p', rect(0, 0, W, H, m * 0.03)], ...[0, 1, 2, 3].map((i): Shape => ['c', rect(W * (0.09 + (i % 2) * 0.43), H * (0.09 + Math.floor(i / 2) * 0.43), W * 0.39, H * 0.39, m * 0.05), 0.72]), ...range(4).map((i): Shape => ['p', rect(W * (0.18 + Math.floor(i / 2) * 0.43 + (i % 2) * 0.13), H * 0.09, W * 0.012, H * 0.82)]));
+  } else if (style === 'action') {
+    s.push(['p', rect(0, 0, W, H, m * 0.12)], ['c', rect(W * 0.08, H * 0.2, W * 0.42, H * 0.6, m * 0.05), 0.8], ['c', rect(W * 0.57, H * 0.13, W * 0.36, W * 0.36, m * 0.1), 1], ['p', circle(W * 0.75, H * 0.13 + W * 0.18, W * 0.145)], ['c', circle(W * 0.75, H * 0.13 + W * 0.18, W * 0.085), 1]);
+  } else if (style === 'gamecube') {
+    s.push(['p', rect(0, 0, W, H, m * 0.08)], ['k', line(0, H * 0.24, W, H * 0.24), m * 0.025], ...range(4).map((i): Shape => ['c', circle(W * (0.17 + i * 0.22), H * 0.5, m * 0.105), 1]), ...[0.2, 0.56].map((x): Shape => ['c', rect(W * x, H * 0.74, W * 0.24, H * 0.13, m * 0.03), 1]));
+  } else if (style === 'disks') {
+    s.push(['p', rect(0, 0, W, H, m * 0.02)], ['c', rect(W * 0.12, H * 0.14, W * 0.76, H * 0.62, m * 0.02), 0.92], ['p', rect(W * 0.485, H * 0.14, W * 0.03, H * 0.62)], ...range(16).map((i): Shape => ['p', rect(W * 0.18, H * (0.17 + i * 0.036), W * 0.64, H * 0.014)]), ['k', line(W * 0.12, H * 0.87, W * 0.88, H * 0.87), m * 0.012]);
+  } else if (style === 'quantum') {
+    // A glass cube with the cooled machine hanging from its lid.
+    s.push(['p', rect(0, 0, W, H), '', 0.3], ['p', rect(0, 0, W, H * 0.07)], ['p', rect(0, H * 0.95, W, H * 0.05)], ['p', rect(0, 0, W * 0.02, H)], ['p', rect(W * 0.98, 0, W * 0.02, H)], ['p', rect(W * 0.32, H * 0.07, W * 0.36, H * 0.66, m * 0.04)], ['p', rect(W * 0.37, H * 0.7, W * 0.26, H * 0.09, m * 0.045)], ['k', line(W * 0.32, H * 0.2, W * 0.68, H * 0.2), m * 0.008]);
   } else if (style === 'rack') {
     s.push(['p', rect(0, 0, W, H, m * 0.03)], ...range(14).map((i): Shape => ['k', line(W * 0.1, H * (0.05 + i * 0.066), W * 0.9, H * (0.05 + i * 0.066)), H * 0.01]), ...range(13).map((i): Shape => ['c', circle(W * 0.82, H * (0.083 + i * 0.066), m * 0.035), 1]));
   } else if (style === 'tower') {
