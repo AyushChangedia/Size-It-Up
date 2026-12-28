@@ -3,8 +3,6 @@
 // The numbers are those of the pieces in drawing order; "strokes", "fills", "cuts", "lines" and "rest" name many at once (pieces.mjs).
 export const names = {
   // animals
-  rhino: 'far 0 1',
-  llama: 'far 0 1',
   moose: 'far 0 1, antler 4 5',
   goat: 'far 0 1, horn 4 5',
   antelope: 'far 0 1, horn 4 5',
@@ -22,12 +20,7 @@ export const names = {
   beluga: 'far 2',
   narwhal: 'tusk 1, spots 5-15, far 3',
   dolphin: 'far 2',
-  walrus: 'tusk 1 2',
   'sea-lion-stretched': 'far 2',
-  manatee: 'far 2',
-  'dog-drop-ears': 'far 1 2 9',
-  dachshund: 'far 1 2 9',
-  'dog-spotted': 'far 1 2, black 9 13-29',
   crocodile: 'far 0 1',
   monitor: 'far 0 1',
   'chameleon-straight': 'trunk 5',
@@ -51,7 +44,6 @@ export const names = {
   'wasp-top': 'wings 3 4 11 12, black 21-24',
   'termite-queen': 'spots 9-14',
   'fly-top': 'wings 3 10, fly-eye 18 19',
-  cicada: 'wings 0 1 5 6',
   'river-web': 'trunk 0 3, leaf 1 4, ground 2 5, water 6',
   'caterpillar-straight': 'black 5-28',
   // buildings, statues and bridges

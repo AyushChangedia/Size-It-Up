@@ -3,8 +3,6 @@
 import fs from 'node:fs';
 const G = 'game-icons', P = 'pinhead', F = 'fa7-solid', M = 'mdi', H = 'healthicons';
 const L = `
-ant G:ant {"rot":90,"m":["x",0.05,0.81]}
-armadillo G:armadillo
 camel G:camel
 kangaroo G:kangaroo
 spider3 H:animal-spider
@@ -15,7 +13,6 @@ sloth G:sloth
 snail G:snail
 tapir G:tapir
 tortoise G:tortoise
-cicada G:cigale
 chair G:wooden-chair
 scissors P:open-scissors
 floor-lamp P:floor-lamp

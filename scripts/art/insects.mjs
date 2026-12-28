@@ -5,9 +5,9 @@ import { transform } from './path.mjs';
 /** The same pieces on both sides of the middle line, which is vertical or horizontal. */
 const flip = (m) => (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, m) }))]; };
 const wings = flip([-1, 0, 0, 1, 0, 0]);
-const sides = flip([1, 0, 0, -1, 0, 0]);
+export const sides = flip([1, 0, 0, -1, 0, 0]);
 /** Jointed leg, thinner towards the foot. */
-const leg = (w, end, ...pts) => near([tube(pts.map(([x, y], i) => [x, y, w - ((w - end) * i) / (pts.length - 1)])), dot(...pts.at(-1), end, false)], 0.8);
+export const leg = (w, end, ...pts) => near([tube(pts.map(([x, y], i) => [x, y, w - ((w - end) * i) / (pts.length - 1)])), dot(...pts.at(-1), end, false)], 0.8);
 /** Bands across a leg: at = [segment, place along it, width of the band] as shares of that segment. */
 const bands = (w, pts, at) => patch('band2', ...at.map(([i, t, d]) => { const [x, y] = pts[i]; const dx = pts[i + 1][0] - x; const dy = pts[i + 1][1] - y; return tube([[x + dx * t, y + dy * t, w * 1.3], [x + dx * (t + d), y + dy * (t + d), w * 1.3]]); }));
 /** Points along a line of places. */

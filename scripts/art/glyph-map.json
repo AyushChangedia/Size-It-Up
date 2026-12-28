@@ -1,6 +1,4 @@
 {
-"ant": ["game-icons","ant",{"rot":90,"m":["x",0.05,0.81]}],
-"armadillo": ["game-icons","armadillo"],
 "camel": ["game-icons","camel"],
 "kangaroo": ["game-icons","kangaroo"],
 "spider3": ["healthicons","animal-spider"],
@@ -11,7 +9,6 @@
 "snail": ["game-icons","snail"],
 "tapir": ["game-icons","tapir"],
 "tortoise": ["game-icons","tortoise"],
-"cicada": ["game-icons","cigale"],
 "chair": ["game-icons","wooden-chair"],
 "scissors": ["pinhead","open-scissors"],
 "floor-lamp": ["pinhead","floor-lamp"],

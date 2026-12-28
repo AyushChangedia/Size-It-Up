@@ -6,13 +6,13 @@ import { shade } from './upright.mjs';
 const LENGTH = { hb: ['x', 0, 100] };
 const SHOULDER = { shoulder: ['y', -100, 0] };
 /** Eye with a dark rim, an iris, a pupil and a glint. */
-const eye = (x, y, r, pupil = 0.55, rim = 1.35) => [as('dark', dot(x, y, r * rim, false)), as('eye', dot(x, y, r, false)), as('dark', dot(x + r * 0.08, y, r * pupil, false)), as('gleam', dot(x - r * 0.28, y - r * 0.38, r * 0.24, false))];
+export const eye = (x, y, r, pupil = 0.55, rim = 1.35) => [as('dark', dot(x, y, r * rim, false)), as('eye', dot(x, y, r, false)), as('dark', dot(x + r * 0.08, y, r * pupil, false)), as('gleam', dot(x - r * 0.28, y - r * 0.38, r * 0.24, false))];
 /** Small round eye that is dark all over. */
-const bead = (x, y, r) => [as('dark', dot(x, y, r, false)), as('gleam', dot(x - r * 0.3, y - r * 0.36, r * 0.27, false))];
+export const bead = (x, y, r) => [as('dark', dot(x, y, r, false)), as('gleam', dot(x - r * 0.3, y - r * 0.36, r * 0.27, false))];
 /** Whiskers from x, y: each [dx, dy], a little bent. */
-const whiskers = (w, ...list) => as('streak', ...list.map(([x, y, dx, dy]) => l(`${x},${y}! ${x + dx * 0.55},${y + dy * 0.4 - 0.4} ${x + dx},${y + dy}!`, w)));
+export const whiskers = (w, ...list) => as('streak', ...list.map(([x, y, dx, dy]) => l(`${x},${y}! ${x + dx * 0.55},${y + dy * 0.4 - 0.4} ${x + dx},${y + dy}!`, w)));
 /** Gaps between the toes, from x upwards to the left. */
-const toes = (w, ...xs) => shade(...xs.map((x) => k(`${x - 2.2},-2.2 ${x},-0.4!`, w)));
+export const toes = (w, ...xs) => shade(...xs.map((x) => k(`${x - 2.2},-2.2 ${x},-0.4!`, w)));
 
 /** Prickles of the porcupine: banded black and white, `n` of them between two roots, from one direction to the other (degrees). */
 const prickles = (n, seed, [ax, ay], [bx, by], from, to, length, w) => range(n).flatMap((i) => {
