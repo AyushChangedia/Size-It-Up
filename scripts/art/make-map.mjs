@@ -6,12 +6,10 @@ const L = `
 ant G:ant {"rot":90,"m":["x",0.05,0.81]}
 armadillo G:armadillo
 camel G:camel
-frog G:frog
 kangaroo G:kangaroo
 spider3 H:animal-spider
 tick H:animal-tick {"rot":90}
 starfish G:sea-star
-sea-turtle G:sea-turtle
 seagull G:seagull
 seahorse G:seahorse
 sloth G:sloth

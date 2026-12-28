@@ -49,21 +49,27 @@ export const near = (shape, w = 1.6) => { const all = [shape].flat(3); return [.
 export const far = (...shapes) => as('far', ...shapes);
 /** A tapering tube with a round end. */
 export const tail = (pts) => { const [x, y, r] = pts[pts.length - 1]; return [tube(pts), dot(x, y, r, false)]; };
+/** A tapering tube with two round ends, for an arm or a leg. */
+export const limb = (pts) => [dot(...pts[0], false), ...tail(pts)];
 /** Dark bands on a coat, each given as a tapering tube; they only show where the animal is. */
 export const stripes = (...bands) => as('black', ...bands.map((pts) => ({ ...tube(pts), kind: 'c' })));
 /** Bands around a leg: [from, to, height], a little lower in the middle. */
 export const rings = (list, w) => stripes(...list.map(([a, b, y]) => [[a - 1, y - 0.6, w * 0.7], [(a + b) / 2, y + 0.9, w], [b + 1, y - 0.6, w * 0.7]]));
+/** A steady stand-in for chance: always the same number from 0 to 1 for the same i. */
+export const chance = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 /** An outline whose edge runs out into locks of hair: every stretch gets points that lie `out` further from the middle. */
 export const locks = (pts, out) => {
   const q = pts.split(' ').map((v) => v.split(',').map(Number));
-  const [cx, cy] = [0, 1].map((i) => q.reduce((t, v) => t + v[i], 0) / q.length);
+  const [cx, cy] = [q.reduce((s, v) => s + v[0], 0) / q.length, q.reduce((s, v) => s + v[1], 0) / q.length];
   return q.flatMap(([x, y], i) => {
     const [u, v] = q[(i + 1) % q.length];
-    return [0, 1 / 3, 2 / 3].flatMap((t) => {
+    return [0, 1 / 3, 2 / 3].flatMap((t, j) => {
+      const [n, m] = [chance(i * 3 + j + pts.length), chance(i * 5 + j + 77)]; // no two locks are alike
       const [a, b] = [x + (u - x) * t, y + (v - y) * t];
-      const [c, d] = [x + (u - x) * (t + 0.2), y + (v - y) * (t + 0.2)];
+      const [c, d] = [x + (u - x) * (t + 0.12 + m * 0.18), y + (v - y) * (t + 0.12 + m * 0.18)];
       const r = Math.hypot(c - cx, d - cy);
-      return [`${a.toFixed(1)},${b.toFixed(1)}`, `${(c + ((c - cx) / r) * out).toFixed(1)},${(d + ((d - cy) / r) * out + out * 0.35).toFixed(1)}!`];
+      const far = out * (0.45 + n * 0.95);
+      return [`${a.toFixed(1)},${b.toFixed(1)}`, `${(c + ((c - cx) / r) * far).toFixed(1)},${(d + ((d - cy) / r) * far + far * 0.35).toFixed(1)}!`];
     });
   }).join(' ');
 };
@@ -77,8 +83,6 @@ export const curls = (pts, r) => {
     return range(n).flatMap((j) => { const at = (t) => [x + (u - x) * t, y + (v - y) * t]; const [a, b] = at(j / n); const [c, d] = at((j + 0.28) / n); const [e, g] = at((j + 0.72) / n); return [`${a.toFixed(1)},${b.toFixed(1)}!`, `${(c + nx * r * 0.8).toFixed(1)},${(d + ny * r * 0.8).toFixed(1)}`, `${(e + nx * r * 0.8).toFixed(1)},${(g + ny * r * 0.8).toFixed(1)}`]; });
   }).join(' ');
 };
-/** A steady stand-in for chance: always the same number from 0 to 1 for the same i. */
-export const chance = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 
 /** Rectangle from its upper left corner, corners rounded by r. */
 export const box = (x, y, w, h, r = 0) => (r ? p(`M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`) : p(`M${x} ${y}h${w}v${h}h${-w}z`));
