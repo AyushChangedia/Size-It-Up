@@ -154,7 +154,6 @@ export const products = {
   /** Two hollow electrodes shaped like a D and the growing path of the particles. */
   cyclotron: { shapes: [dot(0, 0, 5.7, false), O(0, 0, 5.15, 0.2), V(0, -5.15, 5.15, 0.5), k(range(56).map((i) => at(0, 0, 0.3 + i * 0.079, i * 0.42)).join(' '), 0.2), dot(0, 0, 0.42), ...range(8).map((i) => { const [x, y] = at(0, 0, 5.43, turn(i + 0.5, 8)).split(',').map(Number); return dot(x, y, 0.12); })] },
   /** Nanometres: DNA wound around a core of eight proteins. */
-  'dna-spool': { shapes: [dot(0, 0, 5.5, false), O(0, 0, 3.35, 0.32), ...range(16).map((i) => { const a = turn(i, 16); return k(`${at(0, 0, 3.4, a)} ${at(0, 0, 4.1, a + 0.24)} ${at(0, 0, 4.9, a + 0.2)} ${at(0, 0, 5.6, a + 0.42)}`, 0.24); }), k('-3.2,0.5 -1.6,-0.5 0,0 1.6,0.5 3.2,-0.5', 0.26), k('0.5,3.2 -0.5,1.6 0,0 0.5,-1.6 -0.5,-3.2', 0.26), ...[[-1.5, -1.6], [1.6, -1.5], [1.5, 1.6], [-1.6, 1.5]].map(([x, y]) => k(`${x - 0.6},${y + 0.3} ${x},${y - 0.4} ${x + 0.6},${y + 0.3}`, 0.2))] },
   /** Metres: lumps of ice in a layer ten metres thick, seen edge-on. */
   'ice-layer': { m: ['y', 0, 1], shapes: range(54).flatMap((i) => { const r = [2.6, 1.1, 0.6, 1.7, 0.45, 3.1, 0.8, 1.3, 0.5][i % 9]; const y = i % 9 === 5 ? (i % 2 ? r : 10 - r) : r + ((i * 47) % 100) / 100 * (10 - 2 * r); return [O(i * 1.32, y, r + 0.12, 0.3), dot(i * 1.32, y, r, false)]; }) },
   /** Nanometres: one layer of carbon atoms, seen from its edge. */
@@ -235,15 +234,6 @@ export const products = {
     const short = [[20, 60], [24, 71], [33, 78], [43, 73], [47, 63], [56, 70], [58, 81], [68, 77], [78, 72], [87, 65], [70, 30], [59, 26], [48, 27], [60, 40], [71, 44]];
     return [...long.map((q) => [...q, 0]), ...short.map((q) => [...q, 1])].flatMap(([x, y, ring]) => [{ ...dot(x, y, 10), kind: 'k', stroke: 1.6 }, dot(x, y, 9, false), ...(ring ? [{ ...dot(x, y, 4.6), kind: 'k', stroke: 1.5 }] : [])]);
   })() },
-  haemoglobin: { m: ['x', 0, 1], shapes: [
-    // four folded chains around a gap, each holding one flat haem with its iron atom
-    ...[[1, 1], [-1, 1], [1, -1], [-1, -1]].flatMap(([a, b]) => {
-      const q = (x, y) => `${50 + a * x},${45 + b * y}`;
-      return [f([q(3, 6), q(8, 2), q(24, 3), q(38, 1.6), q(48, 10), q(50, 24), q(42, 38), q(26, 45), q(10, 41), q(2.5, 28)].join(' ')),
-        k([q(12, 9), q(24, 12), q(36, 9)].join(' '), 1.8), k([q(9, 22), q(12, 34), q(24, 38)].join(' '), 1.8), k([q(42, 18), q(40, 29), q(33, 36)].join(' '), 1.8),
-        c([q(17, 21), q(25, 15.5), q(34, 20), q(26, 27)].join(' ')), dot(50 + a * 25.6, 45 + b * 21, 2.6, false)];
-    }),
-  ] },
   cas9: { m: ['x', 0, 1], shapes: [
     // two lobes that close around the guide (short strand) and the DNA it has found (the ladder)
     f('38,3 26,0 12,6 3,18 0,34 4,50 2,63 10,76 24,83 36,80 41,70 37,58 40,46 36,34 40,22 42,12'),

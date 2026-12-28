@@ -22,7 +22,6 @@ seahorse G:seahorse
 sloth G:sloth
 snail G:snail
 snake G:snake
-squirrel G:squirrel
 tapir G:tapir
 tortoise G:tortoise
 turtle G:turtle {"rot":90}
@@ -122,9 +121,6 @@ dam G:dam
 column G:ionic-column
 slipper M:shoe-ballet
 
-cactus-saguaro T:tree-cactus
-maple-leaf M:leaf-maple
-monstera G:monstera-leaf
 volcano P:cindercone-volcano-erupting
 tornado G:tornado
 conifer P:conifer-tree

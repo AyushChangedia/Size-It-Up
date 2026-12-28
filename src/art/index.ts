@@ -18,19 +18,13 @@ export type { Art, ArtRef, Params, Shape, Span } from './types';
 type Builder = (params: Record<string, any>, id: string) => Art;
 
 /** Every drawing recipe that can be named in the data as {"k": "<name>", …}. */
-export const builders: Record<string, Builder> = {
-  ...(flat as unknown as Record<string, Builder>),
-  ...(structures as unknown as Record<string, Builder>),
-  ...(vehicles as unknown as Record<string, Builder>),
-  ...(space as unknown as Record<string, Builder>),
-  ...(micro as unknown as Record<string, Builder>),
-  ...(nature as unknown as Record<string, Builder>),
-  ...(fishes as unknown as Record<string, Builder>),
-  ...(tiny as unknown as Record<string, Builder>),
-  ...(heavens as unknown as Record<string, Builder>),
-  ...(gadgets as unknown as Record<string, Builder>),
-  ...(cars as unknown as Record<string, Builder>), ...(air as unknown as Record<string, Builder>), ...(sea as unknown as Record<string, Builder>),
-};
+export const builders: Record<string, Builder> = {};
+for (const file of [flat, structures, vehicles, space, micro, nature, fishes, tiny, heavens, gadgets, cars, air, sea]) {
+  for (const [name, build] of Object.entries(file)) {
+    if (name in builders) throw new Error(`two drawing recipes are called "${name}"`);
+    builders[name] = build as unknown as Builder;
+  }
+}
 
 interface Glyph {
   w: number;

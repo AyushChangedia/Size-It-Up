@@ -353,6 +353,48 @@ function inflate(mask: Float32Array, W: number, H: number, cells: number): Form 
   return { w, h, f, x: gx, y: gy, z: gz, u: blur(u, w, h, r), v: blur(v, w, h, r) };
 }
 
+/** A thing turned on a lathe, such as a bottle: where its axis is, and how thick it is and how fast that changes at every step along it. */
+interface Lathe { axis: number; r: Float32Array; d: Float32Array }
+function lathe(body: Float32Array, w: number, h: number, upright: boolean): Lathe {
+  const [n, m] = upright ? [h, w] : [w, h];
+  const full = upright ? (i: number, j: number) => body[i * w + j] : (i: number, j: number) => body[j * w + i];
+  // The widest stretch of each slice leaves handles and spouts aside; its middle is on the axis in most of them.
+  const slices: { mid: number; wide: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    let [wide, from, mid] = [0, -1, 0];
+    for (let j = 0; j <= m; j++) {
+      if (j < m && full(i, j) > 0.5) { if (from < 0) from = j; } else if (from >= 0) { if (j - from > wide) { wide = j - from; mid = (from + j) / 2; } from = -1; }
+    }
+    if (wide) slices.push({ mid, wide });
+  }
+  slices.sort((a, b) => a.mid - b.mid);
+  let half = slices.reduce((t, q) => t + q.wide, 0) / 2;
+  const axis = slices.find((q) => (half -= q.wide) <= 0)?.mid ?? m / 2;
+  const c = Math.min(m - 1, Math.floor(axis));
+  const r = new Float32Array(n);
+  const handles = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (full(i, c) < 0.5) continue;
+    // Adding up the cover of every pixel gives the edge finer than a pixel.
+    let [left, right, a, b] = [axis - c, c + 1 - axis, c - 1, c + 1];
+    for (; a >= 0 && full(i, a) > 0.02; a--) left += full(i, a);
+    for (; b < m && full(i, b) > 0.02; b++) right += full(i, b);
+    r[i] = Math.max(0.5, Math.min(left, right));
+    for (; a >= 0 && !handles[i]; a--) if (full(i, a) > 0.5) handles[i] = 1;
+    for (; b < m && !handles[i]; b++) if (full(i, b) > 0.5) handles[i] = 1;
+  }
+  // Where two handles join the body it would seem to have a collar.
+  const reach = Math.round(n * 0.07);
+  if (reach && handles.includes(1)) {
+    const over = (from: Float32Array, pick: (...v: number[]) => number) => from.map((_, i) => pick(...from.subarray(Math.max(0, i - reach), i + reach + 1)));
+    const plain = over(over(r, Math.min), Math.max);
+    for (let i = 0; i < n; i++) if (handles[i]) for (const step of [-1, 1]) for (let j = i + step; j >= 0 && j < n && !handles[j] && plain[j] && r[j] > plain[j] * 1.05; j += step) r[j] = plain[j];
+  }
+  const even = blur(r, n, 1, Math.max(1, Math.round(n * 0.006)));
+  const d = Float32Array.from(r, (_, i) => Math.max(-1.6, Math.min(1.6, (even[Math.min(n - 1, i + 1)] - even[Math.max(0, i - 1)]) / 2)));
+  return { axis, r, d };
+}
+
 // ---- light ----------------------------------------------------------------------------------
 
 const unit = (x: number, y: number, z: number): RGB => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
@@ -371,6 +413,8 @@ const ramp = (a: number, b: number, x: number): number => { let t = (x - a) / (b
 const ROOM = Float32Array.from({ length: FINE + 1 }, (_, i) => { const y = (i / FINE) * 2 - 1; return 0.2 + 0.95 * ramp(0.12, -0.32, y) * (1 - 0.55 * ramp(-0.5, -0.95, y)) + 0.35 * ramp(0.35, 0.8, y); });
 
 export interface ReliefOptions {
+  /** round about an axis that is upright (y) or lies along the picture (x) */
+  turned?: 'x' | 'y';
   /** width of the gaps between the pieces of a drawing that close to dark seams, as a share of its size */
   seam?: number;
 }
@@ -510,7 +554,7 @@ interface Texture {
  * Paints volume, light and texture over flat colours, in small steps so that a long picture never blocks the page.
  * Returns new pixels of the same size.
  */
-export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, parts: Part[], { seam = 0.02 }: ReliefOptions = {}): Generator<void, Uint8ClampedArray<ArrayBuffer>> {
+export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, parts: Part[], { seam = 0.02, turned }: ReliefOptions = {}): Generator<void, Uint8ClampedArray<ArrayBuffer>> {
   const n = w * h;
   const size = Math.max(w, h);
   const full = new Float32Array(n);
@@ -547,6 +591,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
   const fine = blur(solid, w, h, Math.max(1, Math.round(size * 0.005)));
   yield;
   const bevel = size * 0.006;
+  const spun = turned && lathe(body, w, h, turned === 'y');
 
   const px = size / 100;
   const looks: Texture[] = [];
@@ -612,6 +657,16 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
       if (t.thick < 9) {
         const keep = 1 - (t.thick <= 0 ? 1 : ramp(t.thick * 0.35, t.thick, high)) * 0.9;
         nx *= keep; ny *= keep;
+      }
+      if (spun) {
+        const [i0, j0] = turned === 'y' ? [y, x] : [x, y];
+        const side = (j0 + 0.5 - spun.axis) / (spun.r[i0] || 1);
+        if (spun.r[i0] && side > -1 && side < 1) {
+          const slope = -spun.d[i0];
+          const long = Math.sqrt(1 + slope * slope);
+          [nx, ny] = turned === 'y' ? [side / long, slope / long] : [slope / long, side / long];
+          nz = Math.sqrt(1 - side * side) / long;
+        }
       }
       nx += ((x ? fine[i - 1] : 0) - (x < w - 1 ? fine[i + 1] : 0)) * bevel;
       ny += ((y ? fine[i - w] : 0) - (y < h - 1 ? fine[i + w] : 0)) * bevel;
@@ -822,7 +877,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
         const shine = half > 0 ? t.shine[Math.min(FINE, Math.round(half * FINE))] : 0;
         const e = 1 - nz;
         const back = e * e * e * (0.05 + 0.11 * Math.max(0, nx * 0.8 + ny * 0.3));
-        const seen = t.mirror ? ROOM[Math.max(0, Math.min(FINE, Math.round((ny + 1) * 0.5 * FINE)))] * t.mirror : 0;
+        const seen = t.mirror ? ROOM[Math.max(0, Math.min(FINE, Math.round(((turned === 'y' ? nx * 0.85 + ny * 0.5 : ny) + 1) * 0.5 * FINE)))] * t.mirror : 0;
         R = r * (shade + seen * 0.85 + shine * 0.3 + back * 1.5) + seen * 0.3 + shine * 0.7 + back * 0.8;
         G = gr * (shade + seen * 0.85 + shine * 0.3 + back * 1.5) + seen * 0.3 + shine * 0.7 + back * 0.9;
         B = b * (shade + seen * 0.85 + shine * 0.3 + back * 1.5) + seen * 0.3 + shine * 0.7 + back * 1.1;

@@ -317,7 +317,7 @@ export function* renderSteps(art: Art, look: Look, side: number): Generator<void
   const { plain, layer, parts, glow } = flatten(art, look, k, pad);
   yield;
   const out = board(plain.width, plain.height);
-  if (layer) out.putImageData(new ImageData(yield* reliefSteps(layer, parts, { seam: seamOf(art, look) }), layer.w, layer.h), 0, 0);
+  if (layer) out.putImageData(new ImageData(yield* reliefSteps(layer, parts, { seam: seamOf(art, look), turned: look.turned }), layer.w, layer.h), 0, 0);
   else out.drawImage(plain, 0, 0);
   if (glow) {
     out.globalCompositeOperation = 'destination-over';

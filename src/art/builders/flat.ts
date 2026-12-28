@@ -133,14 +133,6 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t, scene, rail = 0.15,
     body(m * 0.02);
     s.push(['k', rect(m * 0.07, m * 0.07, W - m * 0.14, H - m * 0.14), m * 0.022, 'shade'], ...range(7).map((i): Shape => ['k', `M${W * 0.05} ${H * (0.2 + i * 0.1)}Q${W * 0.27} ${H * (0.05 + i * 0.13)} ${W * 0.5} ${H * (0.2 + i * 0.1)}T${W * 0.95} ${H * (0.2 + i * 0.1)}`, m * 0.007, 'shade']), inlay(ellipse(W * 0.5, H * 0.5, m * 0.26, m * 0.34), 'tint'), on(FACE(W * 0.5, H * 0.56, m * 0.17), 'shade'));
     if (t) { const size = Math.min(m * 0.28, (W * 0.24) / (0.6 * String(t).length)); s.push(['t', String(t), W * 0.17, H * 0.5 + size * 0.35, size, 'cut'], ['t', String(t), W * 0.83, H * 0.5 + size * 0.35, size, 'cut']); }
-  } else if (style === 'stamp') {
-    const r = m * 0.035;
-    const nx = Math.round(W / (r * 3));
-    const ny = Math.round(H / (r * 3));
-    body();
-    range(nx + 1).forEach((i) => s.push(['c', circle((i * W) / nx, 0, r), 1], ['c', circle((i * W) / nx, H, r), 1]));
-    range(ny + 1).forEach((i) => s.push(['c', circle(0, (i * H) / ny, r), 1], ['c', circle(W, (i * H) / ny, r), 1]));
-    s.push(inlay(rect(m * 0.12, m * 0.12, W - m * 0.24, H - m * 0.24), 'print'), inlay(FACE(W * 0.5, H * 0.58, m * 0.22), 'tint'));
   } else if (style === 'book') {
     body(m * 0.02);
     s.push(['k', line(W * 0.08, 0, W * 0.08, H), m * 0.015], ['k', line(W * 0.24, H * 0.24, W * 0.84, H * 0.24), m * 0.05, 'gold'], ['k', line(W * 0.24, H * 0.34, W * 0.7, H * 0.34), m * 0.05, 'gold'], ['k', line(W * 0.24, H * 0.84, W * 0.55, H * 0.84), m * 0.025, 'gold']);
@@ -431,7 +423,7 @@ const PROFILES: Record<string, Pt[]> = {
 };
 /** Heights between which a glass is filled, and with what thickness of glass around it. */
 const FILLED: Record<string, [number, number, number]> = { tumbler: [0.14, 0.93, 0.1], wineglass: [0.24, 0.53, 0.08], flute: [0.1, 0.65, 0.12], cocktail: [0.09, 0.49, 0.045] };
-export const vessel = ({ w = 75, h = 300, style = 'wine', label = true }: P): Art => {
+export const glassware = ({ w = 75, h = 300, style = 'wine', label = true }: P): Art => {
   const k = 1000 / Math.max(w, h);
   const W = w * k;
   const H = h * k;
@@ -465,7 +457,7 @@ export const court = ({ type = 'football', w, h }: P): Art => {
   const H = b * k;
   const s: Shape[] = [];
   const q = Math.max(3, Math.min(W, H) * 0.014);
-  const K = (d: string, f = 1): void => void s.push(['k', d, q * f, 'line']);
+  const K = (d: string, f = 1, tone = 'line'): void => void s.push(['k', d, q * f, tone]);
   const box = (x: number, y: number, c: number, e: number) => rect(x * k, y * k, c * k, e * k);
   if (type === 'track' || type === 'icerink') s.push(['p', rect(0, 0, W, H, type === 'icerink' ? 8.5 * k : H / 2)]);
   else if (type === 'sumo') s.push(['p', circle(W / 2, H / 2, W / 2)]);
@@ -477,7 +469,7 @@ export const court = ({ type = 'football', w, h }: P): Art => {
   else if (type === 'badminton') { const f = 1.98; K(line(mid, 0, mid, H), 1.6); for (const x of [mid - f * k, mid + f * k]) K(line(x, 0, x, H)); K(line(0, 0.46 * k, W, 0.46 * k)); K(line(0, (b - 0.46) * k, W, (b - 0.46) * k)); K(line(0, H / 2, mid - f * k, H / 2)); K(line(mid + f * k, H / 2, W, H / 2)); }
   else if (type === 'volleyball') { K(line(mid, 0, mid, H), 1.6); for (const x of [mid - 3 * k, mid + 3 * k]) K(line(x, 0, x, H)); }
   else if (type === 'gridiron') { const e = 9.144 * k; range(11).forEach((i) => K(line(e + (i * (W - 2 * e)) / 10, 0, e + (i * (W - 2 * e)) / 10, H))); s.push(inlay(rect(0, 0, e, H), 'endzone', 0.8), inlay(rect(W - e, 0, e, H), 'endzone', 0.8)); }
-  else if (type === 'icerink') { K(line(mid, 0, mid, H), 1.6); for (const x of [mid - 7.5 * k, mid + 7.5 * k, 4 * k, W - 4 * k]) K(line(x, 0, x, H)); K(circle(mid, H / 2, 4.5 * k)); for (const x of [10, a - 10]) for (const y of [b / 2 - 7, b / 2 + 7]) K(circle(x * k, y * k, 4.5 * k), 0.8); }
+  else if (type === 'icerink') { K(line(mid, 0, mid, H), 1.6); for (const x of [mid - 7.5 * k, mid + 7.5 * k]) K(line(x, 0, x, H), 1.6, 'blueline'); for (const x of [4 * k, W - 4 * k]) K(line(x, 0, x, H), 0.7); K(circle(mid, H / 2, 4.5 * k), 0.8, 'blueline'); for (const x of [10, a - 10]) for (const y of [b / 2 - 7, b / 2 + 7]) K(circle(x * k, y * k, 4.5 * k), 0.8); }
   else if (type === 'pool') { range(9).forEach((i) => K(line(0, ((i + 1) * H) / 10, W, ((i + 1) * H) / 10), 0.8)); }
   else if (type === 'tabletennis') { K(line(mid, 0, mid, H), 1.8); K(line(0, H / 2, W, H / 2), 0.7); }
   else if (type === 'cricketpitch') { for (const x of [1.22, a - 1.22]) K(line(x * k, 0, x * k, H), 0.9); s.push(...[0.9, a - 0.9].map((x): Shape => inlay(rect(x * k - 3, H / 2 - 0.114 * k, 6, 0.228 * k), 'dark'))); }

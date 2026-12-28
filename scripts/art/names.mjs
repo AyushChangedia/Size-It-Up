@@ -228,7 +228,6 @@ export const names = {
   seagrass: 'ground 0',
   'f1-car': 'tyre 0 1',
   nest: 'tint 26-29',
-  'mushroom-cloud': 'glow lines, dust 1-4',
   wheel: 'rim 1-11',
   // life of long ago
   allosaurus: 'far 0',
@@ -267,10 +266,8 @@ export const names = {
   flask: 'liquid 1, bubble 2-4',
   'glass-slide': 'specimen 6, nucleus 7-9, ink 2-4',
   microscope: 'dark 0 3 4',
-  haemoglobin: 'beta 6 12, heme 4 10 16 22, iron 5 11 17 23',
   cas9: 'dna1 2, dna2 3, rung 4-15, tint 1',
   'atp-synthase': 'beta 1 3, stalk2 4 5, rotor 6',
-  'dna-spool': 'dna1 5-19',
   kinesin: 'foot 0 1 8 9',
   insulin: 'strand 45-83',
   spore: 'dark 2-5',

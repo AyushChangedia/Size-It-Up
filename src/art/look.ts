@@ -116,6 +116,8 @@ export interface Look {
   globe?: boolean;
   /** every disc in the drawing is a ball of its own */
   balls?: boolean;
+  /** round about an axis, like a bottle (y = upright) or a pencil (x = lying) */
+  turned?: 'x' | 'y';
 }
 
 export const rgb = (hex: string): RGB => { const n = Number.parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -185,6 +187,13 @@ function extend(look: Look, text: string): Look {
       case 'hard': out.soft = false; break;
       case 'balls': out.balls = true; break;
       case 'globe': out.globe = true; break;
+      case 'turned': {
+        const way = words.shift();
+        if (way === 'none') delete out.turned;
+        else if (way === 'x' || way === 'y') out.turned = way;
+        else throw new Error(`"${clause}" needs x, y or none`);
+        break;
+      }
       default:
         if (!head.endsWith(':')) throw new Error(`"${head}" in "${clause}" is not understood`);
         out.tones[head.slice(0, -1)] = surface(words, clause);

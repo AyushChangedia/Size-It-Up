@@ -167,7 +167,6 @@ export const leaf = ({ a = 0.35, style = 'leaf' }: P): Art => {
   const H = Math.max(24, a * W);
   const y = H / 2;
   const s: Shape[] = [];
-  if (style === 'pad') { s.push(['p', circle(500, 500, 500)], ['c', poly([[500, 500], [960, 440], [960, 560]]), 1], ...range(14).map((i): Shape => { const t = 0.35 + (i / 13) * 5.6; return ['k', line(500, 500, 500 + 440 * Math.cos(t), 500 + 440 * Math.sin(t)), 8]; }), ['k', circle(500, 500, 468), 10]); return { w: 1000, h: 1000, s, m: ['x', 0, 1] }; }
   s.push(['p', `M0 ${y}H${W * 0.12}Q${W * 0.3} ${-H * 0.06} ${W * 0.62} ${H * 0.04}Q${W * 0.88} ${H * 0.16} ${W} ${y}Q${W * 0.88} ${H * 0.84} ${W * 0.62} ${H * 0.96}Q${W * 0.3} ${H * 1.06} ${W * 0.12} ${y}z`], ['s', line(Math.max(5, H * 0.05) / 2, y, W * 0.16, y), Math.max(5, H * 0.05), 1, style === 'feather' ? 'bone' : 'stem'], ['k', line(W * 0.13, y, W * 0.96, y), Math.max(4, H * 0.03), style === 'feather' ? 'bone' : 'tint']);
   range(style === 'feather' ? 26 : 8).forEach((i, _, q) => { const x = W * (0.18 + (0.72 * i) / q.length); const l = style === 'feather' ? 0.05 : 0.1; s.push(['k', `${line(x, y, x + W * l, H * 0.08)}${line(x, y, x + W * l, H * 0.92)}`, style === 'feather' ? 2 : Math.max(3, H * 0.012), ...(style === 'feather' ? [] : ['tint'])] as Shape); });
   return { w: W, h: H, s, m: ['x', 0, 1] };

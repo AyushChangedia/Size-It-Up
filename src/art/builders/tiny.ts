@@ -236,7 +236,7 @@ export const life = ({ style = 'amoeba', a = 0.5 }: P, id: string): Art => {
   } else if (style === 'pine') {
     // Two bags of air on both sides of the grain
     for (const x of [0.2, 0.8]) { s.push(['p', ellipse(W * x, H * 0.6, W * 0.2, H * 0.4)], ...range(26).map((i): Shape => { const t = i * GOLDEN; const q = Math.sqrt((i + 0.5) / 26) * 0.88; return inlay(circle(W * x + W * 0.2 * q * Math.cos(t), H * 0.6 + H * 0.4 * q * Math.sin(t), 13), 'shade', 0.55); })); }
-    s.push(['k', ellipse(500, H * 0.42, W * 0.27, H * 0.42), 14], on(ellipse(500, H * 0.42, W * 0.27, H * 0.42), 'body'), ['k', smooth(P([[0.34, 0.52], [0.5, 0.62], [0.66, 0.52]]), false), 12, 'shade']);
+    s.push(['k', ellipse(500, H * 0.42, W * 0.27, H * 0.42), 14], on(ellipse(500, H * 0.42, W * 0.27, H * 0.42), 'body'));
   } else if (style === 'dumbbell') s.push(['p', blob([[0, 0.5], [0.05, 0.16], [0.2, 0], [0.36, 0.06], [0.5, 0.15], [0.64, 0.06], [0.8, 0], [0.95, 0.16], [1, 0.5], [0.95, 0.84], [0.8, 1], [0.64, 0.94], [0.5, 0.85], [0.36, 0.94], [0.2, 1], [0.05, 0.84]])], ...[0.3, 0.5, 0.7].map((y): Shape => ['k', smooth(P([[0.16, y], [0.5, 0.5 + (y - 0.5) * 0.7], [0.84, y]]), false), 20, 'shade']), inlay(ellipse(500, H / 2, 34, 48), 'shade'));
   else if (style === 'dust-seed') {
     const half = (x: number) => H * (0.12 + 0.38 * Math.sin(Math.PI * x) ** 1.4);
