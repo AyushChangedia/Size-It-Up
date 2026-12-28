@@ -1,11 +1,5 @@
 // Things from home, shop and street, drawn in centimetres (small ones in millimetres) with every material as a piece of its own.
-import { as, dot, ell, f, k, l, p, pk, pl, range } from './pen.mjs';
-
-const box = (x, y, w, h, r = 0) => (r ? p(`M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`) : p(`M${x} ${y}h${w}v${h}h${-w}z`));
-const line = (x1, y1, x2, y2, w) => l(`${x1},${y1}! ${x2},${y2}!`, w);
-const cut = (x1, y1, x2, y2, w) => k(`${x1},${y1}! ${x2},${y2}!`, w);
-const see = (shape, alpha) => ({ ...shape, alpha });
-const rad = (a) => (a * Math.PI) / 180;
+import { as, box, cut, dot, ell, f, k, l, line, p, pk, pl, rad, range, see } from './pen.mjs';
 
 /** One of the sixteen feathers of a shuttlecock, seen from the side under an angle to the viewer (millimetres). */
 const feather = (a) => {

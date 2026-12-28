@@ -44,7 +44,7 @@ export const tube = (pts) => {
 };
 
 /** A limb on the near side: a groove around it sets it off from the body. */
-export const near = (shape, w = 1.6) => { const all = [shape].flat(3); return [...all.map(({ tone, ...one }) => ({ ...one, kind: 'k', stroke: w })), ...all]; };
+export const near = (shape, w = 1.6) => { const all = [shape].flat(3); return [...all.map(({ tone, ...one }) => ({ ...one, kind: 'k', stroke: (one.stroke ?? 0) + w })), ...all]; };
 /** Whatever lies on the far side, in the shade. */
 export const far = (...shapes) => as('far', ...shapes);
 /** A tapering tube with a round end. */
@@ -75,6 +75,15 @@ export const curls = (pts, r) => {
 };
 /** A steady stand-in for chance: always the same number from 0 to 1 for the same i. */
 export const chance = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+
+/** Rectangle from its upper left corner, corners rounded by r. */
+export const box = (x, y, w, h, r = 0) => (r ? p(`M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`) : p(`M${x} ${y}h${w}v${h}h${-w}z`));
+/** Straight drawn line and straight cut line from point to point. */
+export const line = (x1, y1, x2, y2, w) => l(`${x1},${y1}! ${x2},${y2}!`, w);
+export const cut = (x1, y1, x2, y2, w) => k(`${x1},${y1}! ${x2},${y2}!`, w);
+/** A see-through piece. */
+export const see = (shape, alpha) => ({ ...shape, alpha });
+export const rad = (a) => (a * Math.PI) / 180;
 
 // Buildings are entered in real metres from the ground up, so their proportions are true.
 /** Symmetric tower: list of [half-width, height] from the ground up, straight edges. */

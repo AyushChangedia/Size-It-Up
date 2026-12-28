@@ -8,7 +8,6 @@ seated-king G:throne-king
 seated-figure G:throne-king {"sub":[-1,-2,-3]}
 ant G:ant {"rot":90,"m":["x",0.05,0.81]}
 armadillo G:armadillo
-bat G:bat
 bee G:bee
 camel G:camel
 caterpillar G:caterpillar
@@ -17,17 +16,12 @@ rooster G:rooster
 cow2 H:animal-cow {"flip":true}
 pig G:pig
 crab P:crab
-cricket G:cricket
-dimetrodon G:dimetrodon
 diplodocus G:diplodocus
 
 dove G:dove
-dragonfly G:dragonfly {"rot":-45}
-duck G:duck
 earthworm G:earth-worm
 earwig G:earwig {"rot":-45}
 finch G:finch
-flamingo G:flamingo
 flatfish G:flatfish
 fly G:fly {"rot":90}
 frog G:frog
@@ -40,7 +34,6 @@ heron G:heron
 hummingbird G:hummingbird
 ibis G:ibis
 kangaroo G:kangaroo
-kiwi G:kiwi-bird
 koala G:koala
 spider G:long-legged-spider
 spider2 G:spider-alt
@@ -60,7 +53,6 @@ rattlesnake G:rattlesnake
 raven G:raven
 
 scallop G:scallop
-scarab G:scarab-beetle {"rot":90}
 scorpion G:scorpion
 starfish G:sea-star
 sea-turtle G:sea-turtle
@@ -77,7 +69,6 @@ tapir G:tapir
 tortoise G:tortoise
 turtle G:turtle {"rot":90}
 toucan G:toucan
-tropical-fish G:tropical-fish
 clownfish G:clownfish
 anglerfish G:angler-fish
 raptor G:velociraptor
@@ -99,27 +90,17 @@ mosquito H:mosquito
 shark M:shark
 otter F:otter
 
-spoon P:spoon {"rot":45}
-teaspoon G:spoon {"rot":-45}
-fork P:fork {"rot":45}
-table-knife P:table-knife {"rot":45}
-chefs-knife P:chefs-knife {"rot":45}
 pocket-knife G:swiss-army-knife
 pencil P:pencil {"rot":-45}
 fountain-pen G:fountain-pen {"rot":-45}
 paintbrush G:paint-brush {"rot":-45}
 eraser F:eraser
-key P:key {"rot":-45}
 old-key G:skeleton-key {"rot":-45}
 usb-stick G:usb-key {"rot":45}
 remote G:tv-remote {"rot":45}
 rotary-phone G:rotary-phone
 chair G:wooden-chair
-office-chair G:office-chair
-rocking-chair G:rocking-chair
 director-chair G:director-chair
-armchair P:club-chair
-table G:table
 picnic-table P:picnic-table
 bed P:bed
 bunk-bed T:bunk-beds
@@ -131,7 +112,6 @@ detergent P:detergent-bottle
 pill-bottle P:pill-bottle
 baby-bottle G:baby-bottle {"rot":45}
 school-bag G:school-bag
-backpack G:backpack
 shopping-bag G:shopping-bag
 gym-bag G:gym-bag
 paper-bag G:paper-bag-folded
@@ -140,17 +120,13 @@ pocket-watch G:pocket-watch
 wristwatch P:analog-watch
 scissors P:open-scissors
 sledgehammer G:thor-hammer {"rot":-45}
-axe P:axe {"rot":45}
 pickaxe P:pick-hammer {"rot":-45}
 monkey-wrench G:monkey-wrench {"rot":-45}
-screwdriver F:screwdriver {"rot":45}
 handsaw G:crosscut-saw {"rot":45}
 ladder P:ladder
 stepladder P:step-ladder
 broom F:broom {"rot":45}
-umbrella F:umbrella
 beach-umbrella P:beach-umbrella-in-ground
-glasses F:glasses
 goggles G:protection-glasses
 glasses-3d G:3d-glasses
 floor-lamp P:floor-lamp
@@ -163,22 +139,15 @@ trophy G:trophy-cup
 mug P:coffee-mug
 paper-cup T:hot-drink-cup
 drink-cup T:drink-cup
-bowl P:noodle-bowl
-pot P:pot
 coffee-pot G:coffee-pot
 moka-pot G:moka-pot
 teapot P:teapot
-toaster G:toaster
-fridge G:fridge
-toothbrush P:toothbrush {"rot":45}
 comb P:comb {"rot":45}
 razor-blade G:razor-blade {"rot":28}
 straight-razor G:razor
 needle P:needle {"rot":-45}
-button P:button
 sofa P:couch
 bathtub F:bathtub
-toilet P:sitting-tank-toilet
 book P:book
 open-book P:open-book
 alarm-clock G:alarm-clock
@@ -195,15 +164,12 @@ rubber-stamp F:stamp
 diamond-ring G:diamond-ring
 ring G:ring
 life-ring P:life-ring
-corkscrew G:corkscrew {"rot":-45}
-whisk G:whisk {"rot":-45}
 ladle G:ladle {"rot":-45}
 pizza-cutter G:pizza-cutter {"rot":-45}
 
 cigarette P:cigarette
 smoking-pipe P:bent-tobacco-pipe
 dice F:dice-six
-chess-king F:chess-king
 chess-queen F:chess-queen
 chess-rook F:chess-rook
 chess-bishop F:chess-bishop
@@ -212,40 +178,23 @@ chess-pawn F:chess-pawn
 playing-card G:card-ace-spades
 puzzle-piece P:puzzle-piece
 yarn G:yarn
-safety-pin G:safety-pin {"rot":45}
 bowling-pin P:bowling-pin
 pushpin G:pin {"rot":45}
 map-pin P:pin
-fish-hook P:hook
 hand-mirror G:mirror-mirror
-rolling-suitcase G:rolling-suitcase
 suitcase P:suitcase
 wallet F:wallet
 anvil G:anvil
 barrel G:barrel
 crown G:crown
-electric-guitar G:guitar {"rot":45}
 guitar-pick M:guitar-pick
 violin G:violin {"rot":45}
 cello G:violin {"rot":315}
-trumpet M:trumpet
-trombone G:trombone {"rot":-45}
-saxophone G:saxophone
 flute G:flute {"rot":45}
-harp G:harp
-drum G:drum
 drum-kit G:drum-kit
-tuba G:tuba
-accordion G:accordion
 xylophone G:xylophone
-banjo G:banjo {"rot":45}
-grand-piano G:grand-piano
 piano-keys P:piano-keys
-tennis-racket P:racket {"rot":45}
-badminton-racket P:badminton-racket {"rot":45}
-baseball-bat G:baseball-bat {"rot":45}
 
-skateboard M:skateboard
 surfboard G:surf-board {"rot":45}
 ice-skate P:ice-skate
 roller-skate G:roller-skate
@@ -254,7 +203,6 @@ motorbike-helmet G:full-motorcycle-helmet
 hard-hat F:helmet-safety
 top-hat G:top-hat
 cowboy-hat G:western-hat
-sneaker M:shoe-sneaker
 shoe P:shoe
 heel M:shoe-heel
 tshirt G:t-shirt
@@ -265,15 +213,12 @@ hockey-stick P:field-hockey-stick {"rot":-45}
 dart G:dart {"rot":45}
 arrow P:archery-arrow {"rot":45}
 bow P:archery-bow {"rot":45}
-banana P:banana {"rot":307}
-apple P:apple
 pineapple M:fruit-pineapple
 watermelon G:watermelon
 carrot G:carrot {"rot":-45}
 corn P:corn-cob
 pumpkin P:pumpkin
 egg P:egg
-bread P:loaf-of-bread
 baguette T:bread {"rot":45}
 bread-slice P:slice-of-pan-bread
 pizza G:full-pizza
@@ -290,9 +235,7 @@ croissant G:croissant
 pretzel G:pretzel
 cheese P:cheese-wedge
 cherry M:fruit-cherries
-pear G:pear
 tomato G:tomato
-garlic G:garlic
 aubergine G:aubergine
 chilli G:chili-pepper {"rot":45}
 broccoli G:broccoli
@@ -326,10 +269,8 @@ printer M:printer
 vr-headset F:vr-cardboard
 cassette G:audio-cassette
 floppy P:three-point-five-inch-floppy-disk
-light-bulb G:light-bulb
 plug P:plug
 car-battery P:car-battery
-washing-machine G:washing-machine
 vacuum P:canister-vacuum-cleaner
 robot-vacuum M:robot-vacuum
 clothes-iron M:iron
@@ -360,11 +301,8 @@ satellite F:satellite {"rot":45}
 
 teddy M:teddy-bear
 kite G:kite {"rot":-45}
-rubber-duck G:plastic-duck
 spinning-top G:spinning-top {"rot":45}
 toy-brick M:toy-brick
-slide P:slide
-seesaw M:seesaw
 swing P:swing
 basketball-hoop G:basketball-basket
 basketball P:basketball
@@ -375,7 +313,6 @@ volleyball F:volleyball
 golf-ball F:golf-ball-tee
 baseball P:baseball
 rugby-ball M:rugby {"rot":45}
-bowling-ball P:bowling-ball
 golf-flag G:golf-flag
 curling-stone P:curling-stone
 golf-cart P:golf-cart
@@ -383,7 +320,6 @@ dumbbell P:dumbbell {"rot":45}
 barbell P:barbell
 traffic-light F:traffic-light
 stop-sign G:stop-sign
-hydrant P:hydrant
 mailbox G:mailbox
 
 
@@ -596,28 +532,23 @@ sundial G:sundial
 wheel G:car-wheel
 tire P:tire
 gear G:gears
-rolling-pin G:dough-roller {"rot":45}
 cleaver G:meat-cleaver {"rot":45}
 gas-pump F:gas-pump
 propane-tank P:propane-tank
 fire-extinguisher F:fire-extinguisher
-hair-dryer M:hair-dryer
 sewing-machine G:sewing-machine
 spinning-wheel G:spinning-wheel
 rake G:rake {"rot":-45}
 shovel F:trowel {"rot":45}
 spade G:spade {"rot":0}
-wheelbarrow G:wheelbarrow
 lawn-mower M:mower
 basket M:basket
-tape-measure M:tape-measure
 flute-glass M:glass-flute
 cocktail-glass G:martini
 beer-mug F:beer-mug-empty
 pint P:pint-glass
 coat-hanger G:hanger
 pillow G:pillow
-plunger G:plunger {"rot":315}
 
 shower G:shower
 `;

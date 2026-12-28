@@ -25,6 +25,9 @@ import { products } from './products.mjs';
 import { aircraft } from './aircraft.mjs';
 import { trees } from './trees.mjs';
 import { mammals } from './mammals.mjs';
+import { winged } from './winged.mjs';
+import { music } from './music.mjs';
+import { goods } from './goods.mjs';
 import { spans } from './spans.mjs';
 import { names } from './names.mjs';
 import { namePieces } from './pieces.mjs';
@@ -158,7 +161,7 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals].flatMap(Object.entries)) {
+for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals, winged, music, goods].flatMap(Object.entries)) {
   const g = normalise(dr.shapes.flat(4), dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;
