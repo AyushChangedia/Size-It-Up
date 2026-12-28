@@ -1,5 +1,5 @@
 // Musical instruments in centimetres, seen from the side they are usually shown from.
-import { as, body, box, cut, dot, ell, f, k, l, line, near, p, pl, rad, range, tube } from './pen.mjs';
+import { as, box, cut, dot, ell, f, k, l, line, near, p, pl, rad, range, tube } from './pen.mjs';
 
 /** Height of a curve given by points [x, y] with rising x. */
 const curve = (table, x) => { const i = Math.max(1, table.findIndex(([a]) => a >= x)); const [[a, b], [c, d]] = [table[i - 1], table[i]]; return b + ((d - b) * (x - a)) / (c - a); };

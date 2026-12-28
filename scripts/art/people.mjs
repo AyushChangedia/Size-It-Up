@@ -1,5 +1,5 @@
 // People in clothes and the parts of the body, in centimetres.
-import { as, body, dot, ell, f, k, l, p, pl, range, tube } from './pen.mjs';
+import { as, body, dot, ell, f, k, l, p, range, tube } from './pen.mjs';
 
 const both = (fn) => [-1, 1].flatMap((s) => fn(s));
 const flip = (pts, s) => pts.trim().split(/\s+/).map((q) => { const [x, y] = q.split(','); return `${s * Number(x)},${y}`; }).join(' ');

@@ -1,6 +1,6 @@
 // Invertebrates, prehistoric animals and human bodies in straight poses, so the measured stretch runs
 // along one side of the drawing. Named spans leave out what a measurement leaves out, such as claws.
-import { as, F, body, c, dot, ell, f, k, l, p, pc, pk, range, tube } from './pen.mjs';
+import { as, F, body, c, dot, ell, f, k, l, p, range, tube } from './pen.mjs';
 
 const x = (a, b) => ['x', a, b];
 const y = (a, b) => ['y', a, b];

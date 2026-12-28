@@ -1,5 +1,5 @@
 import earth from '../earth.json';
-import { band, circle, ellipse, fit, line, ngon, poly, rect, seeded, smooth, translate, type Pt } from '../path';
+import { circle, ellipse, fit, line, ngon, poly, rect, seeded, smooth, translate, type Pt } from '../path';
 import { place, spotOn, weather, wisp } from '../sky';
 import type { Art, Shape } from '../types';
 
@@ -134,7 +134,6 @@ export const star = ({ style = 'plain', glow = 1.22 }: P): Art => {
   const s: Shape[] = [['g', c, c, c, [[0.6, 0.42], [0.8, 0.16], [1, 0]]], ['p', circle(c, c, 500)]];
   if (style === 'sun') s.push(...[[0.8, 0.78, 20], [0.86, 0.83, 11], [1.25, 1.2, 17], [1.31, 1.17, 9]].flatMap(([x, y, q]): Shape[] => [inlay(circle(c * x, c * y, q * 1.7), 'spot', 0.35), inlay(circle(c * x, c * y, q), 'spot', 0.8)]));
   else if (style === 'neutron') s.push(['s', `M${c} 17V${c - 505}M${c} ${c + 505}V${W - 17}`, 34, 0.7]);
-  else if (style === 'brown') for (const y of [-0.5, -0.12, 0.3, 0.62]) s.push(['c', band(c, c, 500, y, y + 0.13), 0.35]);
   const a = (c - 500) / W;
   return { w: W, h: W, s, m: ['x', a, 1 - a] };
 };
@@ -186,9 +185,28 @@ export const crater = ({ style = 'simple' }: P, id: string): Art => {
   const rough = (q: number, k: number, n = 26, x = 500, y = 500): Pt[] => { const a = range(4).map(() => r() * 6.283); return range(n).map((i): Pt => { const t = (i / n) * 6.2832; const z = q * (1 + k * (0.5 * Math.sin(2 * t + a[0]) + 0.35 * Math.sin(5 * t + a[1]) + 0.35 * Math.sin(9 * t + a[2]) + 0.3 * (r() - 0.5))); return [x + z * Math.cos(t), y + z * Math.sin(t)]; }); };
   const ring = (outer: string, inner: string) => outer + inner;
   const s: Shape[] = [['p', smooth(fit(rough(480, 0.05), 1000, 1000))]];
-  range(34).forEach((i) => { const t = (i / 34) * 6.283 + r() * 0.12; const [a, b] = [360, 400 + r() * 96]; const w = 0.03 + r() * 0.05; s.push(inlay(poly([[500 + a * Math.cos(t - w), 500 + a * Math.sin(t - w)], [500 + b * Math.cos(t), 500 + b * Math.sin(t)], [500 + a * Math.cos(t + w), 500 + a * Math.sin(t + w)]]), 'ray', 0.3)); });
   const rim = fit(rough(350, 0.018, 40), 700, 700).map(([x, y]): Pt => [x + 150, y + 150]);
   const inner = (k: number, dx = 0) => rim.map(([x, y], i): Pt => { const z = k * (1 + (k < 0.99 ? 0.012 * Math.sin(i * 1.1 + k * 40) : 0)); return [500 + (x - 500) * z + dx, 500 + (y - 500) * z + dx]; });
+  const result = (): Art => ({ w: 1000, h: 1000, s, m: ['x', 0.15, 0.85] });
+  // The sun stands at the top left: that wall hides from it, the opposite one shines.
+  const crescent = (k: number, dx: number, tone: string, alpha: number) => s.push(['c', ring(smooth(inner(k)), smooth(inner(k * 0.97, dx).reverse())), alpha, tone]);
+  if (style !== 'simple' && style !== 'complex') {
+    // Worn down for millions of years: rings of low wooded hills are all that is left.
+    const ridge = (k: number, q = 1) => { [13, 26].forEach((dx) => { crescent(k * 1.05, dx, '#ffffff', 0.12 * q); crescent(k * 1.05, -dx, '#000000', 0.15 * q); crescent(k * 0.97, dx, '#000000', 0.15 * q); crescent(k * 0.97, -dx, '#ffffff', 0.1 * q); }); };
+    const wavy = (z: number, k: number, back = false) => { const p = rough(z, k, 44); return smooth(back ? p.reverse() : p); };
+    if (style === 'coast') s.push(inlay(`${smooth(range(15).map((i): Pt => [i * 72 - 4, 470 + 26 * Math.sin(i * 1.3) - i * 5 + r() * 16]), false)}L1010 -10L-10 -10z`, 'lake2'));
+    s.push(['c', ring(wavy(372, 0.05), wavy(style === 'dome' ? 330 : 305, 0.05, true)), style === 'coast' ? 0.12 : 0.75, 'hill2'], inlay(smooth(inner(0.86)), 'floor', style === 'coast' ? 0.12 : 0.7));
+    ridge(1, style === 'coast' ? 0.45 : 1);
+    if (style === 'dome') [0.34, 0.27, 0.2].forEach((k) => { s.push(['c', ring(wavy(350 * k + 10, 0.05), wavy(350 * k - 9, 0.05, true)), 0.8, 'hill2']); ridge(k, 0.8); });
+    if (style === 'lake') {
+      // The lake fills the hollow between the rim and the mountains in the middle; rivers run in and out.
+      s.push(['c', ring(wavy(290, 0.1), wavy(212, 0.12, true)), 1, 'lake2'], ['k', smooth([[508, 770], [530, 850], [505, 930], [520, 1000]], false), 17, 'lake2'], ['k', smooth([[420, 235], [380, 160], [400, 60]], false), 11, 'lake2'], ['k', smooth([[640, 270], [690, 190], [680, 90]], false), 9, 'lake2']);
+      ridge(0.52, 0.8);
+    }
+    if (style === 'coast') range(46).forEach((i) => { const t = 0.12 + (i / 45) * 2.9; s.push(inlay(circle(500 + (300 + r() * 26) * Math.cos(t), 500 + (300 + r() * 26) * Math.sin(t), 3.5 + r() * 4), 'lake2')); });
+    return result();
+  }
+  range(34).forEach((i) => { const t = (i / 34) * 6.283 + r() * 0.12; const [a, b] = [360, 400 + r() * 96]; const w = 0.03 + r() * 0.05; s.push(inlay(poly([[500 + a * Math.cos(t - w), 500 + a * Math.sin(t - w)], [500 + b * Math.cos(t), 500 + b * Math.sin(t)], [500 + a * Math.cos(t + w), 500 + a * Math.sin(t + w)]]), 'ray', 0.3)); });
   // light on the outer slope and shade behind it
   s.push(inlay(smooth(inner(1.09, -10)), '#ffffff', 0.13), inlay(smooth(inner(1.09, 16)), '#000000', 0.16), inlay(smooth(inner(1.02)), 'ray', 0.6));
   s.push(inlay(smooth(rim), 'wall2'));
@@ -197,13 +215,11 @@ export const crater = ({ style = 'simple' }: P, id: string): Art => {
     [0.93, 0.85, 0.78].forEach((k, i) => s.push(inlay(smooth(inner(k)), i % 2 ? 'wall2' : 'floor', 0.55), ['k', smooth(inner(k + 0.01, 3)), 3, 'shade']));
     s.push(inlay(smooth(inner(0.7)), 'floor'));
   } else { s.push(inlay(smooth(inner(0.72)), 'floor', 0.5), inlay(smooth(inner(0.34)), 'floor')); range(30).forEach((i) => { const t = (i / 30) * 6.283 + r() * 0.1; s.push(['k', line(500 + 335 * Math.cos(t), 500 + 335 * Math.sin(t), 500 + (150 + r() * 80) * Math.cos(t + 0.05), 500 + (150 + r() * 80) * Math.sin(t + 0.05)), 4 + r() * 5, 'shade']); }); }
-  // The sun stands at the top left: that wall hides from it, the opposite one shines.
-  const crescent = (k: number, dx: number, tone: string, alpha: number) => s.push(['c', ring(smooth(inner(k)), smooth(inner(k * 0.97, dx).reverse())), alpha, tone]);
   [26, 50, 78, 108].forEach((dx) => crescent(1, dx, '#000000', 0.17));
   [-22, -46, -72].forEach((dx) => crescent(1, dx, '#ffffff', 0.1));
   range(style === 'complex' ? 26 : 12).forEach(() => { const t = r() * 6.283; const d = Math.sqrt(r()) * 460; const z = 3 + r() ** 3 * 17; if (Math.abs(d - 350) > z + 24) s.push(...pit(500 + d * Math.cos(t), 500 + d * Math.sin(t), z)); });
   if (style === 'complex') range(9).forEach((i) => { const t = i * 2.4; const d = 14 * Math.sqrt(i); const [x, y, z] = [500 + d * 1.5 * Math.cos(t), 500 + d * Math.sin(t), 30 - i * 1.6 + r() * 8]; s.push(inlay(poly([[x - z, y + z * 0.7], [x - z * 0.2, y - z * 0.8], [x + z * 0.1, y - z], [x + z * 0.2, y + z * 0.8]]), 'peak'), inlay(poly([[x + z * 0.1, y - z], [x + z * 1.15, y + z * 0.75], [x + z * 0.2, y + z * 0.8]]), '#000000', 0.42)); });
-  return { w: 1000, h: 1000, s, m: ['x', 0.15, 0.85] };
+  return result();
 };
 
 /** Space probes with two long solar wings, metres: `span` across the wings, `panel` their depth, `body` [width, height], `dish` antenna diameter. */

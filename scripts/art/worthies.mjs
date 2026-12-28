@@ -1,7 +1,10 @@
 // Gates, statues and towers in metres, seen straight on; and an ear, a tooth, a thundercloud, a dinosaur and some instruments.
-import { as, box, chance, dot, ell, f, far, k, l, line, mirror, near, p, pc, pk, pl, range, see, tail, tube } from './pen.mjs';
+import { as, box, chance, dot, ell, f, far, k, l, line, mirror, near, p, pc, pk, pl, range, see } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
+
+/** Narrow pointed window: middle x, foot y, width, height. */
+const lancet = (x, y, w, h) => p(`M${x - w / 2} ${y}V${y - h + w}Q${x - w / 2} ${y - h + w * 0.3} ${x} ${y - h}Q${x + w / 2} ${y - h + w * 0.3} ${x + w / 2} ${y - h + w}V${y}z`);
 
 const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 const twins = (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, [-1, 0, 0, 1, 0, 0]) }))]; };
@@ -73,6 +76,24 @@ export const worthies = {
     p('M-13 86.9V8H13V86.9z'), as('base4', slab(13.2, 71.4, 86.9)), shade(...range(8).map((i) => pk(`M-13.2 ${72.6 + i * 1.8}H13.2`, 0.22))), as('dark', ...flatironWindows), as('edge4', ...twins(see(p('M0.9 8H1.9V86.9H0.9z'), 0.5))), ...near(slab(13.4, 70.4, 71.6), 0.3), ...near(slab(13.3, 56.6, 57.2), 0.25), ...near(slab(13.3, 20.2, 20.9), 0.25), ...near(slab(13.6, 9, 10), 0.3),
     ...near(p('M-13.4 8.8L-14.6 4.4V1.4H14.6V4.4L13.4 8.8z'), 0.35), shade(...range(20).map((i) => box(-13 + i * 1.33, 4.8, 0.5, 2.8))), ...near(slab(14.6, 3, 4), 0.25), slab(13.4, 0, 1.6), shade(...range(18).map((i) => box(-12.6 + i * 1.44, 0.4, 0.6, 1))), as('dark', box(-1, 81.6, 2, 5.3), ...twins(box(3, 81.4, 2.2, 5.5), box(6.4, 81.4, 2, 5.5), box(9.6, 81.4, 1.8, 5.5))),
   ] },
+  // ───────── churches ─────────
+  // Salisbury Cathedral from the south: 123 m to the tip of the spire over the crossing, 135 m long.
+  salisbury: { shapes: [
+    as('roof', p('M-60 97V87.5H52V97z'), p('M51.6 109L53 102.5H69L71 109z')), box(-60, 97, 112, 26), box(51.6, 108, 19.4, 15), as('dark', ...range(9).map((i) => lancet(-57 + i * 5.4, 108.6, 2.1, 7.6)), ...range(9).map((i) => lancet(-57 + i * 5.4, 120, 2, 7)), ...[13, 18, 23, 42, 47].flatMap((x) => [lancet(x, 108.6, 2.1, 7.6), lancet(x, 120, 2, 7)]), ...[57, 61.6, 66.2].map((x) => lancet(x, 120, 1.8, 9))),
+    ...range(10).map((i) => near(box(-60.2 + i * 5.4, 106, 1.2, 17), 0.3)).flat(), ...[10, 15.2, 20.4, 40, 45, 50].flatMap((x) => near(box(x, 106, 1.2, 17), 0.3)), ...near(p('M-60 110.4H-9V112H-60z'), 0.3), ...near(p('M9 110.4H52V112H9z'), 0.3),
+    ...near(p('M24.6 123V97L31 87.5L37.4 97V123z'), 0.5), ...near(p('M-10 123V96L0 84.5L10 96V123z'), 0.5), as('dark', ...[-6, 0, 6].flatMap((x) => [lancet(x, 121, 2.4, 9), lancet(x, 109.6, 2.4, 8.4)]), lancet(-2.6, 98.4, 1.8, 6), lancet(2.6, 98.4, 1.8, 6), dot(0, 90, 0.9, false), ...[28.4, 33.6].flatMap((x) => [lancet(x, 121, 2, 9), lancet(x, 109.6, 2, 8.4)]), lancet(31, 98, 2, 5.4)), pk('M-10 111H10', 0.4), pk('M24.6 111H37.4', 0.4),
+    ...near(box(-64, 90, 5.4, 33), 0.4), p('M-64 90L-61.3 80.6L-58.6 90z'), as('dark', lancet(-61.3, 101, 1.6, 6), lancet(-61.3, 112, 1.6, 6)),
+    box(-6.6, 54.8, 13.2, 33), as('dark', ...[-3.9, -1.3, 1.3, 3.9].flatMap((x) => [lancet(x, 66.4, 1.5, 9), lancet(x, 79, 1.5, 9)])), ...near(box(-7, 67.4, 14, 1), 0.3), ...near(box(-7, 80.4, 14, 1), 0.3), ...near(box(-7, 54, 14, 1.4), 0.3), ...twins(p('M4.6 54.6L5.7 45L6.8 54.6z')), p('M-5 54.6L-0.3 1V0H0.3V1L5 54.6z'), shade(pk('M-1.7 54L-0.1 4', 0.3), pk('M1.7 54L0.1 4', 0.3)), ...patch('band5', p('M-3.9 42.4H3.9L3.5 38.6H-3.5z'), p('M-2.1 22.4H2.1L1.8 19.2H-1.8z')),
+  ] },
+  // Ulm Minster from the south: the west tower 161.5 m, the choir towers 86 m, the church 123.6 m long.
+  'ulm-minster': { shapes: [
+    as('roof', p('M26 119.5V108.5H93V119.5z'), p('M100 134L102 118H116L121 134z')), box(26, 119, 68, 42.5), box(98, 133, 22.6, 28.5), p('M119 133L123.6 136V161.5H119z'), as('dark', ...range(8).map((i) => lancet(33 + i * 8, 137, 3, 12)), ...range(8).map((i) => lancet(33 + i * 8, 158, 3.4, 13)), ...[105, 111, 117].map((x) => lancet(x, 158, 2.4, 20))), as('roof', ...near(p('M26 143.4H94V139.4L92 138.6H26z'), 0.5)),
+    ...range(9).flatMap((i) => near([box(28 + i * 8, 134, 1.7, 27.5), p(`M${28 + i * 8} 134.4L${28.85 + i * 8} 128L${29.7 + i * 8} 134.4z`)], 0.35)), ...[101, 107, 113, 119].flatMap((x) => near([box(x, 137, 1.5, 24.5), p(`M${x} 137.4L${x + 0.75} 131L${x + 1.5} 137.4z`)], 0.35)),
+    ...near([box(90, 100, 9.4, 61.5), p('M90.2 100L94.7 75.5L99.2 100z')], 0.6), as('dark', ...[112, 128, 146].flatMap((y) => [lancet(92.8, y, 1.7, 8), lancet(96.6, y, 1.7, 8)])), pk('M90 102H99.4', 0.5), pk('M90 116H99.4', 0.5), pk('M90 132H99.4', 0.5),
+    ...near([p('M0 161.5V118H1.6V92H25.4V118H27V161.5z')], 0.7), as('dark', lancet(13.5, 159, 7, 18), ...[7.2, 13.5, 19.8].flatMap((x) => [lancet(x, 116.6, 3.4, 21)]), ...[7.2, 19.8].map((x) => lancet(x, 137, 3, 12))), ...[1, 24].flatMap((x) => near(box(x - 0.4, 94, 2.8, 67.5), 0.4)), ...near(box(0.4, 91, 26.2, 1.8), 0.4), ...near(box(-0, 118.6, 27, 1.4), 0.4), ...near(box(0, 139, 27, 1.2), 0.4), ...[1.6, 23.2].flatMap((x) => near([box(x, 70, 2.4, 22), p(`M${x} 70L${x + 1.2} 60L${x + 2.4} 70z`)], 0.4)),
+    ...near(box(5.6, 59.5, 15.8, 32), 0.5), as('dark', lancet(9.6, 88, 3, 24), lancet(13.5, 88, 3, 24), lancet(17.4, 88, 3, 24)), ...near(box(4.8, 58.6, 17.4, 1.8), 0.4), ...[5.4, 9.4, 16, 20].map((x) => p(`M${x} 59L${x + 0.8} 52.6L${x + 1.6} 59z`)),
+    p('M6.4 59L11.6 14L13 5V0H14V5L15.4 14L20.6 59z'), as('dark', ...range(6).flatMap((i) => { const y = 54.6 - i * 7.4; const w = 6.6 - i * 0.92; return [-0.62, 0, 0.62].map((q) => ell(13.5 + q * w * 0.86, y - 2, w * 0.2, 2.5)); })), ...range(6).map((i) => { const y = 51.6 - i * 7.4; return pk(`M${13.5 - (y / 59) * 7.4} ${y - 3.2}H${13.5 + (y / 59) * 7.4}`, 0.5); }), ...near(box(11.6, 8.6, 3.8, 1), 0.3),
+  ] },
   // ───────── statues ─────────
   // Statue of Unity: the figure is 182 m, here 100 units; the base adds 58 m.
   'statue-of-unity': { at: { figure: ['y', 0, 100], total: ['y', 0, 131.9] }, shapes: [
@@ -87,6 +108,11 @@ export const worthies = {
   'gilded-buddha': buddha({ base: 11.7, hands: [...lowered(-1), ...lowered(1)] }),
   'bronze-buddha': buddha({ base: 20, hands: [...raised(1), ...lowered(-1)] }),
   // ───────── people and nature ─────────
+  // Liver from the front in millimetres, 21 cm wide: the large lobe on the body's right, the gall bladder underneath.
+  liver: { shapes: [
+    as('gall', ...near(f('86,92 96,88 104,96 104,112 98,124 88,126 80,118 80,102'), 2)), f('0,66 3,40 14,18 34,4 62,0 92,3 120,8 146,8 172,4 196,8 210,20 208,34 194,46 172,56 152,66 136,78 120,88 100,96 82,106 68,122 54,142 38,152 20,150 8,134 2,104'),
+    ...near(f('136,6 158,8 178,4 198,9 210,20 208,34 194,46 172,56 152,66 138,76 132,62 130,40 132,20'), 1.8), as('ligament', k('135,7 131,24 130,44 132,62 137,76', 2.6), ...near(l('137,76 140,88', 4), 1)),
+  ] },
   // Right ear in millimetres.
   ear: { shapes: [
     f('22,0 13,1 6,5.4 1.6,13 0,23 1.4,33 4.6,42 8.4,50 11.4,57 16,62 21.6,63 26.6,59.6 28,53.6 28.4,48 31,43 33.4,37 34,29 32.4,21.6 34.4,15 33.4,7.4 29,2'), k('31.6,21 31.4,12 27.6,6.6 21,5.4 13.6,8.4 8.4,15.4 6.4,24 7.4,33.4 10.8,43 13.4,51', 1.3), shade(see(f('25,9 17,9.4 11.4,14.4 9,22 9.6,31 12.6,41 13.8,46 12.6,35 13.4,26 17.6,18.6 24.6,14.4 27.6,11.6'), 0.28)),

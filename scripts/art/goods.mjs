@@ -1,5 +1,5 @@
 // Things from kitchen, wardrobe, workshop and garden in centimetres, small ones in millimetres, facing right.
-import { as, body, box, chance, cut, dot, ell, f, k, l, line, mirror, near, p, pl, rad, range, see, tail, tube } from './pen.mjs';
+import { as, body, box, chance, cut, dot, ell, f, k, l, line, mirror, near, p, pl, rad, range, see, tube } from './pen.mjs';
 
 const round = (v) => +v.toFixed(3);
 const ring = (x, y, rx, ry, w) => pl(`M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`, w);

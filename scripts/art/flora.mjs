@@ -1,6 +1,6 @@
 // Fruit, leaves, shells and a few odd shapes, laid out straight so that their published length or
 // height runs along one side of the drawing.
-import { F, body, c, dot, ell, f, k, l, mirror, p, range, tube } from './pen.mjs';
+import { F, body, c, dot, ell, f, k, l, mirror, range, tube } from './pen.mjs';
 
 const x = (a, b) => ['x', a, b];
 const y = (a, b) => ['y', a, b];

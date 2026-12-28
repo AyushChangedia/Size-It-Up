@@ -125,21 +125,25 @@ export const tornado = ({ style = 'funnel' }: P, id: string): Art => {
   const r = seeded(id);
   const s: Shape[] = [];
   // Seen from the side, from the ground to the base of the cloud, metres. The width at the ground is measured.
-  const [foot, top, h, n] = style === 'wedge' ? [4200, 7400, 1300, 7] : [75, 330, 420, 12];
+  const [foot, top, h, n] = style === 'wedge' ? [4200, 5500, 1250, 5] : [75, 330, 420, 12];
   const lean = style === 'wedge' ? 0 : foot * 0.9;
-  const cloud = h * (style === 'wedge' ? 0.5 : 0.2);
-  const W = top * 1.36;
+  const cloud = h * (style === 'wedge' ? 1.15 : 0.2);
+  const W = top * (style === 'wedge' ? 1.5 : 1.36);
   const k = 1000 / Math.max(W, h + cloud);
   const mid = (t: number) => W / 2 + lean * (0.5 - t) + (style === 'wedge' ? 0 : Math.sin(t * 5) * foot * 0.3);
   const half = (t: number) => (foot + (top - foot) * (1 - t) ** (style === 'wedge' ? 1.7 : 2.4)) / 2;
   const pt = (x: number, y: number): Pt => [x * k, y * k];
   const side = (d: number): Pt[] => range(15).map((i) => { const t = i / 14; return pt(mid(t) + d * half(t), cloud + t * h); });
   s.push(['p', `${poly([...side(-1), ...side(1).reverse()])}`]);
-  s.push(['p', smooth(fit(range(18).map((i): Pt => { const a = (i / 18) * 6.283; const q = 1 + 0.1 * Math.sin(i * 2.3) + r() * 0.12; return [q * Math.cos(a), q * Math.sin(a)]; }), W * k, cloud * 1.5 * k)), '', 1, 'stormcloud']);
+  if (style === 'wedge') {
+    // The base of the storm: heavy rolls of cloud side by side, lower in the middle
+    range(5).forEach((row) => { const m = [5, 7, 9, 9, 7][row]; const wide = [0.62, 0.8, 1, 1, 0.8][row]; range(m).forEach((i) => { const a = W * (0.075 + r() * 0.035); const b = cloud * (0.17 + r() * 0.05); const x = W / 2 + ((i + 0.5) / m - 0.5) * W * wide; s.push(['p', ellipse(...pt(Math.max(a, Math.min(W - a, x)), Math.max(b, cloud * (0.2 + row * 0.17) + (r() - 0.5) * cloud * 0.08)), a * k, b * k), '', 1, 'stormcloud']); }); });
+  } else s.push(['p', smooth(fit(range(18).map((i): Pt => { const a = (i / 18) * 6.283; const q = 1 + 0.1 * Math.sin(i * 2.3) + r() * 0.12; return [q * Math.cos(a), q * Math.sin(a)]; }), W * k, cloud * 1.5 * k)), '', 1, 'stormcloud']);
   // Turning bands on the funnel
   range(n).forEach((i) => { const t = (i + 1.2) / (n + 0.6); const q = half(t) * 0.98; const y = cloud + t * h; s.push(['k', `M${pt(mid(t) - q, y).join(' ')}Q${pt(mid(t), y + h * 0.045).join(' ')} ${pt(mid(t) + q, y - h * 0.012).join(' ')}`, h * k * 0.008]); });
   // Dust thrown up around the foot
-  for (const d of [-1, 1]) range(5).forEach((i) => { const q = foot * (style === 'wedge' ? 0.02 : 0.09) * (1.6 - i * 0.24); s.push(['p', circle(...pt(mid(1) + d * (foot / 2 + q + i * foot * (style === 'wedge' ? 0.035 : 0.13)), cloud + h - q - r() * q), q * k), '', 0.85, 'dust']); });
+  if (style === 'wedge') range(30).forEach((i) => { const q = foot * (0.02 + r() * 0.022); s.push(['p', ellipse(...pt(mid(1) + ((i + 0.5) / 30 - 0.5) * foot * 1.12, cloud + h - q), q * 1.7 * k, q * k), '', 0.9, 'dust']); });
+  else for (const d of [-1, 1]) range(5).forEach((i) => { const q = foot * 0.09 * (1.6 - i * 0.24); s.push(['p', circle(...pt(mid(1) + d * (foot / 2 + q + i * foot * 0.13), cloud + h - q - r() * q), q * k), '', 0.85, 'dust']); });
   const x0 = (mid(1) - foot / 2) / W;
   return { w: W * k, h: (cloud + h) * k, s, ms: { width: ['x', x0, x0 + foot / W], height: ['y', 0, 1] } };
 };
@@ -202,11 +206,6 @@ export const route = ({ style = 'arc' }: P): Art => {
     const s: Shape[] = [on(rect(0, 976, 220, 24, 4), 'ground'), on(circle(110, 34, 34), 'goal'), ['p', poly([[110, 84], [146, 150], [74, 150]])]];
     range(12).forEach((i) => s.push(['p', rect(101, 176 + i * 66, 18, 40, 9)]));
     return { w: 220, h: 1000, s, m: ['y', 0.034, 0.976] };
-  }
-  if (style === 'drop') {
-    const s: Shape[] = [on(rect(0, 0, 220, 24, 4), 'ground'), on(circle(110, 966, 34), 'goal'), ['p', poly([[110, 916], [146, 850], [74, 850]])]];
-    range(12).forEach((i) => s.push(['p', rect(101, 44 + i * 66, 18, 40, 9)]));
-    return { w: 220, h: 1000, s, m: ['y', 0.024, 0.966] };
   }
   const W = 1000;
   const lift = style === 'hop' ? 330 : 190;

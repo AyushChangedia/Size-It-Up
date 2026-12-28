@@ -1,5 +1,5 @@
 // Koala, squid, shells, flatfish, puffin and kakapo.
-import { as, body, chance, dot, ell, f, k, l, mirror, near, range, see, tail, tube } from './pen.mjs';
+import { as, body, chance, dot, ell, f, k, l, near, range, see, tail } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
 

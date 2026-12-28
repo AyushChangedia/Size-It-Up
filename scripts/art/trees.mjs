@@ -8,7 +8,6 @@ const dice = (seed) => { let v = seed; return () => { v = (v * 16807) % 21474836
 const n2 = (v) => +v.toFixed(3);
 const area = (pts, o) => as('trunk', p(`M${pts.map(([a, b]) => `${n2(a)} ${n2(-b)}`).join('L')}z`, o));
 const line = (pts, w, kind) => p(`M${pts.map(([a, b]) => `${n2(a)} ${n2(-b)}`).join('L')}`, { stroke: w, ...(kind ? { kind } : {}) });
-const bent = (a, c, b, w, kind) => p(`M${n2(a[0])} ${n2(-a[1])}Q${n2(c[0])} ${n2(-c[1])} ${n2(b[0])} ${n2(-b[1])}`, { stroke: w, ...(kind ? { kind } : {}) });
 /** A clump of leaves: an oval with a scalloped edge. */
 const clump = (r, cx, cy, rx, ry, n = 11) => {
   const q = range(n).map((i) => { const t = ((i + 0.3 * (r() - 0.5)) / n) * Math.PI * 2; const s = 0.93 + 0.07 * r(); return [cx + rx * s * Math.cos(t), -cy + ry * s * Math.sin(t)]; });

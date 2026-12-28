@@ -3,510 +3,141 @@
 import fs from 'node:fs';
 const G = 'game-icons', P = 'pinhead', T = 'temaki', F = 'fa7-solid', M = 'mdi', H = 'healthicons';
 const L = `
-horse-rider G:mounted-knight
 ant G:ant {"rot":90,"m":["x",0.05,0.81]}
 armadillo G:armadillo
-bee G:bee
 camel G:camel
-caterpillar G:caterpillar
-chicken G:chicken
-rooster G:rooster
-cow2 H:animal-cow {"flip":true}
-diplodocus G:diplodocus
 
-dove G:dove
-earthworm G:earth-worm
-finch G:finch
-fly G:fly {"rot":90}
 frog G:frog
-gecko G:gecko {"rot":45}
 
-goose G:goose
-gorilla G:gorilla
-heron G:heron
-hummingbird G:hummingbird
-ibis G:ibis
 kangaroo G:kangaroo
 spider3 H:animal-spider
-maggot G:maggot
 
 tick H:animal-tick {"rot":90}
-octopus G:octopus
-ostrich G:ostrich
-owl G:owl
-parasaurolophus G:parasaurolophus
 
-pterodactyl G:pterodactylus
-rattlesnake G:rattlesnake
-raven G:raven
 
-scorpion G:scorpion
 starfish G:sea-star
 sea-turtle G:sea-turtle
 seagull G:seagull
 seahorse G:seahorse
-shrimp G:shrimp
 sloth G:sloth
 snail G:snail
 snake G:snake
-sparrow G:sparrow
 squirrel G:squirrel
-swan G:swan
 tapir G:tapir
 tortoise G:tortoise
 turtle G:turtle {"rot":90}
-toucan G:toucan
-clownfish G:clownfish
-raptor G:velociraptor
-vulture G:vulture
-archaeopteryx G:archaeopteryx-fossil
 cicada G:cigale
-pelican G:eating-pelican
-sealion P:sea-lion
-dog P:dog
-dog-side M:dog-side
-dog-sitting P:dog-sitting
-cat-sitting P:cat-sitting
-shark M:shark
-otter F:otter
 
-pocket-knife G:swiss-army-knife
 pencil P:pencil {"rot":-45}
-fountain-pen G:fountain-pen {"rot":-45}
-paintbrush G:paint-brush {"rot":-45}
-eraser F:eraser
-old-key G:skeleton-key {"rot":-45}
-usb-stick G:usb-key {"rot":45}
-remote G:tv-remote {"rot":45}
-rotary-phone G:rotary-phone
 chair G:wooden-chair
-director-chair G:director-chair
-picnic-table P:picnic-table
-bed P:bed
-bunk-bed T:bunk-beds
-beer-bottle G:beer-bottle
-soda-bottle G:soda-bottle
-water-bottle P:water-bottle
-wine-bottle P:wine-bottle {"rot":-45}
-detergent P:detergent-bottle
-pill-bottle P:pill-bottle
-baby-bottle G:baby-bottle {"rot":45}
-school-bag G:school-bag
-shopping-bag G:shopping-bag
-gym-bag G:gym-bag
-paper-bag G:paper-bag-folded
-tea-bag P:tea-bag
-pocket-watch G:pocket-watch
 wristwatch P:analog-watch
 scissors P:open-scissors
-sledgehammer G:thor-hammer {"rot":-45}
-pickaxe P:pick-hammer {"rot":-45}
-monkey-wrench G:monkey-wrench {"rot":-45}
-handsaw G:crosscut-saw {"rot":45}
-ladder P:ladder
-stepladder P:step-ladder
-broom F:broom {"rot":45}
-beach-umbrella P:beach-umbrella-in-ground
-goggles G:protection-glasses
-glasses-3d G:3d-glasses
 floor-lamp P:floor-lamp
-table-lamp P:table-lamp
-street-lamp P:street-lamp-arm
-desk-lamp G:desk-lamp
-candle G:candle-holder
-tealight G:candle-flame
-trophy G:trophy-cup
-paper-cup T:hot-drink-cup
-drink-cup T:drink-cup
-coffee-pot G:coffee-pot
 moka-pot G:moka-pot
 teapot P:teapot
 comb P:comb {"rot":45}
-razor-blade G:razor-blade {"rot":28}
-straight-razor G:razor
 needle P:needle {"rot":-45}
-sofa P:couch
 bathtub F:bathtub
 book P:book
-open-book P:open-book
-alarm-clock G:alarm-clock
-cuckoo-clock G:cuckoo-clock
 padlock P:locked-lock
-screw G:screw {"rot":45}
-hex-nut G:hexagonal-nut
 paperclip P:paperclip
-envelope P:envelope
 stamp P:postage-stamp
-rubber-stamp F:stamp
-diamond-ring G:diamond-ring
 ring G:ring
-life-ring P:life-ring
 ladle G:ladle {"rot":-45}
-pizza-cutter G:pizza-cutter {"rot":-45}
 
-cigarette P:cigarette
-smoking-pipe P:bent-tobacco-pipe
 dice F:dice-six
-chess-queen F:chess-queen
-chess-rook F:chess-rook
-chess-bishop F:chess-bishop
-chess-knight F:chess-knight
-chess-pawn F:chess-pawn
 playing-card G:card-ace-spades
-puzzle-piece P:puzzle-piece
-yarn G:yarn
 bowling-pin P:bowling-pin
-pushpin G:pin {"rot":45}
-map-pin P:pin
-hand-mirror G:mirror-mirror
-suitcase P:suitcase
-wallet F:wallet
-anvil G:anvil
 barrel G:barrel
-crown G:crown
-guitar-pick M:guitar-pick
 violin G:violin {"rot":45}
 cello G:violin {"rot":315}
 flute G:flute {"rot":45}
-drum-kit G:drum-kit
-xylophone G:xylophone
-piano-keys P:piano-keys
 
-surfboard G:surf-board {"rot":45}
-roller-skate G:roller-skate
-football-helmet G:american-football-helmet
-motorbike-helmet G:full-motorcycle-helmet
-hard-hat F:helmet-safety
-top-hat G:top-hat
-cowboy-hat G:western-hat
-shoe P:shoe
-heel M:shoe-heel
-tshirt G:t-shirt
-sock G:socks
 boxing-glove P:boxing-glove-up
-baseball-glove G:baseball-glove
-hockey-stick P:field-hockey-stick {"rot":-45}
 dart G:dart {"rot":45}
-arrow P:archery-arrow {"rot":45}
-bow P:archery-bow {"rot":45}
-watermelon G:watermelon
 egg P:egg
 baguette T:bread {"rot":45}
-bread-slice P:slice-of-pan-bread
 pizza G:full-pizza
-pizza-slice P:pizza-slice
 donut P:donut
-cookie G:cookie
-wedding-cake G:stairs-cake
-birthday-cake F:cake-candles
-cupcake G:cupcake
-sushi P:sushi
-taco P:taco
-fries G:french-fries
 croissant G:croissant
-pretzel G:pretzel
-cheese P:cheese-wedge
-cherry M:fruit-cherries
-aubergine G:aubergine
-chilli G:chili-pepper {"rot":45}
-broccoli G:broccoli
-pea-pod G:peas {"rot":45}
-grapes P:grapes
-orange-fruit G:orange
 peach G:peach
-lollipop G:spiral-lollipop {"rot":45}
-popcorn G:popcorn
-milk-carton G:milk-carton
-jar P:jar
-can P:can
-wine-glass P:wine-glass
-sausage P:sausage
-steak G:steak
-honeycomb G:honeycomb
-beetroot G:beet
-bell-pepper G:bell-pepper
-camera F:camera-retro
-cctv G:cctv-camera
-headphones F:headphones
-gamepad G:console-controller
 keyboard P:keyboard-in-rectangle
-computer-mouse M:mouse-scroll-wheel
-speaker P:speaker
-radio P:portable-radio
-printer M:printer
-vr-headset F:vr-cardboard
 cassette G:audio-cassette
 floppy P:three-point-five-inch-floppy-disk
-plug P:plug
-car-battery P:car-battery
 vacuum P:canister-vacuum-cleaner
-robot-vacuum M:robot-vacuum
-ceiling-fan M:ceiling-fan
-microphone P:microphone {"rot":45}
-projector M:projector
-film-projector G:film-projector
-robot G:vintage-robot
-robot-arm M:robot-industrial
-drone H:drone
-typewriter M:typewriter
-calculator M:calculator
 radio-telescope G:radar-dish
-telescope G:telescope
 microscope G:microscope
 flask G:erlenmeyer
-round-flask G:round-bottom-flask
-syringe G:syringe {"rot":90}
-thermometer G:medical-thermometer {"rot":45}
-magnet G:magnet {"rot":45}
-stethoscope G:stethoscope
 capsule G:pill {"rot":45}
-observatory G:observatory
 rover G:mars-curiosity
-space-suit G:space-suit
 satellite F:satellite {"rot":45}
 
-kite G:kite {"rot":-45}
-spinning-top G:spinning-top {"rot":45}
-toy-brick M:toy-brick
-swing P:swing
-basketball-hoop G:basketball-basket
 basketball P:basketball
-football-ball G:soccer-ball
 american-football P:american-football
-tennis-ball P:tennis-ball
 volleyball F:volleyball
-golf-ball F:golf-ball-tee
 baseball P:baseball
 rugby-ball M:rugby {"rot":45}
-golf-flag G:golf-flag
 curling-stone P:curling-stone
-golf-cart P:golf-cart
 dumbbell P:dumbbell {"rot":45}
-barbell P:barbell
-traffic-light F:traffic-light
 stop-sign G:stop-sign
-mailbox G:mailbox
 
 
-bench P:bench-with-armrests-and-backrest
-flag G:flying-flag
-bin F:trash-can
 wheelie-bin P:wheelie-bin
-gravestone G:tombstone
 door G:wooden-door
 fence G:wooden-fence
-sword G:broadsword {"rot":45}
-katana G:katana {"rot":-45}
-cannon G:cannon
-boomerang G:boomerang
-binoculars P:binoculars
-flashlight G:flashlight {"rot":45}
-lantern G:old-lantern
-compass G:compass
-globe G:globe
 hourglass G:hourglass
-whistle G:whistle
-gong G:gong
 feather G:feather {"rot":45}
 amphora P:amphora
-vase G:porcelain-vase
-person P:person-standing
-person-side G:person
-person-dress P:person-standing-wearing-dress
-person-arms H:body
-baby P:baby
-baby-crawl P:baby-crawling
-wheelchair F:wheelchair
 hand P:hand
-footprint M:foot-print {"rot":-20}
-fingerprint H:fingerprint
-gingerbread G:gingerbread-man
 kidneys P:kidneys
-liver P:liver
 stomach P:stomach
 eye P:eye
 nose G:nose-side
-tooth P:molar-tooth
-femur H:bone-long {"rot":-45}
-skull G:death-skull
 trex-skull G:t-rex-skull
 sperm H:sperm {"rot":45}
-blood-cells H:blood-cells
 virus H:virus
 bacteria H:bacteria
 cell H:cell-nuclei
 
 bicycle P:bicycle
-penny-farthing M:bicycle-penny-farthing
-motorcycle P:motorcycle
-scooter H:vespa-motorcycle
 kick-scooter P:kick-scooter
-city-car G:city-car
-car-hatch M:car-hatchback
-car-side M:car-side
-car-estate M:car-estate
-car-pickup M:car-pickup
-car-sports M:car-sports
-car-convertible M:car-convertible
-car-limo M:car-limousine
 f1-car G:f1-car
-race-car G:race-car
-van M:van-utility
-van-passenger M:van-passenger
-camper-van G:surfer-van
-rv M:rv-truck
-caravan F:caravan
 ambulance H:ambulance
 bus G:bus
-bus-double M:bus-double-decker
-school-bus M:bus-school
-box-truck P:box-truck
-semi-truck G:truck
-dump-truck M:dump-truck
-mine-truck G:mine-truck
-tanker-truck M:tanker-truck
-garbage-truck P:trash-truck
-fire-truck M:fire-truck
-food-truck P:food-truck
-monster-truck F:truck-monster
-tractor G:farm-tractor
-bulldozer P:bulldozer
-excavator M:excavator
-bucket-excavator G:bucket-wheel-excavator
 forklift G:forklift
 tank G:battle-tank
-ww1-tank G:great-war-tank
-steam-locomotive G:steam-locomotive
 tram P:tram-profile
-rail-car M:train-car-passenger
-rail-tank M:train-car-tank
-rail-box M:train-car-box
-go-kart M:go-kart
-atv M:atv
 snowmobile P:snowmobile
-golf-buggy P:golf-cart
 rickshaw M:rickshaw
 helicopter G:helicopter
 biplane G:airplane
-hot-air-balloon G:air-balloon
-zeppelin G:zeppelin
-parachute G:parachute
-canoe P:canoe
-sailboat P:sailboat
-sailing-ship P:sailing-ship
-schooner G:shooner-sailboat
 
-submarine G:submarine
-speedboat P:motorboat
-anchor P:anchor
-lighthouse P:lighthouse
-windmill T:windmill
-wind-turbine P:wind-turbine
-castle P:castle
-castle-tower P:castle-keep
-maya-pyramid G:mayan-pyramid
 step-pyramid P:mesoamerican-pyramid
 pagoda G:pagoda
-greek-temple G:greek-temple
-church G:church
-mosque H:mosque
-cathedral-dome F:landmark-dome
-capitol P:classical-building-with-dome-and-flag
-statue P:classical-statue
-sphinx G:egyptian-sphinx
-tv-tower G:tv-tower
-radio-mast G:radio-tower
-cooling-tower P:cooling-tower
-control-tower T:tower
-crane-tower G:crane
-port-crane P:crane
-oil-pump G:oil-pump
-oil-rig G:oil-rig
-factory G:factory
 silo P:silo
-house G:house
-row-house P:row-houses
-hut P:thatched-roof-hut
-barn P:barn
-tent P:a-frame-tent
-big-tent P:army-tent
 
-treehouse G:treehouse
-doghouse G:dog-house
-birdhouse G:bird-house
 well G:well
-fountain P:fountain-from-fountain-basin
-ferris-wheel P:ferris-wheel
-roller-coaster P:roller-coaster
-carousel P:carousel
 stonehenge P:megalith
 dam G:dam
-cable-car P:aerial-gondola
-watermill G:water-mill
-galleon G:galleon
 column G:ionic-column
 slipper M:shoe-ballet
 
-trebuchet G:trebuchet
-catapult G:catapult
 cactus-saguaro T:tree-cactus
-cactus G:cactus
-sunflower G:sunflower
-rose G:rose
-daisy P:daisy
-clover G:clover
-shamrock G:shamrock
 maple-leaf M:leaf-maple
 monstera G:monstera-leaf
-fern G:fern
-lily-pad G:lily-pads
-snowflake2 G:snowflake-1
-iceberg G:iceberg
 volcano P:cindercone-volcano-erupting
 tornado G:tornado
-coral G:coral
 conifer P:conifer-tree
-palm P:palm-tree
-broadleaf P:broadleaved-tree
-oak-tree G:oak
 bonsai G:bonsai-tree
-ufo G:ufo
 turtle-shell G:turtle-shell {"rot":90}
-dino-egg G:dinosaur-egg
-meteor G:comet-spark
 
 
 manhole M:circle-double
-park-swing G:tree-swing
 
-piano-upright M:piano
 trampoline T:trampoline
 
-bow-tie G:bow-tie
-sextant G:sextant
-sundial G:sundial
 wheel G:car-wheel
-tire P:tire
-gear G:gears
-cleaver G:meat-cleaver {"rot":45}
-gas-pump F:gas-pump
-propane-tank P:propane-tank
-fire-extinguisher F:fire-extinguisher
-sewing-machine G:sewing-machine
-spinning-wheel G:spinning-wheel
-rake G:rake {"rot":-45}
-shovel F:trowel {"rot":45}
-spade G:spade {"rot":0}
-lawn-mower M:mower
-basket M:basket
-flute-glass M:glass-flute
-cocktail-glass G:martini
-beer-mug F:beer-mug-empty
-pint P:pint-glass
-coat-hanger G:hanger
-pillow G:pillow
 
-shower G:shower
 `;
 const S = { G, P, T, F, M, H };
 const out = {};

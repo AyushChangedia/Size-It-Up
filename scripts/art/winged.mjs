@@ -1,6 +1,6 @@
 // Birds, insects, bats and other animals in their natural proportions. Birds in centimetres, facing right, on the ground;
 // insects in percent of the measured length. `at` holds the measured stretch in the units of the drawing.
-import { as, body, dot, ell, f, far, k, l, mirror, near, p, range, tail, tube } from './pen.mjs';
+import { as, body, dot, ell, f, far, k, l, mirror, near, range, tail, tube } from './pen.mjs';
 
 /** The same piece on both sides of the axis x = 0: `make` gets the points of the right side and mirrors them for the left. */
 const flip = (pts) => pts.replace(/(^|\s)(-?)([\d.]+),/g, (_, gap, sign, v) => `${gap}${sign || +v === 0 ? '' : '-'}${v},`);

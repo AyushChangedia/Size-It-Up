@@ -1,5 +1,5 @@
 // Famous buildings and statues in real metres, so their proportions are true.
-import { F, R, Rc, T, arch, body, c, dome, dot, ell, f, hl, k, l, mirror, p, pc, pk, pl, range, vl } from './pen.mjs';
+import { F, R, Rc, T, arch, dome, dot, ell, f, hl, k, l, mirror, p, pc, pk, pl, range, vl } from './pen.mjs';
 
 const y = { sym: true };
 /** Pointed Khmer tower: base height, half-width and top. */

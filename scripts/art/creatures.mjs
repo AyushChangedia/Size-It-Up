@@ -1,5 +1,5 @@
 // More animals, people and plants. Animals face right; symmetrical ones are given as half an outline.
-import { F, body, c, dot, ell, f, k, l, p, pc, pk, pl, range } from './pen.mjs';
+import { F, body, c, dot, ell, f, k, l, p, pk, pl, range } from './pen.mjs';
 
 const sym = { sym: true };
 

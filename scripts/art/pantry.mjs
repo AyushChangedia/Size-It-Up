@@ -1,5 +1,5 @@
 // Food and things from the kitchen.
-import { as, body, box, chance, dot, ell, f, k, l, mirror, near, p, range, see, tail, tube } from './pen.mjs';
+import { as, box, chance, dot, ell, f, k, mirror, near, p, range, see, tail, tube } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
 

@@ -7,77 +7,16 @@ const range = (n: number) => Array.from({ length: Math.max(0, n) }, (_, i) => i)
 const on = (d: string, tone: string, alpha = 1): Shape => ['p', d, '', alpha, tone];
 const inlay = (d: string, tone: string, alpha = 1): Shape => ['c', d, alpha, tone];
 
-/**
- * Aeroplanes from above, nose to the right; lengths in metres. `eng`: engines on each wing, `rear`: two more beside
- * the tail, `wide`: body width ÷ length, `kind`: 'jet' | 'prop' | 'glider'. Famous outlines are silhouettes of their own.
- */
-export const plane = ({ len = 70.7, span = 64.4, sweep = 35, eng = 2, kind = 'jet', wide = 0.092, rear = false }: P): Art => {
-  const k = 1000 / Math.max(len, span);
-  const L = len * k;
-  const S = span * k;
-  const c = S / 2;
-  const f = (L * wide) / 2;
-  const s: Shape[] = [];
-  const back = (sw: number) => Math.tan((sw * Math.PI) / 180);
-  const wing = (root: number, chordR: number, chordT: number, half: number, sw: number): void => {
-    // A swept tailplane must not reach beyond the tail: that is where the measured length ends.
-    const x = Math.max(root, back(sw) * half + chordT);
-    for (const d of [-1, 1]) s.push(['p', poly([[x, c + d * f * 0.4], [x - back(sw) * half, c + d * half], [x - back(sw) * half - chordT, c + d * half], [x - chordR, c + d * f * 0.4]])]);
-  };
-  // Where the engines hang, as a share of half the wingspan
-  const at = (i: number) => c * (eng > 2 ? 0.2 + (i * 0.36) / (eng - 1) : 0.31 + i * 0.29);
-  s.push(['p', `M${L} ${c}Q${L * 0.985} ${c - f} ${L * 0.9} ${c - f}H${L * 0.24}Q${L * 0.1} ${c - f} 0 ${c}Q${L * 0.1} ${c + f} ${L * 0.24} ${c + f}H${L * 0.9}Q${L * 0.985} ${c + f} ${L} ${c}z`]);
-  if (kind === 'jet') {
-    wing(L * 0.66, L * 0.24, L * 0.045, c, sweep);
-    wing(L * 0.13, L * 0.1, L * 0.035, S * 0.17, sweep);
-    for (const d of [-1, 1]) {
-      range(eng).forEach((i) => s.push(on(rect(L * 0.635 - back(sweep) * at(i), c + d * at(i) - f * 0.42, L * 0.075, f * 0.84, f * 0.3), 'engine')));
-      if (rear) s.push(['p', rect(L * 0.24, c + (d > 0 ? 0 : -f * 1.5), L * 0.06, f * 1.5)], on(rect(L * 0.2, c + d * f * 1.75 - f * 0.48, L * 0.15, f * 0.96, f * 0.34), 'engine'));
-    }
-    s.push(inlay(`M${L * 0.972} ${c - f * 0.42}L${L * 0.955} ${c - f * 0.7}L${L * 0.942} ${c - f * 0.68}Q${L * 0.956} ${c} ${L * 0.942} ${c + f * 0.68}L${L * 0.955} ${c + f * 0.7}L${L * 0.972} ${c + f * 0.42}Q${L * 0.98} ${c} ${L * 0.972} ${c - f * 0.42}z`, 'glass'), ['k', line(L * 0.03, c, L * 0.16, c), Math.max(4, f * 0.16), 'tail']);
-  } else if (kind === 'prop') {
-    wing(L * 0.74, L * 0.2, L * 0.13, c, sweep);
-    wing(L * 0.14, L * 0.12, L * 0.09, S * 0.18, sweep * 0.5);
-    const blade = eng > 1 ? Math.min(S * 0.05, (at(1) - at(0)) * 0.44) : S * 0.06;
-    if (eng) range(eng).forEach((i) => { for (const d of [-1, 1]) s.push(['p', rect(L * 0.66, c + d * at(i) - f * 0.4, L * 0.14, f * 0.8, f * 0.3)], on(ellipse(L * 0.81, c + d * at(i), L * 0.006, blade), 'dark')); });
-    else s.push(on(ellipse(L * 0.993, c, L * 0.007, S * 0.085), 'dark'));
-    s.push(inlay(eng ? `M${L * 0.94} ${c - f * 0.6}Q${L * 0.965} ${c} ${L * 0.94} ${c + f * 0.6}L${L * 0.905} ${c + f * 0.75}Q${L * 0.925} ${c} ${L * 0.905} ${c - f * 0.75}z` : rect(L * 0.56, c - f * 0.62, L * 0.17, f * 1.24, f * 0.4), 'glass'));
-  } else {
-    wing(L * 0.68, L * 0.13, L * 0.05, c, 2);
-    wing(L * 0.08, L * 0.07, L * 0.04, S * 0.09, 6);
-    s.push(inlay(ellipse(L * 0.84, c, L * 0.085, f * 0.66), 'glass'));
-  }
-  return { w: L, h: S, s, ms: { length: ['x', 0, 1], wingspan: ['y', 0, 1] } };
-};
-
-/** Ships side-on, bow to the right; `air` is height above water ÷ length. */
-export const ship = ({ type = 'container', len = 400, air = 0.18 }: P): Art => {
+/** A yacht and a Viking longship side-on, bow to the right; `air` is height ÷ length. All other ships: sea.ts. */
+export const ship = ({ type = 'yacht', air = 0.18 }: P): Art => {
   const W = 1000;
   const A = Math.max(60, air * W);
   const hull = Math.max(26, A * 0.36);
   const H = A;
   const y = H - hull;
   const s: Shape[] = [];
-  const base = (x0 = 0) => `M${x0} ${y}L${W} ${y - hull * 0.12}Q${W * 0.98} ${H * 0.95} ${W * 0.95} ${H}H${W * 0.03}Q${W * 0.005} ${H} ${x0} ${y}z`;
-  // The paint that keeps the hull clean below the water
-  const waterline = (): Shape[] => [inlay(rect(0, H - hull * 0.26, W, hull * 0.27), 'keel')];
-  if (type === 'container') {
-    s.push(['p', base()]);
-    const cols = 18;
-    range(cols).forEach((i) => { if (i === 3 || i === 13) return; const n = i > 15 ? 3 : 5; const x = W * (0.03 + i * 0.05); const u = (y * 0.86) / 5; range(n).forEach((j) => s.push(on(rect(x, y - (j + 1) * u + 1.5, W * 0.047, u - 2), ['rust', 'navy', 'orange', 'verdigris', 'silver', 'red', 'blue'][(i * 3 + j * 5 + ((i * j) % 3)) % 7]))); });
-    s.push(on(rect(W * 0.685, H * 0.02, W * 0.038, y), 'white'), on(rect(W * 0.185, H * 0.02, W * 0.03, y), 'white'), ['k', line(W * 0.688, H * 0.07, W * 0.72, H * 0.07), 4, 'glass'], ...waterline());
-  } else if (type === 'tanker') s.push(['p', base()], on(rect(W * 0.05, 0, W * 0.09, y), 'white'), on(rect(W * 0.16, y * 0.3, W * 0.03, y * 0.7), 'funnel'), on(rect(W * 0.2, y * 0.84, W * 0.72, y * 0.05), 'metal'), ...range(6).map((i): Shape => on(rect(W * (0.3 + i * 0.1), y * 0.6, W * 0.006, y * 0.4), 'metal')), ...range(4).map((i): Shape => ['k', line(W * 0.058, y * (0.14 + i * 0.2), W * 0.132, y * (0.14 + i * 0.2)), 4, 'glass']), ...waterline());
-  else if (type === 'cruise') { s.push(['p', base()]); range(5).forEach((i) => s.push(['p', rect(W * (0.05 + i * 0.012), y - ((i + 1) * y * 0.78) / 5, W * (0.84 - i * 0.05), (y * 0.78) / 5 + 0.5)])); range(5).forEach((i) => s.push(['k', `M${W * 0.08} ${y - (i + 0.5) * y * 0.156}H${W * (0.86 - i * 0.04)}`, 5, 'glass'])); s.push(on(poly([[W * 0.26, y * 0.24], [W * 0.28, 0], [W * 0.36, 0], [W * 0.37, y * 0.24]]), 'funnel'), on(rect(W * 0.72, y * 0.05, W * 0.005, y * 0.2), 'metal'), ['k', `M${W * 0.06} ${y + hull * 0.3}H${W * 0.9}`, 4, 'glass'], ...waterline()); }
-  else if (type === 'liner') { s.push(['p', base()]); range(3).forEach((i) => s.push(on(rect(W * (0.13 + i * 0.03), y - ((i + 1) * y * 0.4) / 3, W * (0.7 - i * 0.06), (y * 0.4) / 3 + 0.5), 'white'), ['k', line(W * (0.14 + i * 0.03), y - ((i + 0.5) * y * 0.4) / 3, W * (0.82 - i * 0.03), y - ((i + 0.5) * y * 0.4) / 3), 3, 'glass'])); range(4).forEach((i) => s.push(on(poly([[W * (0.27 + i * 0.12), y * 0.62], [W * (0.262 + i * 0.12), y * 0.16], [W * (0.302 + i * 0.12), y * 0.16], [W * (0.31 + i * 0.12), y * 0.62]]), 'funnel'), inlay(rect(W * (0.262 + i * 0.12), y * 0.16, W * 0.05, y * 0.11), 'dark'))); s.push(['s', `M${W * 0.12} ${y}V${y * 0.02}M${W * 0.85} ${y}V${y * 0.02}`, 4, 1, 'pine'], ['s', `M${W * 0.02} ${y}L${W * 0.12} ${y * 0.03}L${W * 0.85} ${y * 0.03}L${W * 0.98} ${y}`, 1.5, 1, 'metal']); range(24).forEach((i) => s.push(inlay(circle(W * (0.08 + i * 0.036), y + hull * 0.3, 2.6), 'light'))); s.push(...waterline()); }
-  else if (type === 'carrier') s.push(['p', `M0 ${y}H${W}L${W * 0.96} ${y + hull * 0.36}Q${W * 0.95} ${H} ${W * 0.93} ${H}H${W * 0.04}Q${W * 0.02} ${H} ${W * 0.01} ${y + hull * 0.4}z`], ['p', poly([[W * 0.37, y], [W * 0.37, y * 0.42], [W * 0.4, y * 0.42], [W * 0.41, y * 0.2], [W * 0.45, y * 0.2], [W * 0.45, y * 0.5], [W * 0.48, y * 0.5], [W * 0.48, y]])], ['k', line(W * 0.375, y * 0.52, W * 0.445, y * 0.52), 4, 'glass'], on(rect(W * 0.426, 0, W * 0.008, y * 0.3), 'metal'), ...waterline(), ...[0.1, 0.2, 0.62, 0.72, 0.82].map((x): Shape => ['p', poly([[W * x, y], [W * (x + 0.005), y * 0.9], [W * (x + 0.015), y * 0.88], [W * (x + 0.012), y * 0.78], [W * (x + 0.02), y * 0.78], [W * (x + 0.026), y * 0.9], [W * (x + 0.05), y * 0.96], [W * (x + 0.05), y]]), '', 1, 'silver']));
-  else if (type === 'warship' || type === 'battleship') { s.push(['p', base()], ['p', poly([[W * 0.3, y], [W * 0.32, y * 0.62], [W * 0.44, y * 0.62], [W * 0.46, y * 0.22], [W * 0.54, y * 0.22], [W * 0.56, y * 0.55], [W * 0.66, y * 0.55], [W * 0.69, y]])], ['s', `M${W * 0.5} ${y * 0.3}V0`, 7], ['p', poly([[W * 0.36, y * 0.65], [W * 0.355, y * 0.3], [W * 0.4, y * 0.3], [W * 0.405, y * 0.65]])]); for (const [x, d] of (type === 'battleship' ? [[0.18, -1], [0.74, 1], [0.82, 1]] : [[0.8, 1]]) as Pt[]) s.push(['s', line(W * x, y * 0.86, W * (x + d * 0.085), y * 0.76), 5], ['p', rect(W * x - W * 0.03, y * 0.8, W * 0.06, y * 0.22, 4)]); s.push(['k', line(W * 0.47, y * 0.32, W * 0.53, y * 0.32), 4, 'glass'], ...waterline()); }
-  else if (type === 'yacht') { s.push(['p', base()]); range(3).forEach((i) => s.push(['p', poly([[W * (0.1 + i * 0.07), y - (i * y * 0.7) / 3], [W * (0.12 + i * 0.07), y - ((i + 1) * y * 0.7) / 3], [W * (0.7 - i * 0.09), y - ((i + 1) * y * 0.7) / 3], [W * (0.78 - i * 0.09), y - (i * y * 0.7) / 3]])])); range(3).forEach((i) => s.push(['k', `M${W * (0.16 + i * 0.07)} ${y - (i + 0.5) * y * 0.233}H${W * (0.7 - i * 0.09)}`, 9, 'glass'])); s.push(['s', `M${W * 0.4} ${y * 0.3}L${W * 0.38} 0`, 6, 1, 'metal'], ['k', `M${W * 0.14} ${y + hull * 0.34}H${W * 0.8}`, 5, 'glass'], ...waterline()); }
-  else if (type === 'sail' || type === 'tall') { const n = type === 'tall' ? 3 : 1; s.push(['p', `M0 ${H * 0.86}H${W * 0.84}L${W} ${H * 0.8}Q${W * 0.86} ${H} ${W * 0.74} ${H}H${W * 0.11}Q${W * 0.02} ${H} 0 ${H * 0.86}z`]); if (n === 1) s.push(['s', `M${W * 0.5} ${H * 0.87}V0`, 9, 1, 'metal'], on(poly([[W * 0.485, H * 0.02], [W * 0.485, H * 0.82], [W * 0.1, H * 0.82]]), 'sail'), on(poly([[W * 0.52, H * 0.08], [W * 0.92, H * 0.8], [W * 0.52, H * 0.8]]), 'sail')); else range(3).forEach((i) => { const x = W * (0.2 + i * 0.25); s.push(['s', line(x, H * 0.87, x, H * (i === 1 ? 0 : 0.06)), 8, 1, 'mast']); range(4).forEach((j) => { const q = W * (0.055 + j * 0.018); const t = H * (0.08 + j * 0.19 + (i === 1 ? -0.03 : 0.02)); s.push(on(`M${x - q} ${t}H${x + q}Q${x + q * 1.3} ${t + H * 0.08} ${x + q * 1.1} ${t + H * 0.165}H${x - q * 1.1}Q${x - q * 0.8} ${t + H * 0.08} ${x - q} ${t}z`, 'sail'), ['s', line(x - q, t, x + q, t), 4, 1, 'mast']); }); }); if (n === 3) s.push(['s', line(W * 0.84, H * 0.86, W, H * 0.68), 7, 1, 'mast'], ['k', `M${W * 0.02} ${H * 0.9}H${W * 0.86}`, H * 0.022, 'stripe']); }
-  else if (type === 'submarine') { const m = H * 0.66; s.push(['p', `M0 ${m}Q${W * 0.1} ${H * 0.4} ${W * 0.26} ${H * 0.4}H${W * 0.86}Q${W} ${H * 0.42} ${W} ${H * 0.7}Q${W} ${H} ${W * 0.86} ${H}H${W * 0.26}Q${W * 0.1} ${H * 0.98} 0 ${m}z`], ['p', `M${W * 0.62} ${H * 0.42}V${H * 0.12}Q${W * 0.63} ${H * 0.08} ${W * 0.66} ${H * 0.08}H${W * 0.73}Q${W * 0.75} ${H * 0.1} ${W * 0.755} ${H * 0.42}z`], ['p', poly([[W * 0.03, H * 0.62], [W * 0.05, H * 0.22], [W * 0.09, H * 0.22], [W * 0.13, H * 0.5]])], ['s', line(W * 0.69, 0, W * 0.69, H * 0.12), 5, 1, 'metal'], ['s', line(W * 0.008, H * 0.42, W * 0.008, H * 0.94), 9, 1, 'bronze']); }
-  else if (type === 'longship') s.push(['p', `M0 ${H * 0.36}Q${W * 0.03} ${H * 0.68} ${W * 0.16} ${H * 0.72}H${W * 0.84}Q${W * 0.97} ${H * 0.68} ${W} ${H * 0.36}Q${W * 0.99} ${H} ${W * 0.8} ${H}H${W * 0.2}Q${W * 0.01} ${H} 0 ${H * 0.36}z`], ['s', line(W * 0.5, H * 0.74, W * 0.5, 0), 9, 1, 'mast'], on(`M${W * 0.33} ${H * 0.06}H${W * 0.67}Q${W * 0.7} ${H * 0.34} ${W * 0.67} ${H * 0.6}H${W * 0.33}Q${W * 0.36} ${H * 0.34} ${W * 0.33} ${H * 0.06}z`, 'sail'), ...range(4).map((i): Shape => ['k', `M${W * (0.375 + i * 0.075)} ${H * 0.06}Q${W * (0.405 + i * 0.075)} ${H * 0.34} ${W * (0.375 + i * 0.075)} ${H * 0.6}`, W * 0.034, 'stripe']), ...range(9).map((i): Shape => on(circle(W * (0.18 + i * 0.08), H * 0.78, H * 0.05), i % 2 ? 'yellow' : 'red')));
-  else if (type === 'canoe') s.push(['p', `M0 0Q${W * 0.04} ${H * 0.45} ${W * 0.2} ${H * 0.45}H${W * 0.8}Q${W * 0.96} ${H * 0.45} ${W} 0Q${W} ${H} ${W * 0.84} ${H}H${W * 0.16}Q0 ${H} 0 0z`], ['k', `M${W * 0.05} ${H * 0.62}H${W * 0.95}`, H * 0.05]);
-  else if (type === 'top') { const h2 = Math.max(40, len) ; return { w: W, h: h2, s: [['p', `M${W} ${h2 / 2}Q${W * 0.86} 0 ${W * 0.62} 0H0V${h2}H${W * 0.62}Q${W * 0.86} ${h2} ${W} ${h2 / 2}z`]] }; }
-  else s.push(['p', base()], ['p', rect(W * 0.12, y * 0.3, W * 0.2, y * 0.7)]);
+  if (type === 'yacht') { s.push(['p', `M0 ${y}L${W} ${y - hull * 0.12}Q${W * 0.98} ${H * 0.95} ${W * 0.95} ${H}H${W * 0.03}Q${W * 0.005} ${H} 0 ${y}z`]); range(3).forEach((i) => s.push(['p', poly([[W * (0.1 + i * 0.07), y - (i * y * 0.7) / 3], [W * (0.12 + i * 0.07), y - ((i + 1) * y * 0.7) / 3], [W * (0.7 - i * 0.09), y - ((i + 1) * y * 0.7) / 3], [W * (0.78 - i * 0.09), y - (i * y * 0.7) / 3]])])); range(3).forEach((i) => s.push(['k', `M${W * (0.16 + i * 0.07)} ${y - (i + 0.5) * y * 0.233}H${W * (0.7 - i * 0.09)}`, 9, 'glass'])); s.push(['s', `M${W * 0.4} ${y * 0.3}L${W * 0.38} 0`, 6, 1, 'metal'], ['k', `M${W * 0.14} ${y + hull * 0.34}H${W * 0.8}`, 5, 'glass'], inlay(rect(0, H - hull * 0.26, W, hull * 0.27), 'keel')); }
+  else s.push(['p', `M0 ${H * 0.36}Q${W * 0.03} ${H * 0.68} ${W * 0.16} ${H * 0.72}H${W * 0.84}Q${W * 0.97} ${H * 0.68} ${W} ${H * 0.36}Q${W * 0.99} ${H} ${W * 0.8} ${H}H${W * 0.2}Q${W * 0.01} ${H} 0 ${H * 0.36}z`], ['s', line(W * 0.5, H * 0.74, W * 0.5, 0), 9, 1, 'mast'], on(`M${W * 0.33} ${H * 0.06}H${W * 0.67}Q${W * 0.7} ${H * 0.34} ${W * 0.67} ${H * 0.6}H${W * 0.33}Q${W * 0.36} ${H * 0.34} ${W * 0.33} ${H * 0.06}z`, 'sail'), ...range(4).map((i): Shape => ['k', `M${W * (0.375 + i * 0.075)} ${H * 0.06}Q${W * (0.405 + i * 0.075)} ${H * 0.34} ${W * (0.375 + i * 0.075)} ${H * 0.6}`, W * 0.034, 'stripe']), ...range(9).map((i): Shape => on(circle(W * (0.18 + i * 0.08), H * 0.78, H * 0.05), i % 2 ? 'yellow' : 'red')));
   return { w: W, h: H, s, ms: { length: ['x', 0, 1], height: ['y', 0, 1] } };
 };
 
@@ -188,35 +127,14 @@ export const rocket = ({ h = 110.6, st = [[10.1, 42], [10.1, 24.9], [6.6, 17.8]]
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 
-/** Smooth curves swing past their points; pull the points in so the curve itself fills the width exactly. */
-const fitted = (pts: Pt[], W: number, k: number): Pt[] => {
-  const n = pts.length;
-  let lo = Infinity;
-  let hi = -Infinity;
-  range(n).forEach((i) => {
-    const [a, b, e, f] = [pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]].map((q) => q[0]);
-    const c1 = b + (e - a) * k;
-    const c2 = e - (f - b) * k;
-    range(21).forEach((j) => { const t = j / 20; const u = 1 - t; const x = u * u * u * b + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * e; lo = Math.min(lo, x); hi = Math.max(hi, x); });
-  });
-  return pts.map(([x, y]) => [((x - lo) / (hi - lo)) * W, y]);
-};
-
-/** Road vehicles side-on with true length : height. */
-export const car = ({ len = 4.3, h = 1.5, type = 'hatch' }: P): Art => {
+/** Buses, a racing car and large lorries side-on with true length : height. Ordinary cars: cars.ts. */
+export const car = ({ len = 12, h = 3.1, type = 'bus' }: P): Art => {
   const W = 1000;
   const H = (h / len) * W;
   const s: Shape[] = [];
   const wheels = (xs: number[], r: number) => xs.forEach((x) => s.push(inlay(circle(W * x, H - r, r * 1.16), 'dark'), on(circle(W * x, H - r, r), 'tyre'), on(circle(W * x, H - r, r * 0.6), 'rim'), ...range(5).map((i): Shape => ['k', line(W * x + r * 0.2 * Math.cos(i * 1.2566 + 0.3), H - r + r * 0.2 * Math.sin(i * 1.2566 + 0.3), W * x + r * 0.52 * Math.cos(i * 1.2566 + 0.3), H - r + r * 0.52 * Math.sin(i * 1.2566 + 0.3)), r * 0.12])));
   const lamp = (x: number, y: number, w: number, h: number, tone = 'light'): void => void s.push(inlay(rect(W * x, H * y, W * w, H * h, H * h * 0.4), tone));
-  const r = H * 0.23;
-  if (type === 'truck' || type === 'semi') {
-    const q = H * 0.13;
-    s.push(on(rect(0, H * 0.02, W * 0.8, H * 0.74), 'box'), ['p', `M${W * 0.83} ${H * 0.86}V${H * 0.16}Q${W * 0.84} ${H * 0.08} ${W * 0.9} ${H * 0.1}H${W * 0.965}Q${W * 0.985} ${H * 0.4} ${W} ${H * 0.52}V${H * 0.86}z`], inlay(poly([[W * 0.93, H * 0.18], [W * 0.965, H * 0.18], [W * 0.982, H * 0.44], [W * 0.93, H * 0.44]]), 'glass'), on(rect(W * 0.02, H * 0.78, W * 0.96, H * 0.06), 'dark'));
-    wheels([0.07, 0.14, 0.21, 0.74, 0.8, 0.945], q);
-    lamp(0.986, 0.68, 0.02, 0.07);
-  } else if (type === 'bus') { s.push(['p', rect(0, 0, W, H * 0.9, H * 0.08)], inlay(rect(W * 0.03, H * 0.16, W * 0.84, H * 0.3, H * 0.03), 'glass'), inlay(rect(W * 0.9, H * 0.16, W * 0.1, H * 0.42, H * 0.03), 'glass'), ...range(7).map((i): Shape => ['p', rect(W * (0.13 + i * 0.105), H * 0.15, W * 0.01, H * 0.32)]), ['k', rect(W * 0.62, H * 0.12, W * 0.09, H * 0.72, H * 0.02), H * 0.012], inlay(rect(0, H * 0.62, W, H * 0.05), 'stripe')); wheels([0.2, 0.8], H * 0.15); lamp(0.975, 0.68, 0.03, 0.08); lamp(-0.005, 0.66, 0.015, 0.1, 'red-light'); }
-  else if (type === 'doubledecker') { s.push(['p', rect(0, 0, W, H * 0.92, H * 0.06)], inlay(rect(W * 0.04, H * 0.1, W * 0.96, H * 0.2, H * 0.02), 'glass'), inlay(rect(W * 0.2, H * 0.46, W * 0.8, H * 0.2, H * 0.02), 'glass'), ...range(6).map((i): Shape => ['p', rect(W * (0.16 + i * 0.135), H * 0.09, W * 0.012, H * 0.22)]), ...range(5).map((i): Shape => ['p', rect(W * (0.295 + i * 0.135), H * 0.45, W * 0.012, H * 0.22)]), inlay(rect(0, H * 0.375, W, H * 0.02), 'stripe')); wheels([0.2, 0.8], H * 0.115); lamp(0.975, 0.74, 0.03, 0.05); lamp(-0.005, 0.7, 0.015, 0.08, 'red-light'); }
+  if (type === 'bus') { s.push(['p', rect(0, 0, W, H * 0.9, H * 0.08)], inlay(rect(W * 0.03, H * 0.16, W * 0.84, H * 0.3, H * 0.03), 'glass'), inlay(rect(W * 0.9, H * 0.16, W * 0.1, H * 0.42, H * 0.03), 'glass'), ...range(7).map((i): Shape => ['p', rect(W * (0.13 + i * 0.105), H * 0.15, W * 0.01, H * 0.32)]), ['k', rect(W * 0.62, H * 0.12, W * 0.09, H * 0.72, H * 0.02), H * 0.012], inlay(rect(0, H * 0.62, W, H * 0.05), 'stripe')); wheels([0.2, 0.8], H * 0.15); lamp(0.975, 0.68, 0.03, 0.08); lamp(-0.005, 0.66, 0.015, 0.1, 'red-light'); }
   else if (type === 'f1') {
     s.push(['p', smooth([[W * 0.05, H * 0.6], [W * 0.2, H * 0.36], [W * 0.36, H * 0.12], [W * 0.42, 0], [W * 0.455, H * 0.03], [W * 0.475, H * 0.3], [W * 0.56, H * 0.36], [W * 0.68, H * 0.42], [W * 0.9, H * 0.68], [W * 0.985, H * 0.8], [W * 0.98, H * 0.86], [W * 0.84, H * 0.84], [W * 0.6, H * 0.8], [W * 0.3, H * 0.8], [W * 0.06, H * 0.78]], true, 0.1)]);
     s.push(['p', rect(W * 0.18, H * 0.86, W * 0.56, H * 0.06)], ['p', smooth([[W * 0.24, H * 0.62], [W * 0.4, H * 0.42], [W * 0.56, H * 0.46], [W * 0.62, H * 0.62], [W * 0.58, H * 0.86], [W * 0.26, H * 0.86]], true, 0.08)], ['k', `M${W * 0.27} ${H * 0.66}Q${W * 0.44} ${H * 0.5} ${W * 0.6} ${H * 0.6}`, 6]);
@@ -244,7 +162,7 @@ export const car = ({ len = 4.3, h = 1.5, type = 'hatch' }: P): Art => {
     lamp(0.98, 0.64, 0.03, 0.08);
   } else if (type === 'ambulance') {
     s.push(['p', rect(0, H * 0.06, W * 0.66, H * 0.8, H * 0.04)], ['p', `M${W * 0.67} ${H * 0.86}V${H * 0.22}H${W * 0.77}Q${W * 0.8} ${H * 0.22} ${W * 0.86} ${H * 0.5}L${W * 0.97} ${H * 0.56}Q${W} ${H * 0.58} ${W} ${H * 0.68}V${H * 0.86}z`], on(rect(W * 0.58, 0, W * 0.07, H * 0.065, H * 0.02), 'blue-light'), on(rect(W * 0.03, 0, W * 0.07, H * 0.065, H * 0.02), 'blue-light'), inlay(poly([[W * 0.7, H * 0.28], [W * 0.77, H * 0.28], [W * 0.83, H * 0.5], [W * 0.7, H * 0.5]]), 'glass'));
-    s.push(['c', `M${W * 0.3} ${H * 0.22}h${H * 0.13}v${H * 0.13}h${H * 0.13}v${H * 0.13}h${-H * 0.13}v${H * 0.13}h${-H * 0.13}v${-H * 0.13}h${-H * 0.13}v${-H * 0.13}h${H * 0.13}z`, 1, 'red'], inlay(rect(0, H * 0.68, W, H * 0.07), 'stripe'));
+    s.push(['k', `M${W * 0.12} ${H * 0.42}H${W * 0.24}l${W * 0.02} ${-H * 0.09}l${W * 0.035} ${H * 0.27}l${W * 0.04} ${-H * 0.36}l${W * 0.035} ${H * 0.24}l${W * 0.018} ${-H * 0.06}H${W * 0.53}`, H * 0.035, 'red'], inlay(rect(0, H * 0.68, W, H * 0.07), 'stripe'));
     wheels([0.2, 0.83], H * 0.155);
     lamp(0.97, 0.63, 0.035, 0.07);
   } else if (type === 'monster') {
@@ -255,34 +173,6 @@ export const car = ({ len = 4.3, h = 1.5, type = 'hatch' }: P): Art => {
     s.push(['p', poly([[0, H * 0.12], [W * 0.05, H * 0.04], [W * 0.6, H * 0.02], [W * 0.98, 0], [W, H * 0.05], [W * 0.72, H * 0.12], [W * 0.66, H * 0.5], [W * 0.18, H * 0.56]])], on(rect(W * 0.12, H * 0.57, W * 0.82, H * 0.13), 'dark'), ['p', poly([[W * 0.75, H * 0.17], [W * 0.92, H * 0.17], [W * 0.92, H * 0.56], [W * 0.72, H * 0.56]])], inlay(poly([[W * 0.8, H * 0.21], [W * 0.9, H * 0.21], [W * 0.9, H * 0.35], [W * 0.785, H * 0.35]]), 'glass'), ['p', rect(W * 0.9, H * 0.46, W * 0.07, H * 0.3)], ['k', line(W * 0.94, H * 0.46, W * 0.94, H * 0.76), 5]);
     range(5).forEach((i) => s.push(['k', line(W * (0.15 + i * 0.1), H * 0.06, W * (0.21 + i * 0.09), H * 0.53), 6]));
     wheels([0.27, 0.79], H * 0.247);
-  } else {
-    const shape: Record<string, Pt[]> = {
-      fins: [[0, 0.16], [0.05, 0.22], [0.2, 0.34], [0.36, 0.33], [0.42, 0.02], [0.58, 0], [0.655, 0.32], [0.95, 0.42], [1, 0.52], [0.99, 0.8], [0.01, 0.8], [0.035, 0.42]],
-      hatch: [[0.01, 0.5], [0.05, 0.12], [0.12, 0.02], [0.5, 0], [0.62, 0.1], [0.74, 0.4], [0.96, 0.52], [1, 0.66], [0.99, 0.84], [0, 0.84]],
-      sedan: [[0, 0.46], [0.16, 0.38], [0.3, 0.04], [0.52, 0], [0.62, 0.08], [0.74, 0.38], [0.96, 0.5], [1, 0.64], [0.99, 0.84], [0.01, 0.84]],
-      suv: [[0, 0.42], [0.03, 0.08], [0.1, 0], [0.55, 0], [0.63, 0.08], [0.72, 0.36], [0.97, 0.42], [1, 0.56], [0.99, 0.82], [0, 0.82]],
-      sports: [[0, 0.4], [0.1, 0.34], [0.28, 0.08], [0.44, 0], [0.56, 0.06], [0.7, 0.4], [0.94, 0.58], [1, 0.72], [0.99, 0.86], [0.01, 0.86]],
-      van: [[0, 0.06], [0.02, 0], [0.68, 0], [0.78, 0.06], [0.88, 0.42], [0.98, 0.52], [1, 0.62], [0.99, 0.86], [0, 0.86]],
-      pickup: [[0, 0.46], [0.4, 0.46], [0.42, 0.04], [0.47, 0], [0.66, 0], [0.76, 0.4], [0.97, 0.46], [1, 0.58], [0.99, 0.82], [0, 0.82]],
-      micro: [[0.02, 0.5], [0.06, 0.08], [0.2, 0], [0.55, 0], [0.74, 0.1], [0.9, 0.46], [1, 0.58], [0.99, 0.82], [0.01, 0.82]],
-      limo: [[0, 0.46], [0.08, 0.36], [0.14, 0.04], [0.72, 0], [0.78, 0.06], [0.84, 0.36], [0.97, 0.48], [1, 0.62], [0.99, 0.84], [0.01, 0.84]],
-    };
-    const p = (shape[type] ?? shape.hatch).map(([x, y]): Pt => [x * W, y * H]);
-    s.push(['p', smooth(fitted(p, W, 0.07), true, 0.07)]);
-    const win: Record<string, Pt[]> = { fins: [[0.4, 0.33], [0.44, 0.07], [0.575, 0.05], [0.63, 0.33]], hatch: [[0.1, 0.42], [0.15, 0.1], [0.49, 0.08], [0.58, 0.14], [0.68, 0.42]], sedan: [[0.22, 0.4], [0.33, 0.11], [0.51, 0.08], [0.59, 0.13], [0.69, 0.4]], suv: [[0.07, 0.38], [0.1, 0.1], [0.54, 0.09], [0.6, 0.14], [0.67, 0.38]], sports: [[0.3, 0.36], [0.38, 0.12], [0.45, 0.09], [0.54, 0.14], [0.63, 0.4]], van: [[0.6, 0.42], [0.6, 0.1], [0.72, 0.1], [0.81, 0.42]], pickup: [[0.46, 0.4], [0.485, 0.1], [0.64, 0.09], [0.71, 0.4]], micro: [[0.14, 0.42], [0.18, 0.12], [0.55, 0.1], [0.7, 0.18], [0.82, 0.44]], limo: [[0.12, 0.4], [0.16, 0.11], [0.71, 0.08], [0.76, 0.12], [0.8, 0.4]] };
-    const q = (win[type] ?? win.hatch).map(([x, y]): Pt => [x * W, y * H]);
-    s.push(inlay(poly(q), 'glass'));
-    if (type !== 'van' && type !== 'pickup' && type !== 'fins') s.push(['p', rect(W * 0.38, H * 0.05, W * 0.016, H * 0.4)]);
-    if (type === 'limo') s.push(['p', rect(W * 0.55, H * 0.05, W * 0.01, H * 0.4)]);
-    // Doors, lamps and the sill
-    const [front, sill] = [q[q.length - 1][0], H * 0.74];
-    if (type === 'sedan' || type === 'suv' || type === 'hatch' || type === 'limo') s.push(['k', `M${W * 0.388} ${H * 0.42}V${sill}M${front - W * 0.02} ${H * 0.46}V${sill}H${W * 0.3}`, H * 0.014]);
-    else s.push(['k', `M${front - W * 0.02} ${H * 0.46}V${sill}H${q[0][0] + W * 0.05}V${H * 0.44}`, H * 0.014]);
-    const y = p.at(-3)?.[1] ?? H * 0.6;
-    lamp(0.945, y / H - 0.055, 0.045, 0.085);
-    lamp(0.0, Math.min(0.56, y / H - 0.06), 0.028, 0.1, 'red-light');
-    if (type === 'fins') s.push(['k', `M${W * 0.03} ${H * 0.56}H${W * 0.97}`, H * 0.03, 'silver']);
-    wheels(type === 'limo' ? [0.13, 0.86] : type === 'fins' ? [0.22, 0.82] : [0.2, 0.8], r);
   }
   return { w: W, h: H, s, ms: { length: ['x', 0, 1], height: ['y', 0, 1] } };
 };

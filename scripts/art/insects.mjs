@@ -1,5 +1,5 @@
 // Insects, spiders and mites from above. Winged ones are symmetrical about x = 0 (head up); the rest lie along x, head to the right.
-import { as, chance, dot, ell, f, k, l, near, range, stripes, tube } from './pen.mjs';
+import { as, dot, ell, f, k, l, near, range, stripes, tube } from './pen.mjs';
 import { transform } from './path.mjs';
 
 /** The same pieces on both sides of the middle line, which is vertical or horizontal. */

@@ -1,12 +1,10 @@
 // The best-known large animals. Hoofed ones and the bear are drawn in percent of the shoulder height (shoulder y = 0,
 // ground y = 100, facing right), giraffe and pig in centimetres and the tyrannosaur in tenths of a metre from the ground up.
 import { as, chance, dot, ell, f, far, k, l, line, near, pl, range, rings, see, stripes, tail, tube } from './pen.mjs';
-import { F, K, L, U, both, dark, round, shade } from './upright.mjs';
+import { F, K, L, both, dark, round, shade } from './upright.mjs';
 
 const SHOULDER = { shoulder: ['y', 0, 100] };
 const hoof = (x0, x1, h = 5, y = 100) => as('dark', f(`${x0 + 0.6},${y - h}! ${x1 - 1},${y - h}! ${x1 + 0.6},${y}! ${x0},${y}!`));
-/** Tapering tube given from the ground up. */
-const T = (...pts) => tube(pts.map(([x, y, r]) => [x, -y, r]));
 
 /** Horn: a tapering tube with a round root. */
 const root = (...pts) => [dot(...pts[0], false), ...tail(pts)];

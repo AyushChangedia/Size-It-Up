@@ -1,6 +1,6 @@
 // Mammals in natural walking poses, facing right. Those with hooves, paws or trunks are drawn in percent of the shoulder
 // height (shoulder y = 0, ground y = 100), smaller ones in centimetres. `at` holds the measured stretch in the same units.
-import { as, chance, curls, dot, ell, f, far, k, l, locks, near, range, tail, tube } from './pen.mjs';
+import { as, chance, curls, dot, ell, f, far, k, l, near, range, tail, tube } from './pen.mjs';
 
 /** A hoof under a leg: left edge, right edge, height, on the ground at y. */
 const hoof = (x0, x1, h = 5, y = 100) => as('dark', f(`${x0 + 0.6},${y - h}! ${x1 - 1},${y - h}! ${x1 + 0.6},${y}! ${x0},${y}!`));

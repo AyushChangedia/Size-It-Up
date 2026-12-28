@@ -1,5 +1,5 @@
 // Things from home, shop and street, drawn in centimetres (small ones in millimetres) with every material as a piece of its own.
-import { as, box, cut, dot, ell, f, k, l, line, p, pk, pl, rad, range, see } from './pen.mjs';
+import { as, box, dot, ell, f, k, l, line, p, pk, pl, rad, range, see } from './pen.mjs';
 
 /** One of the sixteen feathers of a shuttlecock, seen from the side under an angle to the viewer (millimetres). */
 const feather = (a) => {

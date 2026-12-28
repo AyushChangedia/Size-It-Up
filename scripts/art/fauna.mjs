@@ -1,6 +1,6 @@
 // Birds, mammals, reptiles and fish in straight poses, so the measured stretch (bill tip to tail tip,
 // nose to tail, ground to crown) runs along one side of the drawing. Animals face right.
-import { F, body, c, dot, ell, f, k, l, p, range, tube } from './pen.mjs';
+import { F, c, dot, ell, f, k, l, p, range } from './pen.mjs';
 
 const x = (a, b) => ['x', a, b];
 const y = (a, b) => ['y', a, b];
@@ -94,7 +94,7 @@ export const fauna = {
 
   // ───────── reptiles ─────────
   'gecko-straight': { m: x(0, 1), sym: true, shapes: [
-    ...[-1, 1].flatMap((s) => [[146, 1], [106, -1]].flatMap(([a, d]) => { const [u, v] = [a + d * 12, s * 35]; return [l(`${a},${s * 8} ${a - d * 3},${s * 20} ${u - d * 4},${s * 30}`, 5.4), ...range(5).flatMap((i) => { const q = (s * 90 + (i - 2) * 38 * -s * d) * (Math.PI / 180); const [e, g] = [u - d * 4 + 9 * Math.cos(q), s * 30 + 9 * Math.sin(q)]; return [l(`${u - d * 4},${s * 30}! ${e},${g}!`, 2), dot(e, g, 2, false)]; })]; })),
+    ...[-1, 1].flatMap((s) => [[146, 1], [106, -1]].flatMap(([a, d]) => { const u = a + d * 12; return [l(`${a},${s * 8} ${a - d * 3},${s * 20} ${u - d * 4},${s * 30}`, 5.4), ...range(5).flatMap((i) => { const q = (s * 90 + (i - 2) * 38 * -s * d) * (Math.PI / 180); const [e, g] = [u - d * 4 + 9 * Math.cos(q), s * 30 + 9 * Math.sin(q)]; return [l(`${u - d * 4},${s * 30}! ${e},${g}!`, 2), dot(e, g, 2, false)]; })]; })),
     f('200,0 195,-8 183,-13 169,-12 158,-8 146,-9 128,-14 110,-13 97,-8 84,-5.4 48,-3.6 0,0! 48,3.6 84,5.4 97,8 110,13 128,14 146,9 158,8 169,12 183,13 195,8'), dot(183, -8, 2.4), dot(183, 8, 2.4), ...range(6).map((i) => k(`${150 - i * 13},-6 ${147 - i * 13},0 ${150 - i * 13},6`, 2)), ...range(5).map((i) => k(`${74 - i * 13},-4! ${74 - i * 13},4!`, 1.6))] },
   'chameleon-straight': { m: x(0, 1), shapes: [
     l('112,66 104,80 112,92', 5.6), l('146,66 156,80 148,92', 5.6), f('0,72! 40,64 74,57 95,48 112,37 132,31 150,32 162,24 171,5! 183,18 192,33 200,46 197,52 184,56 170,60 156,70 136,76 114,75 96,68 74,65 40,70'), l('124,68 116,82 124,96', 6), l('136,68 148,84 140,96', 6), p('M90 94H172V99H90Z'),

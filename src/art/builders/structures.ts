@@ -1,4 +1,4 @@
-import { circle, ellipse, line, poly, rect, seeded, smooth, type Pt } from '../path';
+import { circle, line, poly, rect, seeded, smooth, type Pt } from '../path';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -29,7 +29,7 @@ export const tower = ({ w = 50, h = 300, set = [], crown = 'flat', spire = 0, st
     else if (i + 1 === steps.length && crown === 'round') s.push(['p', `M${x} ${y0}V${y1 + W * q * 0.4}Q${x} ${y1} ${W / 2} ${y1}Q${x + W * q} ${y1} ${x + W * q} ${y1 + W * q * 0.4}V${y0}z`]);
     else if (i + 1 === steps.length && crown === 'taper') s.push(['p', poly([[x, y0], [x + W * q * 0.18, y1], [x + W * q * 0.82, y1], [x + W * q, y0]])]);
     else s.push(['p', rect(x, y1, W * q, y0 - y1)]);
-    const cols = style === 'blank' ? 0 : Math.max(2, Math.round((W * q) / 26));
+    const cols = Math.max(2, Math.round((W * q) / 26));
     const margin = crown === 'flat' || i + 1 < steps.length ? 10 : W * q * 0.7;
     if (style === 'grid' || style === 'v') range(cols - 1).forEach((c) => s.push(['k', line(x + ((c + 1) * W * q) / cols, y1 + margin, x + ((c + 1) * W * q) / cols, y0 - 8), 3.5]));
     if (style === 'grid' || style === 'h') range(Math.floor((y0 - y1 - margin) / 46)).forEach((r) => s.push(['k', line(x + 6, y1 + margin + (r + 0.5) * 46, x + W * q - 6, y1 + margin + (r + 0.5) * 46), 3.5]));
@@ -99,13 +99,9 @@ export const mast = ({ style = 'guyed', w = 10, h = 300, rotor = 0, swept = fals
   const W = Math.max(26, (w / h) * H);
   if (style === 'chimney') s.push(['p', poly([[W * 0.22, 0], [W * 0.78, 0], [W, H], [0, H]])], ...[0.06, 0.16, 0.26].map((y): Shape => ['c', poly([[W * (0.2 - y * 0.2), H * y], [W * (0.8 + y * 0.2), H * y], [W * (0.81 + y * 0.2), H * (y + 0.05)], [W * (0.19 - y * 0.2), H * (y + 0.05)]]), 1, 'red']));
   else if (style === 'cooling') { const q = W; s.push(['p', `M${q * 0.17} 0H${q * 0.83}C${q * 0.72} 260 ${q * 0.76} 380 ${q} ${H}H0C${q * 0.24} 380 ${q * 0.28} 260 ${q * 0.17} 0z`], ...range(9).map((i): Shape => ['k', line(q * (0.06 + i * 0.11), H * 0.93, q * (0.1 + i * 0.1), H), 6])); }
-  else if (style === 'lighthouse') s.push(['p', poly([[W * 0.24, H * 0.2], [W * 0.76, H * 0.2], [W * 0.94, H], [W * 0.06, H]])], ['p', rect(W * 0.16, H * 0.165, W * 0.68, H * 0.035)], ['p', rect(W * 0.3, H * 0.075, W * 0.4, H * 0.09)], inlay(rect(W * 0.33, H * 0.085, W * 0.34, H * 0.07), 'light'), ['p', `M${W * 0.24} ${H * 0.078}Q${W * 0.3} ${H * 0.02} ${W / 2} ${H * 0.018}Q${W * 0.7} ${H * 0.02} ${W * 0.76} ${H * 0.078}z`], ['p', rect(W * 0.485, 0, W * 0.03, H * 0.03)], ...[0.34, 0.6].map((y): Shape => ['c', poly([[W * (0.24 - (y - 0.2) * 0.22), H * y], [W * (0.76 + (y - 0.2) * 0.22), H * y], [W * (0.8 + (y - 0.2) * 0.22), H * (y + 0.13)], [W * (0.2 - (y - 0.2) * 0.22), H * (y + 0.13)]]), 1, 'red']));
   else if (style === 'lattice') { s.push(['s', `M${W * 0.03} ${H - 6.5}L${W * 0.46} 6.5M${W * 0.97} ${H - 6.5}L${W * 0.54} 6.5`, 13]); range(9).forEach((i) => { const a = i / 9; const b = (i + 1) / 9; const x = (f: number) => W * (0.03 + 0.43 * f); s.push(['s', `M${x(a)} ${H * (1 - a)}L${W - x(b)} ${H * (1 - b)}M${W - x(a)} ${H * (1 - a)}L${x(b)} ${H * (1 - b)}`, 6]); }); }
-  else if (style === 'pylon') { s.push(['s', `M${W * 0.2} ${H - 6}L${W * 0.45} 6M${W * 0.8} ${H - 6}L${W * 0.55} 6`, 12]); range(7).forEach((i) => { const a = i / 7; const b = (i + 1) / 7; const x = (f: number) => W * (0.2 + 0.25 * f); s.push(['s', `M${x(a)} ${H * (1 - a)}L${W - x(b)} ${H * (1 - b)}M${W - x(a)} ${H * (1 - a)}L${x(b)} ${H * (1 - b)}`, 6]); }); for (const [y, q] of [[0.12, 0.72], [0.25, 1], [0.38, 0.8]]) s.push(['s', line(W * (0.5 - q / 2), H * y, W * (0.5 + q / 2), H * y), 12], ['s', `${line(W * (0.5 - q / 2) + 6, H * y, W * (0.5 - q / 2) + 6, H * y + 34)}${line(W * (0.5 + q / 2) - 6, H * y, W * (0.5 + q / 2) - 6, H * y + 34)}`, 9]); }
   else if (style === 'flagpole') s.push(['p', rect(0, 0, W * 0.07, H)], on(`M${W * 0.07} ${H * 0.02}Q${W * 0.3} ${H * 0.02 - W * 0.03} ${W * 0.55} ${H * 0.02 + W * 0.02}T${W} ${H * 0.02}V${H * 0.02 + W * 0.6}Q${W * 0.8} ${H * 0.02 + W * 0.64} ${W * 0.55} ${H * 0.02 + W * 0.61}T${W * 0.07} ${H * 0.02 + W * 0.6}z`, 'flag'));
-  else if (style === 'obelisk') s.push(['p', poly([[W * 0.5, 0], [W * 0.68, H * 0.06], [W * 0.82, H * 0.94], [W, H * 0.94], [W, H], [0, H], [0, H * 0.94], [W * 0.18, H * 0.94], [W * 0.32, H * 0.06]])]);
   else if (style === 'column') s.push(['p', poly([[W * 0.3, H * 0.2], [W * 0.7, H * 0.2], [W * 0.72, H * 0.86], [W * 0.28, H * 0.86]])], ['p', rect(W * 0.12, H * 0.165, W * 0.76, H * 0.035)], ['p', rect(W * 0.04, H * 0.86, W * 0.92, H * 0.14)], on(smooth([[W * 0.42, H * 0.165], [W * 0.4, H * 0.08], [W * 0.46, H * 0.045], [W * 0.46, H * 0.01], [W * 0.54, H * 0.01], [W * 0.54, H * 0.045], [W * 0.62, H * 0.08], [W * 0.58, H * 0.165]]), 'statue'));
-  else if (style === 'silo') s.push(['p', `M0 ${H * 0.12}Q0 0 ${W / 2} 0Q${W} 0 ${W} ${H * 0.12}V${H}H0z`], ...range(8).map((i): Shape => ['k', line(0, H * (0.16 + i * 0.1), W, H * (0.16 + i * 0.1)), 7]));
   else if (style === 'minaret') s.push(['p', poly([[W * 0.28, H * 0.12], [W * 0.72, H * 0.12], [W * 0.86, H], [W * 0.14, H]])], on(`M${W * 0.26} ${H * 0.12}Q${W * 0.28} ${H * 0.05} ${W / 2} ${H * 0.03}Q${W * 0.72} ${H * 0.05} ${W * 0.74} ${H * 0.12}z`, 'dome'), on(rect(W * 0.48, 0, W * 0.04, H * 0.04), 'gold'), ...[0.2, 0.46, 0.72].map((y): Shape => ['p', poly([[W * 0.06, H * y], [W * 0.94, H * y], [W * 0.82, H * (y + 0.03)], [W * 0.18, H * (y + 0.03)]])]));
   else if (style === 'pagoda') range(5).forEach((i) => { const y = H * (0.18 + i * 0.165); const q = 0.52 + i * 0.09; s.push(['p', rect(W * (0.5 - q / 3.4), y + H * 0.045, (W * q) / 1.7, H * (i === 4 ? 0.115 : 0.13))], on(`M${W * (0.5 - q / 2)} ${y + H * 0.05}Q${W * (0.5 - q / 4)} ${y + H * 0.035} ${W * (0.5 - q / 5)} ${y}H${W * (0.5 + q / 5)}Q${W * (0.5 + q / 4)} ${y + H * 0.035} ${W * (0.5 + q / 2)} ${y + H * 0.05}z`, 'roof')); });
   else s.push(['p', rect(0, 0, W, H)]);
@@ -161,7 +157,7 @@ export const mountain = ({ style = 'peak', slope = 0.6, snow: white = true }: P,
   const W = 1000;
   const H = Math.max(140, slope * W);
   const s: Shape[] = [];
-  if (style === 'volcano' || style === 'cone') {
+  if (style === 'volcano') {
     const c = style === 'volcano' ? 0.075 : 0.02;
     s.push(['p', `M0 ${H}Q${W * 0.32} ${H * 0.78} ${W * (0.5 - c)} ${H * 0.02}Q${W * 0.5} ${H * (style === 'volcano' ? 0.07 : -0.02)} ${W * (0.5 + c)} 0Q${W * 0.68} ${H * 0.78} ${W} ${H}z`]);
     s.push(['c', `M${W * (0.5 - c)} ${H * 0.02}Q${W * 0.5} ${H * 0.07} ${W * (0.5 + c)} 0Q${W * 0.6} ${H * 0.3} ${W * 0.64} ${H * 0.36}L${W * 0.58} ${H * 0.28}L${W * 0.55} ${H * 0.4}L${W * 0.5} ${H * 0.27}L${W * 0.45} ${H * 0.42}L${W * 0.42} ${H * 0.28}L${W * 0.37} ${H * 0.35}Q${W * 0.42} ${H * 0.25} ${W * (0.5 - c)} ${H * 0.02}z`, 1, 'cap']);
@@ -251,11 +247,10 @@ export const depth = ({ style = 'trench', a = 0.7, fill }: P, id: string): Art =
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 
-/** Stadiums and arenas from the side; ring from above. */
-export const stadium = ({ style = 'bowl', a = 0.25 }: P): Art => {
+/** Stadiums and arenas from the side. */
+export const stadium = ({ a = 0.25 }: P): Art => {
   const W = 1000;
   const H = a * W;
-  if (style === 'plan') return { w: W, h: H, s: [['p', ellipse(W / 2, H / 2, W / 2, H / 2)], inlay(ellipse(W / 2, H / 2, W * 0.27, H * 0.24), 'turf'), ['k', rect(W * 0.34, H * 0.39, W * 0.32, H * 0.22), 5, 'line'], ['k', ellipse(W / 2, H / 2, W * 0.4, H * 0.39), 6]] };
   return { w: W, h: H, s: [['p', `M0 ${H * 0.2}Q${W / 2} ${-H * 0.14} ${W} ${H * 0.2}L${W * 0.94} ${H}H${W * 0.06}z`], ['k', `M${W * 0.02} ${H * 0.36}Q${W / 2} ${H * 0.08} ${W * 0.98} ${H * 0.36}`, 8], ...range(21).map((i): Shape => ['k', line(W * (0.08 + i * 0.042), H * 0.42, W * (0.1 + i * 0.04), H * 0.94), 5]), ['k', `M${W * 0.05} ${H * 0.6}Q${W / 2} ${H * 0.4} ${W * 0.95} ${H * 0.6}M${W * 0.06} ${H * 0.8}Q${W / 2} ${H * 0.64} ${W * 0.94} ${H * 0.8}`, H * 0.09, 'glass']], ms: { width: ['x', 0, 1], length: ['x', 0, 1], height: ['y', 0, 1] } };
 };
 

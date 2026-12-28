@@ -169,7 +169,7 @@ const charles = () => {
 
 /** Coalbrookdale: five cast iron ribs between stone abutments. */
 const ironBridge = () => {
-  const [a, b] = [14.7, 45.3]; const mid = 30; const r = 15.3;
+  const [a, b] = [14.7, 45.3]; const mid = 30;
   const half = (q, base) => `M${mid - q} ${-base}V${-(base + 0.01)}A${q} ${q} 0 0 1 ${mid + q} ${-(base + 0.01)}V${-base}`;
   const road = (q) => 17.6 + 1.5 * (1 - ((q - mid) / 30) ** 2);
   return { ms: { span: x(a / 60, b / 60) }, shapes: [area([...curve(road, 0, 60, 24), ...curve((q) => road(q) + 0.95, 60, 0, 24)]), ...curve((q) => road(q) + 2.1, 0.2, 59.8, 60).map(([q, h]) => line([[q, h], [q, h - 1.3]], 0.2)), line(curve((q) => road(q) + 2.1, 0.13, 59.87, 24), 0.26),
