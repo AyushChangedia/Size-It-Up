@@ -75,7 +75,6 @@ export const names = {
   tuna: 'far 2 6',
   marlin: 'far 3',
   coelacanth: 'far 5',
-  fish: 'far 5',
   'clownfish-side': 'white 4-6',
   seahorse: 'far 1',
   snail: 'spiral 1',

@@ -1,4 +1,4 @@
-import { circle, ellipse, fit, line, poly, rect, seeded, smooth, type Pt } from '../path';
+import { circle, ellipse, fit, line, outline, poly, rect, seeded, smooth, type Pt } from '../path';
 import { wisp } from '../sky';
 import type { Art, Shape } from '../types';
 
@@ -128,9 +128,8 @@ export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string)
     haze(16, 0.7, 'inner', 0.4, 0.42);
     haze(7, 0.5, 'hot', 0.3, 0.3);
     s.push(...sprinkle(70, 0.96, 6));
-    const column = (pts: number[][]) => smooth(pts.map(([x, y]): Pt => [W * x, H * y]), true, 0.14);
+    const column = (pts: number[][]) => outline(pts.map(([x, y]): Pt => [W * x, H * y]), pts.map(([, y]) => y === 1));
     s.push(['p', column([[0.13, 1], [0.17, 0.72], [0.1, 0.5], [0.13, 0.28], [0.08, 0.14], [0.17, 0.004], [0.27, 0.03], [0.34, 0.1], [0.31, 0.24], [0.4, 0.42], [0.36, 0.6], [0.44, 0.78], [0.42, 1]])], ['p', column([[0.4, 1], [0.44, 0.8], [0.45, 0.6], [0.41, 0.42], [0.47, 0.3], [0.56, 0.27], [0.62, 0.36], [0.58, 0.5], [0.64, 0.66], [0.62, 0.84], [0.68, 1]])], ['p', column([[0.62, 1], [0.66, 0.84], [0.64, 0.68], [0.7, 0.56], [0.8, 0.53], [0.85, 0.63], [0.8, 0.74], [0.88, 0.86], [0.9, 1]])]);
-    for (const [x, y, q] of [[0.17, 0.03, 0.09], [0.52, 0.3, 0.07], [0.75, 0.56, 0.06]]) s.push(['s', smooth([[W * (x - q), H * (y + 0.06)], [W * (x - q * 0.3), H * (y + 0.005)], [W * (x + q * 0.6), H * (y + 0.004)], [W * (x + q * 1.1), H * (y + 0.05)]], false), 7, 0.8, 'hot']);
     range(16).forEach((i) => { const x = [0.24, 0.52, 0.76][i % 3] + bell(r) * 0.06; const y = 0.42 + r() * 0.5; s.push(['k', smooth([[W * x, H * y], [W * (x + bell(r) * 0.04), H * (y + 0.07)], [W * (x + bell(r) * 0.05), H * (y + 0.15)]], false), 8 + r() * 14, 'lane']); });
     return { w: W, h: H, s, m: ['y', 0.004, 1] };
   } else if (style === 'horsehead') {
@@ -328,7 +327,7 @@ export const mark = ({ style = 'storm', a = 0.6 }: P, id: string): Art => {
   // A canyon from above: steps down to a dark floor, with side valleys
   const W = 1000;
   const H = W * a;
-  const mid = (x: number) => H * (0.5 + 0.13 * Math.sin(x * 5.2 + 0.6) - 0.05 * Math.sin(x * 13));
+  const mid = (x: number) => H * (0.44 + 0.13 * Math.sin(x * 5.2 + 0.6) - 0.05 * Math.sin(x * 13));
   const half = (x: number) => H * (0.06 + 0.36 * Math.exp(-(((x - 0.42) / 0.2) ** 2)) + 0.16 * Math.exp(-(((x - 0.78) / 0.13) ** 2)));
   const strip = (k: number, rough: number): string => { const xs = range(37).map((i) => i / 36); const q = (x: number) => half(x) * k * Math.min(1, Math.min(x, 1 - x) * 16) * (1 - rough * r()); return smooth([...xs.map((x): Pt => [W * x, mid(x) - q(x)]), ...xs.reverse().map((x): Pt => [W * x, mid(x) + q(x)])], true, 0.13); };
   s.push(['p', strip(1.12, 0.3)], on(strip(0.86, 0.34), 'canyon-step'), on(strip(0.62, 0.4), 'canyon-step2'), on(strip(0.36, 0.5), 'canyon-floor'));

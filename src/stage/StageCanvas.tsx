@@ -167,7 +167,7 @@ export function StageCanvas({ board, label, valueText }: Props) {
       aria-label={label}
       aria-valuemin={-16}
       aria-valuemax={28}
-      aria-valuenow={Math.round(goal * 100) / 100}
+      aria-valuenow={Math.round(goal * 1000) / 1000}
       aria-valuetext={valueText}
       aria-disabled={phase !== 'guess'}
     />

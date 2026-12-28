@@ -201,14 +201,14 @@ export const life = ({ style = 'amoeba', a = 0.5 }: P, id: string): Art => {
   } else if (style === 'toxoplasma') s.push(['p', blob([[0, 0.72], [0.08, 0.4], [0.26, 0.12], [0.5, 0], [0.76, 0.08], [0.94, 0.34], [1, 0.52], [0.9, 0.56], [0.74, 0.6], [0.56, 0.74], [0.38, 0.92], [0.18, 1], [0.04, 0.9]])], inlay(ellipse(W * 0.32, H * 0.54, 96, 84), 'nucleus'), inlay(ellipse(W * 0.5, H * 0.36, 60, 34, -20), 'chloroplast'), ...range(6).map((i): Shape => inlay(ellipse(W * (0.66 + i * 0.045), H * (0.3 + (i % 2) * 0.1), 26, 11, 20), 'organelle')), ['k', smooth(P([[0.95, 0.4], [0.9, 0.44], [0.93, 0.54]]), false), 12, 'shade']);
   else if (style === 'sporozoite') s.push(['p', blob([[0, 0.98], [0.1, 0.64], [0.3, 0.22], [0.52, 0], [0.74, 0.1], [0.92, 0.42], [1, 0.72], [0.9, 0.66], [0.72, 0.5], [0.52, 0.46], [0.32, 0.64], [0.14, 0.92]])], inlay(ellipse(W * 0.46, H * 0.24, 72, H * 0.14), 'nucleus'), ...range(7).map((i): Shape => inlay(ellipse(W * (0.66 + i * 0.035), H * (0.28 + i * 0.05), 16, H * 0.05, 30), 'organelle')));
   else if (style === 'trypanosome') {
-    const f = (x: number) => H * 0.5 + H * 0.3 * Math.sin(x * 8.2 + 0.4) * (0.55 + 0.45 * x);
+    const f = (x: number) => H * 0.555 + H * 0.33 * Math.sin(x * 8.2 + 0.4) * (0.55 + 0.45 * x);
     const q = (x: number) => H * 0.17 * Math.sin(Math.PI * Math.min(1, x / 0.86)) ** 0.7 + 3;
     const xs = range(33).map((i) => i / 32);
     const wave = (x: number) => f(x) - q(x) - H * 0.13 * Math.max(0, Math.sin(x * 30)) - 6;
     s.push(on(smooth([...xs.filter((x) => x < 0.88).map((x): Pt => [W * (0.02 + x * 0.98), wave(x)]), ...xs.filter((x) => x < 0.88).reverse().map((x): Pt => [W * (0.02 + x * 0.98), f(x)])], true, 0.15), 'veil', 0.85), ['p', smooth([...xs.map((x): Pt => [4 + (W - 8) * x, f(x) - q(x) * (x > 0.97 ? 0.2 : 1)]), ...[...xs].reverse().map((x): Pt => [4 + (W - 8) * x, f(x) + q(x) * (x > 0.97 ? 0.2 : 1)])], true, 0.15)], ['s', smooth(xs.map((x): Pt => [Math.min(W - 5, W * (0.02 + x * 0.98)), x < 0.87 ? wave(x) : f(x)]), false), 8, 1, 'whip']);
     s.push(inlay(ellipse(W * 0.46, f(0.46), 58, H * 0.12, 20), 'nucleus'), inlay(circle(W * 0.05, f(0.05), 9), 'nucleolus'), ...range(14).map((i): Shape => inlay(circle(W * (0.12 + i * 0.05), f(0.12 + i * 0.05) + (r() - 0.5) * H * 0.12, 6), 'shade', 0.6)));
   } else if (style === 'noctiluca') {
-    s.push(['s', 'M560 930C700 1010 760 1130 640 1180S430 1150 470 1090', 40, 1, 'whip'], ['p', circle(500, 500, 500), '', 0.9]);
+    s.push(['s', 'M560 930C700 1000 756 1114 636 1163S428 1134 468 1074', 40, 1, 'whip'], ['p', circle(500, 500, 500), '', 0.9]);
     s.push(...range(22).map((i): Shape => { const t = i * 0.2856 + r() * 0.1; const q = 330 + r() * 130; return ['k', `M${500 + 40 * Math.cos(t)} ${640 + 40 * Math.sin(t)}Q${500 + q * 0.5 * Math.cos(t + 0.2)} ${590 + q * 0.5 * Math.sin(t + 0.2)} ${500 + q * Math.cos(t)} ${500 + q * Math.sin(t)}`, 5, 'pale']; }), inlay(smooth([[430, 990], [470, 760], [530, 760], [580, 990]]), 'shade', 0.6), inlay(circle(500, 650, 62), 'nucleus'), ...range(70).map((): Shape => { const t = r() * 6.283; const q = 476 * Math.sqrt(r()); return inlay(circle(500 + q * Math.cos(t), 500 + q * Math.sin(t), 4 + r() * 6), 'spark'); }));
     return { w: W, h: 1200, s, m: ['x', 0, 1] };
   } else if (style === 'coccolith') {

@@ -802,7 +802,6 @@
   "figurine": "stone #bd8a5c; grain .16; scale .3; round; mottle #a8623c .12 .5",
   "film-35": "plastic #2a201b; gloss .5; sky: paper #7fb2d6; sun2: paper #ffe9a8; peak2: paper #6a7486; meadow: paper #6f9a4a; water: paper #2f6f9a; sail: paper #f2f0ea; boat: paper #a83a2c; open",
   "film-70": "plastic #2a201b; gloss .5; sky: paper #8fb6d9; sun2: paper #ffe9a8; peak2: paper #5f6a80; meadow: paper #587f42; water: paper #2f6a8f; sail: paper #f2f0ea; open",
-  "fish": "scales #8a9a8c; belly #e6e8e2",
   "fish-hook": "metal #b9c0c6; gloss .7; thread: cloth #c23a34",
   "five-sided-office": "concrete #cfc4a8; holes turf #6b8a48",
   "flamingo": "feathers #f7b9ae; leg: skin #ea8f8a; beak: bone #f2a59a",

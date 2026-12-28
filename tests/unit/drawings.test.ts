@@ -1,0 +1,87 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { bbox, parsePath } from '../../scripts/art/path.mjs';
+import { measuredSpan, resolveArt, type Art } from '../../src/art';
+import authored from '../../src/art/glyphs.json';
+import { loadData } from '../../src/data/load';
+import type { Dataset, GameObject } from '../../src/engine/types';
+
+let data: Dataset;
+beforeAll(async () => {
+  data = await loadData();
+});
+
+type Box = [left: number, top: number, right: number, bottom: number];
+const boxes = new Map<Art, Box>();
+/** Outline of everything that is really painted: glows and faint veils do not count, except for galaxies, which have no hard edge. */
+function ink(art: Art, faintest = 0.15): Box {
+  let box = boxes.get(art);
+  if (box) return box;
+  box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const s of art.s) {
+    if (s[0] !== 'p' && s[0] !== 's') continue;
+    if (s[0] === 'p' && ((s[3] as number | undefined) ?? 1) <= faintest) continue;
+    const half = s[0] === 's' ? (s[2] as number) / 2 : 0;
+    const [x0, y0, x1, y1] = bbox(parsePath(s[1] as string)) as Box;
+    box = [Math.min(box[0], x0 - half), Math.min(box[1], y0 - half), Math.max(box[2], x1 + half), Math.max(box[3], y1 + half)];
+  }
+  boxes.set(art, box);
+  return box;
+}
+const isGalaxy = (o: GameObject): boolean => typeof o.art !== 'string' && o.art.k === 'galaxy';
+const inkOf = (o: GameObject): Box => ink(resolveArt(o.art, o.id), isGalaxy(o) ? 0.05 : undefined);
+const percent = (v: number): string => `${(v * 100).toFixed(1)} %`;
+
+describe('true size', () => {
+  it('means that the drawing fills the stretch its number describes', () => {
+    const wrong = data.objects.flatMap((o) => {
+      const art = resolveArt(o.art, o.id);
+      const [axis, from, to] = measuredSpan(art, o.art, o.dimension);
+      if (from !== 0 || to !== 1) return [];
+      const [x0, y0, x1, y1] = inkOf(o);
+      const off = (axis === 'x' ? (x1 - x0) / art.w : (y1 - y0) / art.h) - 1;
+      return Math.abs(off) > (isGalaxy(o) ? 0.03 : 0.01) ? [`${o.id}: ${percent(off)}`] : [];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it('holds for a part, too: every measured stretch lies inside the drawing', () => {
+    const wrong = data.objects.flatMap((o) => {
+      const art = resolveArt(o.art, o.id);
+      const [axis, from, to] = measuredSpan(art, o.art, o.dimension);
+      const [x0, y0, x1, y1] = inkOf(o);
+      const [a, b] = axis === 'x' ? [x0 / art.w, x1 / art.w] : [y0 / art.h, y1 / art.h];
+      const allowed = isGalaxy(o) ? 0.02 : 0.01 * (to - from);
+      return from < a - allowed || to > b + allowed ? [`${o.id}: ${percent(from)}–${percent(to)} of ${percent(a)}–${percent(b)}`] : [];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it('is not spoilt by parts that stick out of the picture', () => {
+    const wrong = data.objects.flatMap((o) => {
+      const art = resolveArt(o.art, o.id);
+      const [x0, y0, x1, y1] = inkOf(o);
+      const out = Math.max(-x0, -y0, x1 - art.w, y1 - art.h) / Math.max(art.w, art.h);
+      return out > 0.012 ? [`${o.id}: ${percent(out)}`] : [];
+    });
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('the drawings', () => {
+  it('are all in use', () => {
+    const names = Object.keys(authored);
+    const used = new Set(data.objects.flatMap((o) => (typeof o.art === 'string' ? [o.art.split(':')[0]] : [])));
+    expect(names.filter((n) => !used.has(n))).toEqual([]);
+    expect(names.length).toBeGreaterThan(900);
+  });
+
+  it('come out the same every time', () => {
+    // Craters, stars and leaves are scattered at random, but from the name of the object.
+    for (const id of ['the-moon', 'milky-way', 'mount-everest', 'coronavirus', 'english-oak']) {
+      const o = data.byId.get(id);
+      if (!o || typeof o.art === 'string') continue;
+      const twin = { ...o.art, fresh: 1 };
+      expect(resolveArt(twin, id).s, id).toEqual(resolveArt(o.art, id).s);
+    }
+  });
+});
