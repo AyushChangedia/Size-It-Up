@@ -350,7 +350,7 @@ export const palace = ({ tiers = [[108, 20]], h = 24, bays = 25, floors = 3, por
     if (ends && n === 0) for (const e of [0, 1000 - ends * k]) s.push(['k', line(e || ends * k, y - T, e || ends * k, y), 3], on(poly([[e - (e ? 2 : 0), y - T], [e + (ends * k) / 2, y - T - T * 0.16], [e + ends * k + (e ? 0 : 2), y - T]]), 'roof'));
     y -= T;
     if (roof === 'mansard') s.push(on(poly([[x + W * 0.005, y + 1], [x + W * 0.012, y - T * 0.16], [x + W * 0.988, y - T * 0.16], [x + W * 0.995, y + 1]]), 'roof'), ['k', line(x, y, x + W, y), 2]);
-    else s.push(['p', rect(x - W * 0.004, y - T * 0.035, W * 1.008, T * 0.05)]);
+    else s.push(['p', rect(x, y - T * 0.035, W, T * 0.05)]);
   });
   if (portico) {
     const [pw, ph, columns = 6] = portico as number[];

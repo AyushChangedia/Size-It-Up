@@ -17,11 +17,9 @@ diplodocus G:diplodocus
 dove G:dove
 earthworm G:earth-worm
 finch G:finch
-flatfish G:flatfish
 fly G:fly {"rot":90}
 frog G:frog
 gecko G:gecko {"rot":45}
-squid-giant G:giant-squid
 
 goose G:goose
 gorilla G:gorilla
@@ -29,12 +27,10 @@ heron G:heron
 hummingbird G:hummingbird
 ibis G:ibis
 kangaroo G:kangaroo
-koala G:koala
 spider3 H:animal-spider
 maggot G:maggot
 
 tick H:animal-tick {"rot":90}
-mussel G:mussel
 octopus G:octopus
 ostrich G:ostrich
 owl G:owl
@@ -71,7 +67,6 @@ dog P:dog
 dog-side M:dog-side
 dog-sitting P:dog-sitting
 cat-sitting P:cat-sitting
-parrot P:parrot
 shark M:shark
 otter F:otter
 
@@ -121,7 +116,6 @@ desk-lamp G:desk-lamp
 candle G:candle-holder
 tealight G:candle-flame
 trophy G:trophy-cup
-mug P:coffee-mug
 paper-cup T:hot-drink-cup
 drink-cup T:drink-cup
 coffee-pot G:coffee-pot
@@ -196,7 +190,6 @@ dart G:dart {"rot":45}
 arrow P:archery-arrow {"rot":45}
 bow P:archery-bow {"rot":45}
 watermelon G:watermelon
-pumpkin P:pumpkin
 egg P:egg
 baguette T:bread {"rot":45}
 bread-slice P:slice-of-pan-bread
@@ -214,7 +207,6 @@ croissant G:croissant
 pretzel G:pretzel
 cheese P:cheese-wedge
 cherry M:fruit-cherries
-tomato G:tomato
 aubergine G:aubergine
 chilli G:chili-pepper {"rot":45}
 broccoli G:broccoli
@@ -227,7 +219,6 @@ popcorn G:popcorn
 milk-carton G:milk-carton
 jar P:jar
 can P:can
-soda-can G:soda-can
 wine-glass P:wine-glass
 sausage P:sausage
 steak G:steak

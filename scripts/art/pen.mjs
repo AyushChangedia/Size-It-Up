@@ -11,7 +11,7 @@ export const c = (pts, o) => ({ segs: spline(pts, o), kind: 'c' });
 /** Drawn line. */
 export const l = (pts, w, o = {}) => ({ segs: spline(pts, { closed: false, ...o }), stroke: w });
 /** Filled outline with a separating gap behind it, for near limbs. */
-export const F = (pts, w = 2.4) => [{ segs: spline(pts), kind: 'k', stroke: w }, { segs: spline(pts) }];
+export const F = (pts, w = 2.4) => [{ segs: spline(pts), kind: 'k', stroke: w, groove: true }, { segs: spline(pts) }];
 
 /** The same four, from plain SVG path data. */
 export const p = (d, o = {}) => ({ segs: parsePath(d), ...o });
@@ -21,8 +21,8 @@ export const pl = (d, w) => p(d, { stroke: w });
 
 export const ell = (x, y, rx, ry, cut) => p(`M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`, cut ? { kind: 'c' } : {});
 export const dot = (x, y, r, cut = true) => ell(x, y, r, r, cut);
-/** Names shapes, so that they get a colour and material of their own (TONES in src/art/look.ts): as('glass', …). */
-export const as = (tone, ...shapes) => shapes.flat(3).map((s) => ({ ...s, tone }));
+/** Names shapes, so that they get a colour and material of their own (TONES in src/art/look.ts): as('glass', …). Grooves stay grooves. */
+export const as = (tone, ...shapes) => shapes.flat(3).map((s) => (s.groove ? s : { ...s, tone }));
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 
 /** Mirror a right-hand half outline ("x,y" from the centre line, top to bottom). */
@@ -44,7 +44,7 @@ export const tube = (pts) => {
 };
 
 /** A limb on the near side: a groove around it sets it off from the body. */
-export const near = (shape, w = 1.6) => { const all = [shape].flat(3); return [...all.map(({ tone, ...one }) => ({ ...one, kind: 'k', stroke: (one.stroke ?? 0) + w })), ...all]; };
+export const near = (shape, w = 1.6) => { const all = [shape].flat(3); return [...all.map(({ tone, ...one }) => ({ ...one, kind: 'k', stroke: (one.stroke ?? 0) + w, groove: true })), ...all]; };
 /** Whatever lies on the far side, in the shade. */
 export const far = (...shapes) => as('far', ...shapes);
 /** A tapering tube with a round end. */
