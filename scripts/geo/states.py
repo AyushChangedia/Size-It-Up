@@ -1,6 +1,7 @@
+"""Finds states, provinces and parts of countries by name. Run it alone to list the extent of every region in regions.txt."""
 import os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from geolib import *
-from run1 import pick
+from parts import pick
 adm = {}
 for r, g in read('ne_10m_admin_1_states_provinces'):
     adm.setdefault((r['admin'], r['name']), []).append(g); adm.setdefault((r['admin'], 'R:' + (r['region'] or '')), []).append(g)

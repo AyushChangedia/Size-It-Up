@@ -149,7 +149,9 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { plain: 
     if (!material) return 0;
     const same = parts.findIndex((p, i) => i > 0 && p.material === material && String(p.color) === String(rgb(color)));
     if (same > 0) return same;
-    return parts.length < 12 ? parts.push({ material, color: rgb(color), marks: [] }) - 1 : 0;
+    // Pieces of the same stuff as the whole share its texture: the far leg has scales as fine as the near one.
+    const { thick: _, ...texture } = material === base.material ? look.tune : {};
+    return parts.length < 12 ? parts.push({ material, color: rgb(color), marks: [], ...texture }) - 1 : 0;
   };
   const paint = place(board(w, h));
   const map = place(board(w, h));

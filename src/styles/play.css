@@ -64,7 +64,8 @@
 .outcome dd { font-size: 1.3rem; font-stretch: 114%; font-weight: 700; line-height: 1.2; }
 .outcome .was dd { color: var(--guess); }
 .outcome .is dd { color: var(--volt); }
-.outcome .why { font-weight: 600; }
+.outcome .why b { font-weight: 600; }
+.outcome .why .yours { color: var(--volt); }
 .sources { font-size: 0.86rem; color: var(--ash); }
 .sources svg { display: inline-block; vertical-align: -1px; margin-inline-start: 4px; }
 .outcome-next { position: sticky; inset-block-end: calc(-1 * var(--foot)); margin-block: 2px calc(-1 * var(--foot)); background: linear-gradient(transparent, var(--ground) 14px); padding-block: 14px var(--foot); }

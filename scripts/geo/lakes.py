@@ -1,3 +1,4 @@
+"""Finds a lake by its name or by a point in it, and joins its parts. Run it alone to list the greatest length and the area of every lake in lakes.txt."""
 import os, sys, re; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from geolib import *
 L = [(r['name'] or '', r['featurecla'], g) for r, g in read('ne_10m_lakes')]

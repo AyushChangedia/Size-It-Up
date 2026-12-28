@@ -9,8 +9,8 @@ export type CategoryId =
 export interface Source {
   id: string;
   title: string;
-  publisher: string;
-  /** missing for sources without a single web page, such as makers' data sheets */
+  /** missing, like the address, for kinds of sources without a single page, such as makers' data sheets */
+  publisher?: string;
   url?: string;
 }
 

@@ -1,10 +1,10 @@
 import os, sys, re, json, unicodedata; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from geolib import *
 from shapely.geometry import box
-from run1 import pick
-from run2 import region, adm
-from run3 import island, reg
-from run4 import lake
+from parts import pick
+from states import region, adm
+from islands import island, reg
+from lakes import lake
 from climate import tints, globe, VIEWS
 G = os.path.join(HERE, '')
 slug = lambda s: re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', s.lower()).encode('ascii', 'ignore').decode()).strip('-')

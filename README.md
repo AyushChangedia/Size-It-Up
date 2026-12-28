@@ -1,9 +1,9 @@
 # Vastly
 
-**How big is it, really?** Two things meet on one board. The white one has its true size, the yellow one is yours to
-resize until it looks right. Then you see how close you were.
+**How big is it, really?** Two things meet on one board. One has its true size. The other one, in the yellow frame, is
+yours to resize until it looks right. Then you see how close you were.
 
-![Home screen: the word "vastly" growing from small to huge, with a giraffe, a woman and a cat to scale behind it](docs/images/home.png)
+![Home screen: the word "vastly" growing from small to huge, with a giraffe, a woman and a cat to scale behind it](docs/images/home.webp)
 
 The collection runs from a proton (1.7 femtometres) to a sheet of paper folded 103 times (107 billion light-years
 thick): 3,245 objects, 44 trick questions about things that have no size at all, and no comparison that comes up twice.
@@ -36,14 +36,14 @@ the player's browser.
 
 ## How to play
 
-1. The white shape is your yardstick. Its size is written next to it.
-2. Drag the yellow shape bigger or smaller, or use any of the other ways below.
-3. Press **Submit guess**. The guess is locked, and the shape grows or shrinks to its real size. Your guess stays
+1. One thing has its true size, written above it in white. It is your yardstick.
+2. Drag the one in the yellow frame bigger or smaller, or use any of the other ways below.
+3. Press **Submit guess**. The guess is locked, and the thing grows or shrinks to its real size. Your guess stays
    visible as a blue outline.
 
 | A round | The answer |
 | --- | --- |
-| ![The Eiffel Tower next to a yellow Titanic that is still too small](docs/images/round.png) | ![The Titanic at its real length, with the guess as a blue outline](docs/images/reveal.png) |
+| ![An elephant next to a Tyrannosaurus rex in a yellow frame that is still too small](docs/images/round.webp) | ![The Tyrannosaurus at its real length, with the guess as a blue outline](docs/images/reveal.webp) |
 
 | To resize | Mouse and keyboard | Touch |
 | --- | --- | --- |
@@ -102,7 +102,10 @@ They appear as trick questions with an explanation.
 
 ### What you see on the board
 
-- Both shapes share one scale, always. The scale bar below the board shows it.
+- Both things share one scale, always. The scale bar below the board shows it.
+- There are no photographs. Every picture is painted by the game from a drawing with the proportions of the real thing,
+  and gets the colour and texture of what it is made of. Atoms, cells and nebulae have no colour you could see; they wear
+  the colours of models, stained slides and telescope pictures.
 - When one thing would be too small to see, a round magnifier shows it and says how much it enlarges.
 - The ruler is logarithmic: each long mark is ten times the one before.
 - Very long and thin things (bridges, rivers, hairs) are drawn thicker than they are, or you would not see them. Their
@@ -127,8 +130,11 @@ Version 1.0 holds:
 989 of them also have a mass. The library in the game searches all of them, sorts them by size and shows each with its
 measurement, source and drawing.
 
+![The library: rows of animals, each drawn in its own colours](docs/images/library.webp)
+
 **Adding an object takes one line of JSON** and no change to the program: see
-[docs/ADDING_OBJECTS.md](docs/ADDING_OBJECTS.md).
+[docs/ADDING_OBJECTS.md](docs/ADDING_OBJECTS.md). [docs/DRAWINGS.md](docs/DRAWINGS.md) explains how the drawings and
+their materials are made.
 
 ## Tests
 
@@ -136,8 +142,9 @@ measurement, source and drawing.
 npm test
 ```
 
-This checks the data, units, scoring, the camera, all modes, and that nothing repeats over hundreds of simulated games. The
-browser tests play the built game on a desktop and a phone screen. They need Playwright once:
+This checks the data, units, scoring, the camera, all modes, that every drawing fills exactly the stretch its number
+measures, and that nothing repeats over hundreds of simulated games. The browser tests play the built game on a desktop and
+a phone screen. They need Playwright once:
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
@@ -156,7 +163,7 @@ React, TypeScript and Vite. The board is a canvas, the sounds are made by the br
 | `data/` | The database: objects by category, sources, trick questions, hand-picked pairs, map outlines |
 | `src/engine/` | The rules without any screen: units, scoring, matching, history, camera |
 | `src/stage/` | The board, the ruler and everything that moves on it |
-| `src/art/` | Silhouettes, and code that draws towers, planets, ships, molecules and more to their real proportions |
+| `src/art/` | Silhouettes, code that draws towers, planets, ships, molecules and more to their real proportions, and the painter that turns both into fur, stone and metal |
 | `src/screens/`, `src/components/` | Home, game, results, library, dialogs |
 | `scripts/` | Checks and merges the data; tools that made the silhouettes and the maps |
 | `tests/` | Unit tests and browser tests |

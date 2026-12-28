@@ -2,7 +2,7 @@
  * Looks: short descriptions of what a thing is made of, for example
  *   "fur #d5812c; belly cream; stripes black"
  *   "leaf #5d8a35; bottom 30 bark #6b4a30"
- * See docs/ADDING_OBJECTS.md for every word that may be used.
+ * See docs/DRAWINGS.md for every word that may be used.
  */
 import { MATERIALS, type Mark, type Material, type Part, type RGB } from './relief';
 

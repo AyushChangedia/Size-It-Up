@@ -11,7 +11,7 @@ import * as gadgets from './builders/gadgets';
 import * as heavens from './builders/heavens';
 import * as tiny from './builders/tiny';
 import * as vehicles from './builders/vehicles';
-import type { Art, ArtRef, Params, Shape, Span } from './types';
+import type { Art, ArtRef, Shape, Span } from './types';
 
 export type { Art, ArtRef, Params, Shape, Span } from './types';
 
@@ -87,7 +87,7 @@ export function measuredSpan(art: Art, ref: ArtRef, dimension: Dimension): Span 
     const o = geo[ref.id as string];
     return [ref.ax as 'x' | 'y', o?.[3] ?? 0, o?.[4] ?? 1];
   }
-  const name = typeof ref === 'string' ? ref.split(':')[1] : ((ref as Params).at ?? (ref as Params).span);
+  const name = typeof ref === 'string' ? ref.split(':')[1] : ref.span;
   if (name && art.ms?.[name as string]) return art.ms[name as string];
   if (typeof ref !== 'string' && ref.ax) return [ref.ax as 'x' | 'y', 0, 1];
   if (art.ms?.[dimension]) return art.ms[dimension];

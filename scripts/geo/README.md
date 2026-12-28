@@ -7,11 +7,15 @@
    `ne_10m_admin_0_countries`, `ne_10m_admin_0_countries_iso`, `ne_10m_admin_0_countries_ind`,
    `ne_10m_admin_0_map_units`, `ne_10m_admin_1_states_provinces`, `ne_10m_land`, `ne_10m_minor_islands`,
    `ne_10m_lakes`, `ne_10m_geography_regions_polys`, `ne_10m_geography_marine_polys`,
-   `ne_10m_populated_places`.
+   `ne_10m_glaciated_areas`, `ne_10m_populated_places` and `ne_110m_land`.
 2. `pip install pyshp shapely pyproj numpy`
-3. `NE_DIR=/path/to/that/folder python build_geo.py` writes the outlines and prints a list that compares
-   each map measurement with the published figure where there is one. `dist.py` does the same for distances
-   between cities.
+3. `NE_DIR=/path/to/that/folder python build_geo.py` takes about two minutes and writes
+   - `data/geo/outlines.json`, the outlines,
+   - `data/geo/climate.json`, where they are desert, steppe, rainforest, mountains or ice (`climate.py`),
+   - `src/art/earth.json`, the continents as seen from space,
+   - `geo-lines.txt`, a list that compares each map measurement with the published figure where there is one.
+
+   `dist.py` does the same for distances between cities.
 
 How a place is measured:
 
@@ -35,3 +39,6 @@ The numbers in the game are kept in `data/objects/geography.json`; after a rebui
 
 Borders follow the ISO view of Natural Earth with a few changes (Ukraine includes Crimea, India is drawn as India
 itself draws it). They are simplified, some are disputed, and the game takes no position on them.
+
+The colours are only there to look at. Deserts, mountain ranges and glaciers come from Natural Earth; steppe, taiga, tundra
+and rainforest are rough shapes drawn by hand in `climate.py`. Nothing is measured with them.

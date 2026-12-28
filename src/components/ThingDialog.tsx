@@ -1,9 +1,10 @@
 import type { Concept, Dataset, GameObject } from '../engine/types';
 import { categoryName } from '../engine/modes';
 import { formatPublished } from '../engine/units';
-import { comparison, measuredText } from '../lib/words';
+import { measuredText } from '../lib/words';
 import { sizeText } from '../stage/board';
 import { useSettings } from '../state/settings';
+import { Compared } from './Compared';
 import { Comparison } from './Comparison';
 import { Dialog } from './Dialog';
 import { SourceList } from './SourceList';
@@ -33,7 +34,7 @@ export function ThingDialog({ data, o, onClose }: { data: Dataset; o: GameObject
   return (
     <Dialog title={o.name} onClose={onClose} wide className="thing-dialog">
       {y && <Comparison left={y} right={o} system={system} />}
-      {y && <p className="note">{comparison(o, y, 'size')} Both are drawn at the same scale.</p>}
+      {y && <p className="note"><Compared target={o} reference={y} /> Both are drawn at the same scale.</p>}
       <p>{o.description}</p>
       <dl className="facts">
         <div><dt>{dimension}</dt><dd>{sizeText(o, 'size', system)}{detail && <span className="note">{detail}</span>}</dd></div>

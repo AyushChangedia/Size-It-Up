@@ -35,6 +35,7 @@ Every line but the last one in the file ends with a comma.
 | `description` | One short fact, at most 170 characters, that no other object has. |
 | `source` | One or more ids from `data/sources.json`: where a reader can check the size. |
 | `art` | The drawing, see below. |
+| `look` | Optional: what it is made of, see below. |
 | `familiarity` | 3 = everybody knows it, 2 = many do, 1 = a discovery. Well-known things come up more often, and an obscure one is paired with a famous one. |
 | `mass` | Optional: `{"value":5.5,"unit":"kg","approx":true}`. Only objects with a mass can appear in Weigh-In. |
 | `wiki` | Optional: title of the English Wikipedia article, for the "Read more" link. |
@@ -54,15 +55,12 @@ Units of length: `fm` `pm` `nm` `µm` `mm` `cm` `m` `km` `million km` `billion k
 ## The drawing
 
 The game stretches a drawing until the measured part has the right length, and keeps its proportions. So the drawing must
-have the same proportions as the real thing.
-
-To see every drawing with its name, and an example of each recipe to copy:
+have the same proportions as the real thing. There are more than 900 silhouettes to choose from, and about 100 recipes that
+draw things from their dimensions. This page shows all of them with the text to copy:
 
 ```bash
 npm run drawings
 ```
-
-That writes `drawings.html` into the project folder. Open it in a browser.
 
 **A silhouette**: `"art":"cuckoo-clock"`. Where the measurement covers only a part, the name of that part follows:
 `"elephant:shoulder"` scales the elephant at its shoulder, `"cat:hb"` a cat's head and body without the tail.
@@ -80,20 +78,15 @@ side, if the game's own choice is wrong (heights and depths run up, everything e
 **An outline from the map**: `"art":{"k":"geo","id":"iceland","ax":"x"}`. New places are cut out of map data as described
 in [scripts/geo/README.md](../scripts/geo/README.md).
 
-**Your own silhouette**: add it to `src/art/glyphs.json`. It needs its width, its height and an SVG path that fits this
-box exactly, because the edges are what gets measured:
+**The look**: colour and material come from the category, the group and the drawing. Where they do not fit, the object says
+it itself: `"look":"paint #c8282a"` or `"look":"fur #8a5a3a; belly cream; stripes black"`.
 
-```json
-"my-lamp":{"w":400,"h":1000,"s":[["p","M100 0H300L400 400H0zM180 400H220V950H180zM80 950H320V1000H80z"]]},
-```
-
-`"p"` fills a path, `"c"` cuts one out, `["k","M…",12]` cuts a line 12 units wide and `["s","M…",12]` draws one. If you
-ever rebuild that file from the icon sets with `scripts/art/extract-glyphs.mjs`, add the drawing in
-`scripts/art/things.mjs` too, or it will be lost.
+[DRAWINGS.md](DRAWINGS.md) explains looks in full, and how to make a drawing or a recipe of your own.
 
 ## Sources, trick questions and hand-picked pairs
 
-`data/sources.json`, one line each. `url` can be left out for sources without a page of their own:
+`data/sources.json`, one line each. `publisher` and `url` can be left out for kinds of sources without a page of their
+own, such as the data sheets of manufacturers:
 
 ```json
 {"id":"dimensions","title":"Dimensions of everyday objects","publisher":"Dimensions.com","url":"https://www.dimensions.com/"},

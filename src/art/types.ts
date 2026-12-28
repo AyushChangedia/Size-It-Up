@@ -1,6 +1,6 @@
 /**
- * Artwork is a list of simple primitives, so the same drawing can be painted
- * on the game canvas and as SVG in the library.
+ * A drawing is a list of simple shapes. What it is made of is a separate matter (look.ts), and both
+ * together become a picture in render.ts.
  * Coordinates use the drawing's own units: origin top-left, y pointing down.
  */
 export type Shape =

@@ -197,25 +197,46 @@ function outline(p: Picture, scale: number, d: number): Outline {
   let o = known.get(scale);
   if (o) return o;
   const margin = Math.ceil(4 * d);
-  const line = document.createElement('canvas');
   const veil = silhouette(p, COLOR.guess, scale, margin);
-  line.width = veil.width;
-  line.height = veil.height;
-  const x = line.getContext('2d')!;
-  // Copies pushed outwards in every direction, minus the shape itself, leave a line around it.
-  for (const [flat, r] of [[silhouette(p, COLOR.void, scale, margin), 3.4], [veil, 2]] as const) for (let i = 0; i < 12; i++) x.drawImage(flat, r * d * Math.cos(i * 0.5236), r * d * Math.sin(i * 0.5236));
-  x.globalCompositeOperation = 'destination-out';
-  x.drawImage(veil, 0, 0);
-  known.set(scale, (o = { scale, margin, line, veil }));
+  const sheet = (): CanvasRenderingContext2D => {
+    const c = document.createElement('canvas');
+    c.width = veil.width;
+    c.height = veil.height;
+    return c.getContext('2d')!;
+  };
+  // Copies pushed outwards in every direction make a shape thicker.
+  const swell = (x: CanvasRenderingContext2D, shape: HTMLCanvasElement, r: number) => { for (let i = 0; i < 12; i++) x.drawImage(shape, r * d * Math.cos(i * 0.5236), r * d * Math.sin(i * 0.5236)); };
+  const grown = sheet();
+  swell(grown, veil, 2);
+  // Swelling the surroundings as well brings the border back to where it was, but gaps too small for a line (in lattice, between legs) stay closed.
+  const around = sheet();
+  around.fillStyle = COLOR.guess;
+  around.fillRect(0, 0, veil.width, veil.height);
+  around.globalCompositeOperation = 'destination-out';
+  around.drawImage(grown.canvas, 0, 0);
+  const inside = sheet();
+  inside.drawImage(grown.canvas, 0, 0);
+  inside.globalCompositeOperation = 'destination-out';
+  swell(inside, around.canvas, 2);
+  inside.globalCompositeOperation = 'source-over';
+  inside.drawImage(veil, 0, 0);
+  // What the thicker shape has more than the shape itself is a line around it, set off by a dark rim.
+  const line = sheet();
+  swell(line, silhouette(p, COLOR.void, scale, margin), 3.4);
+  line.drawImage(grown.canvas, 0, 0);
+  line.globalCompositeOperation = 'destination-out';
+  line.drawImage(inside.canvas, 0, 0);
+  known.set(scale, (o = { scale, margin, line: line.canvas, veil: inside.canvas }));
   if (known.size > 6) known.delete(known.keys().next().value!);
   return o;
 }
 
 /** The guess stays on the board as an outline. */
 function ghost(ctx: CanvasRenderingContext2D, s: Scene, g: Box, ground: number): void {
-  const d = density(ctx);
-  const p = picture(s.target, Math.max(g.w, g.h) * d);
+  const p = picture(s.target, Math.max(g.w, g.h) * density(ctx));
   if (!p) return;
+  // Two pixels per unit are plenty for a line, even on phones that have three.
+  const d = Math.min(2, density(ctx));
   // The line keeps its width on the screen, so it is drawn anew when the zoom has changed by more than a tenth, though never far beyond the size of the board.
   const wanted = (g.k * d) / p.k;
   const most = (2 * Math.max(s.w, s.h) * d) / Math.max(p.image.width, p.image.height);

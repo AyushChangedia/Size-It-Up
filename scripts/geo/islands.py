@@ -1,3 +1,4 @@
+"""Finds an island by its name or by a point on it. Run it alone to list the greatest length and the area of every island in islands.txt."""
 import os, sys, re; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from geolib import *
 from shapely.strtree import STRtree

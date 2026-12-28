@@ -1,3 +1,4 @@
+"""Which pieces of a country count: the mainland, everything within so many km of it, or all in a box. Run it alone to list the extent of every country."""
 import os, sys; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from geolib import *
 from shapely.geometry import box

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Compared } from '../components/Compared';
 import { CountUp } from '../components/CountUp';
 import { Icon } from '../components/Icon';
 import { Picture } from '../components/Picture';
@@ -12,7 +13,7 @@ import type { Dataset, GameObject } from '../engine/types';
 import { formatPublished } from '../engine/units';
 import { sound } from '../lib/sound';
 import { useValue } from '../lib/value';
-import { actualLabel, measuredText, question, comparison, verdict } from '../lib/words';
+import { actualLabel, measuredText, question, verdict } from '../lib/words';
 import { Board, guessText, sizeText } from '../stage/board';
 import { Dial } from '../stage/Dial';
 import { bodyOf } from '../stage/scene';
@@ -238,7 +239,7 @@ function Outcome({ data, round, reference, target, children }: { data: Dataset; 
           <div className="was"><dt>Your guess</dt><dd>{guessText(round.guess ?? 0, round.kind, system, target)}</dd></div>
           <div className="is"><dt>{actualLabel(target, round.kind)}</dt><dd>{sizeText(target, round.kind, system)}</dd></div>
         </dl>
-        <p className="why">{round.why ?? comparison(target, reference, round.kind)}</p>
+        <p className="why">{round.why ? <b>{round.why}</b> : <Compared target={target} reference={reference} kind={round.kind} yours />}</p>
         <p>{target.description}</p>
         {range && <p className="note">Usually between {range[0]} and {range[1]}.</p>}
         <SourceList data={data} o={target} />
