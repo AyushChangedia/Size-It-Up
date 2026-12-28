@@ -1,6 +1,6 @@
 // Hoofed animals from the side, facing right, in percent of their shoulder height: withers at y = -100, ground at y = 0.
 // One body plan with real joints; length of trunk, depth of chest, height of the rump, neck, head and legs are those of each species.
-import { as, brush, chance, curls, dot, ell, f, far, k, locks, near, patch, range, soft, stripes, tail, tube } from './pen.mjs';
+import { as, brush, chance, curls, dot, ell, f, far, k, l, locks, near, patch, range, soft, stripes, tail, tube } from './pen.mjs';
 import { shade } from './upright.mjs';
 import { along, moved, num, place } from './saurians.mjs';
 
@@ -15,6 +15,10 @@ const FACES = {
   moose: { top: '-0.03,-0.1 0.04,-0.19 0.14,-0.2 0.3,-0.165 0.46,-0.145 0.62,-0.165 0.78,-0.18 0.9,-0.15 0.98,-0.06 1,0.04 0.98,0.13 0.925,0.175!', low: '0.88,0.205 0.8,0.19 0.7,0.15 0.58,0.142 0.44,0.17 0.3,0.21 0.14,0.21 0.01,0.15', eye: [0.29, -0.075, 0.022], nose: [0.93, 0.0, 0.022, 0.034], mouth: '0.925,0.175 0.84,0.14 0.76,0.12', ear: [0.06, -0.13, 0.34, 0.075, -140] },
   gnu: { top: '-0.03,-0.1 0.02,-0.19 0.1,-0.21 0.24,-0.2 0.4,-0.185 0.56,-0.175 0.72,-0.165 0.86,-0.165 0.95,-0.135 1,-0.06 1.0,0.04 0.98,0.11 0.945,0.14!', low: '0.91,0.18 0.84,0.19 0.74,0.16 0.6,0.15 0.44,0.18 0.3,0.22 0.14,0.22 -0.01,0.15', eye: [0.26, -0.1, 0.024], nose: [0.95, -0.03, 0.03, 0.036], mouth: '0.945,0.14 0.87,0.126 0.78,0.106', ear: [0.07, -0.08, 0.32, 0.06, 170] },
   goat: { top: '-0.03,-0.11 0.02,-0.21 0.12,-0.235 0.26,-0.215 0.4,-0.185 0.56,-0.158 0.72,-0.135 0.86,-0.122 0.95,-0.09 1,-0.02 0.985,0.04 0.95,0.07!', low: '0.92,0.118 0.86,0.136 0.76,0.13 0.6,0.148 0.44,0.188 0.28,0.226 0.14,0.226 0.0,0.16', eye: [0.33, -0.1, 0.034], nose: [0.955, -0.035, 0.018, 0.014], mouth: '0.95,0.07 0.86,0.07 0.76,0.05', ear: [0.1, -0.11, 0.42, 0.085, 172] },
+  // pigs end in a disc, the snout, which is drawn on top
+  pig: { top: '-0.06,-0.12 0.0,-0.27 0.1,-0.35 0.24,-0.355 0.38,-0.3 0.5,-0.215 0.62,-0.17 0.76,-0.15 0.88,-0.145 0.965,-0.15!', low: '0.975,0.085! 0.92,0.085 0.85,0.105 0.76,0.135 0.64,0.16 0.5,0.21 0.34,0.3 0.18,0.34 0.04,0.32 -0.08,0.18', eye: [0.42, -0.125, 0.026], nose: [0.995, -0.05, 0.008, 0.024], mouth: '0.93,0.086 0.82,0.07 0.7,0.085 0.58,0.06', ear: [0.16, -0.3, 0.42, 0.15, -52] },
+  boar: { top: '-0.04,-0.14 0.02,-0.27 0.12,-0.3 0.28,-0.27 0.44,-0.205 0.6,-0.155 0.76,-0.125 0.9,-0.115 0.975,-0.12!', low: '0.985,0.07! 0.93,0.07 0.84,0.095 0.7,0.115 0.54,0.145 0.38,0.2 0.22,0.25 0.06,0.24 -0.05,0.12', eye: [0.38, -0.125, 0.02], nose: [0.99, -0.045, 0.007, 0.02], mouth: '0.94,0.072 0.82,0.05 0.7,0.055 0.58,0.045', ear: [0.1, -0.24, 0.27, 0.095, -112] },
+  giraffe: { top: '-0.03,-0.1 0.03,-0.2 0.12,-0.235 0.24,-0.225 0.36,-0.2 0.5,-0.15 0.66,-0.112 0.82,-0.096 0.93,-0.08 0.985,-0.035 1,0.03 0.985,0.08 0.95,0.105!', low: '0.9,0.128 0.82,0.116 0.7,0.1 0.54,0.12 0.4,0.16 0.26,0.2 0.12,0.2 0.0,0.14', eye: [0.34, -0.1, 0.038], nose: [0.94, -0.03, 0.022, 0.014], mouth: '0.95,0.105 0.86,0.092 0.76,0.07', muzzle: [0.92, 0.03, 0.14, 0.13], ear: [0.05, -0.14, 0.42, 0.085, 178] },
 };
 /** A leaf-shaped ear from u, v of the head frame: length, half its width, direction in degrees (0: towards the nose, -90: up). */
 export const leaf = (q, s, [u, v, len, w, a], tone) => {
@@ -49,6 +53,12 @@ export const sock = (tone, { J }, i = 6) => { const P = J.slice(i).map(([x, y, r
 /** Bands around a leg, from the joint i down. */
 const banded = ({ J }, i, n, w, tone = 'black') => { const P = J.slice(i); return as(tone, ...range(n).map((j) => { const t = ((j + 0.5) / n) * (P.length - 1); const m = Math.min(P.length - 2, Math.floor(t)); const at = (c) => P[m][c] + (P[m + 1][c] - P[m][c]) * (t - m); const [x, y, r] = [at(0), at(1), at(2)]; return { ...k(`${num(x - r - 0.4)},${num(y - 0.8)} ${num(x)},${num(y + 0.8)} ${num(x + r + 0.4)},${num(y - 0.8)}`, w) }; })); };
 
+/** Places on the coat: at x, from the back (v = 0) to the belly or the throat (v = 1). */
+export const coat = ({ top, under }) => {
+  const [a, b] = [along(top, 2), along(under, 2)];
+  const cross = (line, x, pick) => { const ys = line.slice(1).flatMap(([u, v], i) => { const [p, q] = line[i]; return (p - x) * (u - x) <= 0 && p !== u ? [q + ((v - q) * (x - p)) / (u - p)] : []; }); return ys.length ? pick(...ys) : line.reduce((m, n) => (Math.abs(n[0] - x) < Math.abs(m[0] - x) ? n : m))[1]; };
+  return (x, v) => { const [p, q] = [cross(a, x, Math.min), cross(b, x, Math.max)]; return [x, p + (q - p) * v]; };
+};
 /**
  * L: rump to chest; R, B: height of rump and loin; hump: how far the withers rise above it; D: depth of the chest; belly: how much of
  * it is left at the flank; head: [kind, length, tilt (nose down), x, y] of the back of the head; crest, dip: bulge of the neck above
@@ -112,6 +122,21 @@ const plus = (set, more) => ({ ...set, onto: (E) => [more(E), set.onto(E)] });
 const neckfront = ({ mix, throat, C }, ...list) => list.map(([t, inside, r]) => [...mix(throat, C, t, -inside), r]);
 /** Stripes of a zebra, written for a trunk from x = 0 to 104 with the withers at y = 0. */
 const lower = (...bands) => stripes(...bands.map((pts) => pts.map(([x, y, r]) => [x, y - 100, r])));
+
+/** The disc at the end of a pig's snout. */
+const snout = (E, tone = 'snout') => as(tone, ...near(f(moved(E.q, '0.955,-0.17 1.0,-0.155 1.02,-0.04 1.005,0.08 0.965,0.1 0.95,-0.03')), 0.4));
+/** Rounded cells around the places given, `gap` apart, like the coat of a giraffe; places in `bare` keep room free without a cell. */
+const quilt = (tone, seeds, gap, bare = []) => {
+  const cells = seeds.map(([x, y], i) => [...seeds, ...bare].reduce((poly, [u, v], j) => {
+    const d = Math.hypot(u - x, v - y); if (j === i || d > 40) return poly;
+    const over = ([p, q]) => ((p - x) * (u - x) + (q - y) * (v - y)) / d - (d - gap) / 2;
+    return poly.flatMap((a, n) => { const b = poly[(n + 1) % poly.length]; const [m, o] = [over(a), over(b)]; const cut = [a[0] + ((b[0] - a[0]) * m) / (m - o), a[1] + ((b[1] - a[1]) * m) / (m - o)]; return [...(m <= 0 ? [a] : []), ...(m * o < 0 ? [cut] : [])]; });
+  }, [[x - 20, y - 20], [x + 20, y - 20], [x + 20, y + 20], [x - 20, y + 20]])).filter((poly) => poly.length > 2);
+  const round = (poly) => f(poly.flatMap(([x, y], i) => [poly[(i + poly.length - 1) % poly.length], poly[(i + 1) % poly.length]].map(([u, v]) => `${num(x + (u - x) * 0.24)},${num(y + (v - y) * 0.24)}!`)).join(' '));
+  const all = cells.map(round); return { ...all[0], segs: all.flatMap((one) => one.segs), kind: 'c', tone };
+};
+/** Places in rows set off against each other, none quite in line. */
+const scattered = (x0, x1, y0, y1, step, seed = 0) => range(Math.ceil((y1 - y0) / (step * 0.88))).flatMap((j) => range(Math.ceil((x1 - x0) / step) + 1).map((i) => { const c = seed + j * 31 + i; return [x0 + (i + (j % 2) / 2 + 0.44 * (chance(c) - 0.5)) * step, y0 + (j + 0.44 * (chance(c + 500) - 0.5)) * step * 0.88]; }));
 
 export const hoofedOnes = {
   // ───────── horses ─────────
@@ -178,4 +203,17 @@ export const hoofedOnes = {
     onto: ({ q, s, S }) => [...stripes(...[[[0.04, -0.2], [0.1, 0.02], [0.06, 0.24]], [[0.13, -0.22], [0.2, 0.0], [0.17, 0.26]], [[0.24, -0.21], [0.2, -0.12], [0.24, -0.05]], [[0.36, -0.19], [0.37, -0.04], [0.29, 0.14], [0.27, 0.27]], [[0.46, -0.17], [0.47, -0.02], [0.39, 0.13], [0.37, 0.24]], [[0.56, -0.14], [0.57, 0.0], [0.49, 0.11], [0.47, 0.19]], [[0.66, -0.13], [0.67, 0.0], [0.6, 0.1], [0.58, 0.15]], [[0.75, -0.13], [0.76, 0.0], [0.7, 0.09], [0.68, 0.14]]].map((pts) => pts.map(([u, v], i) => [...q(u, v), s * (i === 0 || i === pts.length - 1 ? 0.012 : 0.024)]))), S('muzzle', [0.93, 0.03, 0.16, 0.2], 1)] }),
   // Eohippus, the dawn horse: no bigger than a fox, arched back, long tail, a short face and four small hooves on each forefoot.
   eohippus: hoofed({ L: 118, back: [[0.17, 108], [0.42, 112], [0.62, 107]], R: 106, D: 41, belly: 0.86, head: ['deer', 44, 26, 112, -114], crest: 2, dip: 0, legs: [0.92, 0.74, 34], step: [13, -13], cloven: 'toes', look: { deep: 1.12, ear: [0.06, -0.15, 0.26, 0.085, -112] }, tailed: ({ R }) => as('tail3', tail([[8, -(R - 6), 4.2], [-6, -(R - 14), 4.4], [-16, -(R - 32), 4.2], [-21, -(R - 52), 3.4], [-23, -(R - 66), 1]])), over: ({ L, y }) => brush('side', [[0.06 * L, y(0.9), 7], [0.44 * L, y(0.98), 7], [0.86 * L, y(1.02), 7]], 0.6), front: (E) => [brushMane(3.4, { to: 0.94 })(E), patch('band', ...range(7).map((i) => { const x = 12 + i * 10; return tube([[x + 3, -(110 - i * 0.6), 0.6], [x + 0.8, -(99 - i), 1.3], [x, -(88 - 2 * chance(i)), 0.2]]); }))] }),
+  // ───────── pigs ─────────
+  // Domestic pig: a long level back, deep belly, upright ears and a curled tail.
+  pig: hoofed({ L: 142, R: 100, back: [[0.15, 102], [0.4, 105], [0.62, 103]], B: 105, D: 62, belly: 0.98, head: ['pig', 53, 24, 146, -90], crest: 2, dip: 4, brisket: 2, legs: [1.0, 0.98, 24], step: [16, -15], at: (E) => ({ length: ['x', -1.2, E.q(1.02, -0.04)[0]] }), tailed: () => tail([[6, -86, 3], [-2, -88, 2.6], [-9, -84, 2.3], [-10, -76, 2.1], [-4, -73, 1.9], [0, -78, 1.8], [-4, -84, 1.6], [-12, -86, 1.4], [-17, -81, 1]]),
+    front: (E) => [brush('blush', [[0.1 * E.L, -52, 14], [0.5 * E.L, -44, 14], [0.9 * E.L, -52, 14]], 0.35), as('blush', k('128,-88 131,-74 130,-60', 0.7), k('121,-90 124,-76 123,-62', 0.6))], onto: (E) => [E.S('blush', [0.86, -0.02, 0.16, 0.14], 0.5), snout(E), as('dark', ell(...E.q(1.002, -0.075), 0.5, 1.1), ell(...E.q(0.998, 0.0), 0.5, 1.1)), as('blush', k(moved(E.q, '0.62,-0.17 0.66,-0.1 0.65,-0.04'), 0.5), k(moved(E.q, '0.7,-0.155 0.735,-0.09 0.725,-0.03'), 0.5))] }),
+  // Wild boar: high wedge-shaped shoulders, bristles along the back, a long snout with tusks.
+  boar: hoofed({ L: 122, R: 89, back: [[0.16, 89], [0.38, 94], [0.58, 101]], B: 94, D: 58, belly: 0.9, head: ['boar', 64, 27, 126, -90], crest: 4, dip: 4, brisket: 2, legs: [0.98, 0.82, 27], step: [14, -13], tailed: oxtail(0.42, 0.7), feet: (n, i) => sock('point', n, i % 2 ? 3 : 5),
+    behind: (E) => { const P = along(E.top.slice(2, -1), 1); return as('mane', f([...range(26).flatMap((i) => { const [x, y] = P[Math.round((i / 26) * (P.length - 5))]; const z = 2.4 + 4.6 * Math.sin((Math.PI * (i + 3)) / 32) * (0.7 + 0.5 * chance(i)); return [`${num(x)},${num(y + 1)}`, `${num(x - 3.4)},${num(y - z)}!`]; }), ...P.filter((_, i) => i % 16 === 0).reverse().map(([x, y]) => `${num(x)},${num(y + 7)}`)].join(' '))); },
+    front: (E) => { const at = coat(E); return [brush('saddle', [[0.1 * E.L, -82, 10], [0.4 * E.L, -86, 11], [0.72 * E.L, -88, 13]], 0.4), ...[['hairlight', 0], ['hairline', 200]].map(([tone, seed]) => as(tone, ...range(110).map((i) => { const [x, y] = at(8 + 116 * chance(i + seed), 0.08 + 0.72 * chance(i + seed + 400)); const z = 0.7 + 0.6 * chance(i + 800); return { ...l(`${num(x)},${num(y)} ${num(x - 2.6 * z)},${num(y + 0.8 * z)} ${num(x - 5 * z)},${num(y + 2.6 * z)}`, 0.34), alpha: 0.5 }; })))]; },
+    onto: (E) => [E.S('fair', [0.62, 0.02, 0.2, 0.07], 0.4), snout(E), as('tusk', ...near(tube([[0.73, 0.075, 0.021], [0.775, 0.0, 0.02], [0.785, -0.07, 0.014], [0.765, -0.13, 0.003]].map(([u, v, r]) => [...E.q(u, v), r * E.s])), 0.35), tube([[0.66, 0.06, 0.018], [0.69, 0.0, 0.016], [0.68, -0.05, 0.004]].map(([u, v, r]) => [...E.q(u, v), r * E.s])))] }),
+  // Giraffe: withers at three fifths of the height, a sloping back, the neck as long as the legs, cells of brown between pale lines.
+  giraffe: hoofed({ L: 64, R: 84, back: [[0.15, 84], [0.38, 87.6], [0.58, 94]], B: 88, D: 37, belly: 0.84, head: ['giraffe', 24, 32, 86, -151], crest: 1.4, dip: -1.6, legs: [0.66, 0.6, 33], step: [9, -9], at: (E) => ({ height: ['y', E.q(0.08, -0.52)[1], 0] }), behind: (E) => [brushMane(3.4)(E), as('horn2', tube([[0.24, -0.2, 0.05], [0.2, -0.34, 0.042], [0.17, -0.46, 0.05]].map(([u, v, r]) => [...E.q(u, v), r * E.s])))],
+    front: (E) => [quilt('spot', [...scattered(-6, 112, -170, -62, 8.8), ...scattered(-6, 112, -61, -30, 5.8, 900)], 1.3, scattered(-6, 112, -29, -10, 5.8, 1800)), oxtail(0.36, 0.72, 0.9)(E), ...E.near.map((n) => soft('shade', n.J[0][0] + n.J[2][2], n.J[2][1] - 6, 3, 12, 0.35)), ...E.far.map((n) => brush('shade', n.J.slice(3).map(([x, y, r]) => [x, y, r * 1.1]), 0.3))],
+    onto: (E) => [E.S('spot', [0.28, 0.06, 0.12, 0.07], 0.4), E.S('spot', [0.5, -0.02, 0.1, 0.05], 0.3), as('horn', ...near(tube([[0.16, -0.19, 0.055], [0.11, -0.34, 0.046], [0.08, -0.46, 0.056]].map(([u, v, r]) => [...E.q(u, v), r * E.s])), 0.3)), as('tuft', dot(...E.q(0.08, -0.475), 1.35, false), dot(...E.q(0.17, -0.47), 1.1, false))] }),
 };

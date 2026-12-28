@@ -1,6 +1,6 @@
 // Things that fill the picture on their own and therefore need their own detail: leaves with their veins, a cactus,
-// crystals, hail, a mushroom cloud, two proteins, a squirrel and figures that people carved or painted.
-import { as, body, box, c, chance, dot, ell, F, f, far, k, l, near, p, patch, pk, R, range, see, tail, tube, vl } from './pen.mjs';
+// crystals, hail, a mushroom cloud, two proteins and figures that people carved or painted.
+import { as, body, box, c, chance, dot, ell, f, k, l, near, p, patch, pk, R, range, see, tail, tube, vl } from './pen.mjs';
 import { transform } from './path.mjs';
 
 const TURN = Math.PI * 2;
@@ -65,18 +65,6 @@ const words = (text, x, y, h, w, gap = 0.26) => {
 /** Strip of cinema or camera film that runs sideways: holes along both edges, `pitch` 4.75 mm apart. */
 const filmStrip = (long, wide, edge) => [box(0, 0, long, wide), ...range(Math.floor((long - 1.4) / 4.75)).flatMap((i) => [edge, wide - edge - 2.8].map((y) => ({ ...box(1.4 + i * 4.75, y, 1.98, 2.8, 0.5), kind: 'c' })))];
 
-/** Squirrel on all fours: 21 cm from nose to rump, the bushy tail raised behind. Red squirrels have tufts on their ears. */
-const squirrel = (tufts) => ({ at: { hb: ['x', 0, 21] }, shapes: [
-  ...far(f('12.6,-4 14.2,-3.8 13.4,-1.6 14.8,-0.6 14.9,0! 12,0! 11.6,-1.4'), f('5.4,-4 7.4,-3 6.6,-1.2 9,-0.55 9.2,0! 4.4,0! 4,-1.6')),
-  ...near(f('1.4,-6 -1.4,-4.2 -4.6,-4.3 -7.4,-6.7 -8.8,-10.2 -8.4,-14 -6.1,-17 -3.2,-18.4 -0.5,-17.8 1.1,-15.4 0.2,-14.7! -1.8,-15 -3.3,-13.4 -3.5,-10.8 -2.3,-8.7 0,-7.7 2.6,-7.4'), 0.4),
-  f('21,-6.2 20.6,-7 19.7,-7.9 18.4,-8.8 16.9,-9.3 15.4,-8.8 13.6,-8.2 11,-8.6 7.6,-9.2 4,-8.7 1.2,-6.9 0,-4.6 0.8,-2.6 4,-1.9 7.6,-2.4 11,-3 13.8,-3.4 16.2,-4.3 18.6,-5 20.2,-5.2 20.9,-5.6'),
-  ...patch('front', f('20.8,-5.6 19.6,-5.9 17.4,-5.6 15.2,-4.9 13,-4.4 10,-3.8 6,-3.2 6,-2 7.6,-2.3 11,-2.9 13.8,-3.3 16.2,-4.1 18.6,-4.8 21,-4.8')),
-  ...F('0.7,-6.2 3.6,-7 6.2,-5.6 6.8,-3.2 5.4,-1.5 7.6,-0.75 8.1,-0.2 8,0! 2,0! 1.3,-0.7 2.2,-1.9 0.5,-3.4', 0.4), ...F('13.6,-4.8 15.4,-4.6 15.5,-2.4 15.2,-1.2 16.7,-0.55 16.8,0! 13.9,0! 13.6,-1.4 12.8,-3', 0.4),
-  ...near([f('16.2,-8.6 15.7,-10.4 16.3,-11.7 17.3,-10.6 17.8,-9'), ...(tufts ? as('tuft', f('15.8,-11 15.7,-12.8 16.1,-13.8 16.7,-12.6 16.9,-11.2')) : [])], 0.3), ...patch('earIn', f('16.4,-9 16.1,-10.4 16.5,-11 17,-10.2 17.3,-9.2')),
-  ...as('eyeRing', ell(18.3, -7.25, 0.62, 0.56)), ...as('eyeball', dot(18.34, -7.25, 0.44, false)), ...as('snout', ell(20.75, -6.3, 0.3, 0.34)), k('20.7,-5.7 20,-5.5 19.3,-5.7', 0.14),
-  ...range(4).map((i) => pk(`M${7 + i * 0.28} 0v-0.5M${15.9 + i * 0.25} 0v-0.45`, 0.1)),
-] });
-
 /** One of the heads of Mount Rushmore, 18 m from crown to chin, with whatever makes the man recognisable on top. */
 const giant = (x, y, hair, ...more) => {
   const face = [...hair, ...near(body('0,0.6 3,1.2 4.7,3.8 5,7.4 4.7,11 3.6,14.6 1.9,17.4 0,18'), 0.5),
@@ -134,9 +122,7 @@ export const closeups = {
       ...coil(at([[17, 15.4, 4.4], [27, 14.4, 4.6], [36, 17, 4.4]])), ...coil(at([[16, 31.4, 4.4], [26, 32.2, 4.6], [35, 29, 4.4]]))];
     return [...(a * b > 0 ? chain : as('beta', ...chain)), ...near([...as('heme', ...range(4).map((i) => { const t = (i / 4 + (a * b > 0 ? 0.06 : 0.17)) * TURN; return ell(50 + a * 27 + 3.5 * Math.cos(t), 45 + b * 23.4 + 2.7 * Math.sin(t), 2.7, 2.2); }), dot(50 + a * 27, 45 + b * 23.4, 2.6, false)), ...as('iron', dot(50 + a * 27, 45 + b * 23.4, 1.35, false))], 0.9)];
   }) },
-  // ───────── a squirrel, and figures that people made ─────────
-  squirrel: squirrel(true),
-  'grey-squirrel': squirrel(false),
+  // ───────── figures that people made ─────────
   // The Venus of Willendorf in millimetres.
   figurine: { at: { height: ['y', 0, 111] }, sym: true, shapes: [
     ...twins(...near(f('0.8,84 12,80 26,80 28,87 24.6,96 18.6,102.6 16,107 14.6,111! 4.4,111! 3.6,106 2,98'), 1)), body('0,25 9,25.6 17,29 21.6,36 22.4,46 21.6,56 25,65 28.5,74 28.2,83 23,89 14,91.4 6,91 0,92.4'),

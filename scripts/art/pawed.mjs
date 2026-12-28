@@ -3,7 +3,7 @@
 import { as, brush, chance, dot, ell, f, far, k, l, locks, near, patch, range, see, soft, tail, tube } from './pen.mjs';
 import { shade } from './upright.mjs';
 import { along, moved, num, place } from './saurians.mjs';
-import { beast, sock } from './hoofed.mjs';
+import { beast, coat, sock } from './hoofed.mjs';
 
 /**
  * Heads in profile, nose to the right, in shares of the head's length: the outline over the forehead to the lips and back under the jaw;
@@ -30,7 +30,7 @@ const FACES = {
   polar: { top: '-0.1,-0.08 -0.03,-0.18 0.1,-0.24 0.26,-0.235 0.42,-0.2 0.56,-0.168 0.72,-0.145 0.88,-0.135 0.97,-0.1 1,-0.04 0.985,0.01!', low: '0.96,0.07 0.9,0.11 0.78,0.12 0.62,0.135 0.46,0.17 0.3,0.21 0.14,0.225 -0.02,0.2 -0.1,0.12', eye: [0.49, -0.13, 0.024], nose: '0.905,-0.14 0.97,-0.105 1.012,-0.045 0.985,0.008 0.95,-0.012 0.915,-0.07', hole: [0.97, -0.046], mouth: '0.98,0.022 0.9,0.05 0.78,0.054 0.66,0.052 0.58,0.068', pads: [], ear: [0.12, -0.215, 0.075, -86], poll: [-0.04, -0.17], throat: [0.12, 0.21], brow: 0 },
   panda: { top: '-0.1,-0.06 -0.06,-0.3 0.04,-0.45 0.2,-0.52 0.38,-0.47 0.52,-0.35 0.62,-0.26 0.76,-0.215 0.9,-0.2 0.97,-0.155 1,-0.075 0.985,-0.01!', low: '0.97,0.07 0.92,0.13 0.82,0.16 0.7,0.21 0.56,0.31 0.38,0.39 0.18,0.4 0.0,0.33 -0.1,0.16', eye: [0.54, -0.16, 0.026], nose: '0.9,-0.205 0.97,-0.165 1.012,-0.08 0.985,-0.012 0.945,-0.04 0.91,-0.12', hole: [0.97, -0.08], mouth: '0.98,0.01 0.92,0.05 0.82,0.055 0.72,0.045', pads: [], ear: [0.05, -0.45, 0.15, -92], poll: [-0.04, -0.28], throat: [0.12, 0.36], brow: 0 },
 };
-const pts = (list) => list.map(([x, y, c]) => `${num(x)},${num(y)}${c ? '!' : ''}`).join(' ');
+export const pts = (list) => list.map(([x, y, c]) => `${num(x)},${num(y)}${c ? '!' : ''}`).join(' ');
 /** A round ear on the frame `at`, r wide, turned by `a`: the back of it, and the hollow in front with its hairs. */
 const shell = (at, s, [u, v, r, a], tone) => {
   const [x, y] = at(u, v); const z = place(x, y, r * s, a + 90);
@@ -46,8 +46,8 @@ const flap = (at, s, [u, v, len, w, a], tone) => {
   const [x, y] = at(u, v); const z = place(x, y, len * s, a); const b = w / len;
   return [as(tone, ...near(f(moved(z, `-0.12,${num(-b * 0.2)} 0.02,${num(-b * 0.9)} 0.3,${num(-b * 1.12)} 0.68,${num(-b * 1.06)} 0.94,${num(-b * 0.62)} 1,${num(b * 0.1)} 0.86,${num(b * 0.72)} 0.5,${num(b * 0.94)} 0.16,${num(b * 0.8)} -0.06,${num(b * 0.4)}`)), 0.6)), soft('shade', ...z(0.12, b * 0.2), len * s * 0.2, len * s * 0.2, 0.45), soft('tint', ...z(0.5, -b * 0.2), len * s * 0.26, len * s * 0.16, 0.25)];
 };
-const muzzle = (kind, x, y, s, a, { ears = 1, ear, pupil = 0.55, slit, pale = 0.9, whiskers = ['cat', 'cheetah', 'small'].includes(kind) ? 5 : 0, tone } = {}) => {
-  const h = { ...FACES[kind], ...(ear ? { ear } : {}) }; const q = place(x, y, s, a); const [u, v, r] = h.eye; const back = place(x + s * 0.05, y - s * 0.015, s, a);
+const muzzle = (kind, x, y, s, a, { ears = 1, ear, pupil = 0.55, slit, pale = 0.9, whiskers = kind.whiskers ?? (['cat', 'cheetah', 'small'].includes(kind) ? 5 : 0), tone } = {}) => {
+  const h = { ...(FACES[kind] ?? kind), ...(ear ? { ear } : {}) }; const q = place(x, y, s, a); const [u, v, r] = h.eye; const back = place(x + s * 0.05, y - s * 0.015, s, a);
   const S = (tone, [m, n, rx, ry = rx], alpha = 0.8) => { const [p, t] = q(m, n); return soft(tone, p, t, rx * s, ry * s, alpha); };
   const lid = (z) => f(moved(q, `${num(u - 1.2 * r * z)},${num(v + 0.05 * r * z)}! ${num(u - 0.62 * r * z)},${num(v - 0.82 * r * z)} ${num(u + 0.36 * r * z)},${num(v - 0.86 * r * z)} ${num(u + 1.02 * r * z)},${num(v - 0.1 * r * z)} ${num(u + 1.22 * r * z)},${num(v + 0.62 * r * z)}! ${num(u + 0.42 * r * z)},${num(v + 0.86 * r * z)} ${num(u - 0.56 * r * z)},${num(v + 0.74 * r * z)}`));
   const auricle = (at, one, tone) => ({ 4: shell, 5: prick, 6: flap })[one.length](at, s, one, tone);
@@ -92,36 +92,30 @@ const paw = ({ x, w }, thick, { toe = [17, 8.4], sole = toe, claws, claw = 'claw
   const front = 1 - (0.48 * toe[0] * thick) / W; const at = (t) => x + W * (front + (1 - front) * t);
   return [paws ? as(paws, part) : i > 1 ? far(part) : part, soft('shade', x + W * 0.5, -0.4, W * 0.5, H * 0.24, 0.45), shade(...[0.02, 0.38, 0.69].map((t, j) => k(`${num(at(t - 0.1))},${num(-H * (0.74 - j * 0.05))} ${num(at(t + 0.03))},${num(-H * 0.42)} ${num(at(t - 0.01))},-0.4`, 0.55 * thick))), claws ? as(claw, ...[0.2, 0.55, 0.84, 1.0].map((t) => { const [c, z] = [at(t), claws * (0.86 + 0.14 * t)]; return near(f(`${num(c - z * 0.16)},${num(-H * 0.36)} ${num(c + z * 0.3)},${num(-H * 0.36)} ${num(c + z * 0.72)},${num(-H * 0.2)} ${num(c + z)},-0.1! ${num(c + z * 0.5)},${num(-H * 0.1)} ${num(c + z * 0.06)},${num(-H * 0.16)}`), 0.25); })) : []];
 };
-const pawed = beast({ face: muzzle, legs: limbs, foot: paw });
+export const pawed = beast({ face: muzzle, legs: limbs, foot: paw });
 /** Head and body from the rump to the nose; with the tip of the tail also the whole length. */
-const spans = (tip) => ({ q }) => { const nose = q(1, -0.04)[0]; return { hb: ['x', -1, nose], ...(tip === undefined ? {} : { total: ['x', tip, nose] }) }; };
+export const spans = (tip) => ({ q }) => { const nose = q(1, -0.04)[0]; return { hb: ['x', -1, nose], ...(tip === undefined ? {} : { total: ['x', tip, nose] }) }; };
 
 /** Many small markings as one piece, painted only where the animal is. */
-const marks = (tone, list) => { const all = list.flat(3); return { ...all[0], segs: all.flatMap((one) => one.segs), kind: 'c', tone }; };
-/** Places on the coat: at x, from the back (v = 0) to the belly or the throat (v = 1). */
-const coat = ({ top, under }) => {
-  const [a, b] = [along(top, 2), along(under, 2)];
-  const cross = (line, x, pick) => { const ys = line.slice(1).flatMap(([u, v], i) => { const [p, q] = line[i]; return (p - x) * (u - x) <= 0 && p !== u ? [q + ((v - q) * (x - p)) / (u - p)] : []; }); return ys.length ? pick(...ys) : line.reduce((m, n) => (Math.abs(n[0] - x) < Math.abs(m[0] - x) ? n : m))[1]; };
-  return (x, v) => { const [p, q] = [cross(a, x, Math.min), cross(b, x, Math.max)]; return [x, p + (q - p) * v]; };
-};
+export const marks = (tone, list) => { const all = list.flat(3); return { ...all[0], segs: all.flatMap((one) => one.segs), kind: 'c', tone }; };
 /** A place on a leg: t from joint to joint, s from its back (-1) to its front edge (1). */
-const onLeg = ({ J }) => (t, s) => { const i = Math.min(J.length - 2, Math.floor(t)); const m = [0, 1, 2].map((c) => J[i][c] + (J[i + 1][c] - J[i][c]) * (t - i)); return [m[0] + s * m[2], m[1]]; };
-const blot = (x, y, r, seed, long = 1.25) => { const a = chance(seed) * 6.3; return f(pts(range(5).map((i) => { const b = a + (i / 5) * 6.283; const d = r * (0.8 + 0.4 * chance(seed * 7 + i)); return [x + Math.cos(b) * d * long, y + Math.sin(b) * d]; }))); };
+export const onLeg = ({ J }) => (t, s) => { const i = Math.min(J.length - 2, Math.floor(t)); const m = [0, 1, 2].map((c) => J[i][c] + (J[i + 1][c] - J[i][c]) * (t - i)); return [m[0] + s * m[2], m[1]]; };
+export const blot = (x, y, r, seed, long = 1.25) => { const a = chance(seed) * 6.3; return f(pts(range(5).map((i) => { const b = a + (i / 5) * 6.283; const d = r * (0.8 + 0.4 * chance(seed * 7 + i)); return [x + Math.cos(b) * d * long, y + Math.sin(b) * d]; }))); };
 /** A larger patch of colour with bays and tongues. */
 const patchy = (x, y, r, seed, long = 1.3) => f(pts(range(11).map((i) => { const b = (i / 11) * 6.283; const d = r * (0.55 + 0.75 * chance(seed * 7 + i)); return [x + Math.cos(b) * d * long, y + Math.sin(b) * d]; })));
 /** A rosette: a broken ring of short thick strokes. */
 const rosette = (x, y, r, seed, thick = 0.4) => { const n = 3 + Math.floor(chance(seed) * 2.4); const a = chance(seed + 3) * 6.3; return range(n).map((i) => { const m = a + ((i + 0.24 * chance(seed + i * 5)) / n) * 6.283; const d = (1.95 + 0.7 * chance(seed + i * 3)) / n; return tube([-1, -0.35, 0.35, 1].map((t, j) => [x + Math.cos(m + t * d) * r * 1.16, y + Math.sin(m + t * d) * r * 0.94, r * thick * (j % 3 ? 1 : 0.45)])); }); };
 /** Rows of places on the coat, set off against each other: every `step` units along the trunk, `rise` from row to row. */
-const places = (E, { from = 2, to, step, rise, low = 0.84, jitter = 0.34, seed = 0 }) => { const at = coat(E); const end = to ?? E.poll[0] - 6; return range(Math.ceil((end - from) / step)).flatMap((i) => { const x = from + i * step; const [, y0] = at(x, 0); const [, y1] = at(x, 1); const n = Math.max(1, Math.round(((y1 - y0) * low) / rise)); return range(n).map((j) => { const c = seed + i * 13 + j * 7; return { x: x + (chance(c) - 0.5) * step * jitter * 2, y: y0 + ((j + (i % 2 ? 0.2 : 0.7)) / n) * (y1 - y0) * low + (chance(c + 5) - 0.5) * rise * jitter, v: j / n, c }; }); }); };
+export const places = (E, { from = 2, to, step, rise, low = 0.84, jitter = 0.34, seed = 0 }) => { const at = coat(E); const end = to ?? E.poll[0] - 6; return range(Math.ceil((end - from) / step)).flatMap((i) => { const x = from + i * step; const [, y0] = at(x, 0); const [, y1] = at(x, 1); const n = Math.max(1, Math.round(((y1 - y0) * low) / rise)); return range(n).map((j) => { const c = seed + i * 13 + j * 7; return { x: x + (chance(c) - 0.5) * step * jitter * 2, y: y0 + ((j + (i % 2 ? 0.2 : 0.7)) / n) * (y1 - y0) * low + (chance(c + 5) - 0.5) * rise * jitter, v: j / n, c }; }); }); };
 /** Spots down a leg from joint a to b in rows of `across`, `r` wide at the top and smaller below. */
 const legspots = (leg, a, b, n, r, seed, across = 3) => { const at = onLeg(leg); return range(n).flatMap((i) => range(across).map((j) => { const c = seed + i * 11 + j * 3; const t = a + ((b - a) * (i + 0.25 + 0.5 * chance(c))) / n; const [x, y] = at(t, ((j + 0.5 + (i % 2 ? 0.22 : -0.22) + 0.3 * (chance(c + 1) - 0.5)) / across) * 2 - 1); return blot(x, y, r * (1 - 0.5 * (i / n)) * (0.75 + 0.5 * chance(c + 2)), c, 1.1); })); };
 /** Bands around a leg, each only part of the way round. */
 const legbands = (leg, a, b, n, w, seed, side = 0) => { const at = onLeg(leg); return range(n).map((i) => { const t = a + ((b - a) * (i + 0.5)) / n; const [p, q] = side < 0 ? [-1.2, 0.35] : side > 0 ? [-0.3, 1.2] : [-1.2, 1.2]; const z = w * (0.8 + 0.5 * chance(seed + i)); return tube([[...at(t + 0.1, p), z * 0.7], [...at(t - 0.08, (p + q) / 2), z], [...at(t + 0.04, q), z * 0.2]]); }); };
 /** Bands around a tail given as [x, y, r], from the share a of its length to b. */
-const tailbands = (line, a, b, n, w) => { const P = along(line, 2); return range(n).map((i) => { const j = Math.round((a + ((b - a) * (i + 0.5)) / n) * (P.length - 2)); const [[x, y], [u, v]] = [P[j], P[j + 1]]; const d = Math.hypot(u - x, v - y) || 1; const r = 6; return tube([[x - ((v - y) / d) * r, y + ((u - x) / d) * r, w], [x, y, w * 1.15], [x + ((v - y) / d) * r, y - ((u - x) / d) * r, w]]); }); };
-const PALE = ({ L, y, D, mix, throat, C }, tone = 'fair', a = 0.7) => [brush(tone, [[0.06 * L, y(0.86), 0.16 * D], [0.4 * L, y(0.95), 0.18 * D], [0.86 * L, y(1.02), 0.2 * D]], a), brush(tone, [[...mix(throat, C, 0.05, -1), 5], [...mix(throat, C, 0.6, -2), 6]], a * 0.8)];
+export const tailbands = (line, a, b, n, w, r = 6) => { const P = along(line, 2); return range(n).map((i) => { const j = Math.round((a + ((b - a) * (i + 0.5)) / n) * (P.length - 2)); const [[x, y], [u, v]] = [P[j], P[j + 1]]; const d = Math.hypot(u - x, v - y) || 1; return tube([[x - ((v - y) / d) * r, y + ((u - x) / d) * r, w], [x, y, w * 1.15], [x + ((v - y) / d) * r, y - ((u - x) / d) * r, w]]); }); };
+export const PALE = ({ L, y, D, mix, throat, C }, tone = 'fair', a = 0.7) => [brush(tone, [[0.06 * L, y(0.86), 0.16 * D], [0.4 * L, y(0.95), 0.18 * D], [0.86 * L, y(1.02), 0.2 * D]], a), brush(tone, [[...mix(throat, C, 0.05, -1), 5], [...mix(throat, C, 0.6, -2), 6]], a * 0.8)];
 /** The inside of the legs is paler. */
-const INSIDE = ({ near: [h, g] }, tone = 'fair', a = 0.5) => [h, g].flatMap((leg) => brush(tone, leg.J.slice(3, -1).map(([x, y, r]) => [x + r * 0.5, y, r * 0.7]), a));
+export const INSIDE = ({ near: [h, g] }, tone = 'fair', a = 0.5) => [h, g].flatMap((leg) => brush(tone, leg.J.slice(3, -1).map(([x, y, r]) => [x + r * 0.5, y, r * 0.7]), a));
 
 /** Hair hanging from the cheeks. */
 const ruff = ({ q }, tone, out = 2.4, reach = 1) => as(tone, ...near(f(locks([[0.3, -0.16], [0.42, 0.02], [0.44, 0.22], [0.36, 0.36 * reach], [0.2, 0.44 * reach], [0.06, 0.32 * reach], [0.04, 0.08], [0.14, -0.12]].map((o) => q(...o).map((v) => v.toFixed(1)).join(',')).join(' '), out, true)), 0.3));
@@ -151,24 +145,24 @@ const TAILS = {
   smilodon: [[8, -78, 4.6], [-5, -70, 4.2], [-14, -56, 3.8], [-18, -46, 3.2]],
   cat: [[8, -90, 5], [-5, -93, 4.8], [-17, -106, 4.4], [-24, -127, 4.1], [-24, -150, 3.9], [-15, -167, 3.6], [-4, -172, 3]],
 };
-const CAT = { crest: 1, dip: -1, chest: -9, breast: 0.56, step: [20, -20] };
-const DOG = { gait: 'dog', crest: 1, dip: -1, chest: -1, breast: 0.5, step: [14, -13], toe: [13, 7], claws: 1.6, wrist: 21 };
-const BEAR = { gait: 'bear', crest: 1, dip: 0, chest: -2, breast: 0.62, step: [17, -17], toe: [23, 9.4], sole: [29, 9.6], claws: 5.4 };
+export const CAT = { crest: 1, dip: -1, chest: -9, breast: 0.56, step: [20, -20] };
+export const DOG = { gait: 'dog', crest: 1, dip: -1, chest: -1, breast: 0.5, step: [14, -13], toe: [13, 7], claws: 1.6, wrist: 21 };
+export const BEAR = { gait: 'bear', crest: 1, dip: 0, chest: -2, breast: 0.62, step: [17, -17], toe: [23, 9.4], sole: [29, 9.6], claws: 5.4 };
 /** Overlapping locks of hair along a line [x, y] of steps of 1, w long and `out` high, pointing the way the line runs; they stand off to its left. */
-const shingles = (P, out, w = 5) => {
+export const shingles = (P, out, w = 5) => {
   const Q = P.filter((_, i) => i % w === 0 && i < P.length - 1); if (Q.length < 3) return [];
   const edge = Q.flatMap(([x, y], i) => { const [u, v] = P[Math.min(P.length - 1, i * w + 2)]; const d = Math.hypot(u - x, v - y) || 1; const [a, b] = [(u - x) / d, (v - y) / d]; const z = out * (0.6 + 0.55 * chance(i + 7)) * Math.min(1, (i + 1) / 3, (Q.length - i) / 3); const m = w * (0.94 + 0.3 * chance(i + 3)); const at = (t, n) => [x + a * m * t + b * z * n, y + b * m * t - a * z * n]; return [at(0, 0.24), at(0.5, 0.74), [...at(1.08, 1.05), 1]]; });
   const inner = Q.map(([x, y], i) => { const [u, v] = P[Math.min(P.length - 1, i * w + 2)]; const d = Math.hypot(u - x, v - y) || 1; return [x - ((v - y) / d) * 5, y + ((u - x) / d) * 5]; });
   return f(pts([...edge, ...inner.reverse()]));
 };
 /** Hair hanging from the line of the belly and the throat between a and b (from the front to the rear). */
-const fringe = ({ under }, a, b, out, w) => shingles(along(under, 1).filter(([x]) => x <= Math.max(a, b) && x >= Math.min(a, b)), out, w);
+export const fringe = ({ under }, a, b, out, w) => shingles(along(under, 1).filter(([x]) => x <= Math.max(a, b) && x >= Math.min(a, b)), out, w);
 /** Tufts of longer hair: short strokes from places [x, y], hanging in the direction (dx, dy). */
-const tufts = (tone, list, dx, dy, w = 0.4, a = 0.55) => as(tone, ...list.map(([x, y], i) => { const z = 0.7 + 0.6 * chance(i + list.length); return see(l(`${num(x)},${num(y)} ${num(x + dx * z * 0.5 + 0.4)},${num(y + dy * z * 0.4)} ${num(x + dx * z)},${num(y + dy * z)}`, w), a); }));
+export const tufts = (tone, list, dx, dy, w = 0.4, a = 0.55) => as(tone, ...list.map(([x, y], i) => { const z = 0.7 + 0.6 * chance(i + list.length); return see(l(`${num(x)},${num(y)} ${num(x + dx * z * 0.5 + 0.4)},${num(y + dy * z * 0.4)} ${num(x + dx * z)},${num(y + dy * z)}`, w), a); }));
 /** The dark back of a wild dog, and its paler legs, belly and cheeks. */
-const saddle = (E, tone = 'saddle', a = 0.7, deep = 0.26) => { const at = coat(E); return brush(tone, [...range(9).map((i) => [...at(4 + (i / 8) * (E.W[0] + 6), deep * 0.5), E.D * deep]), [...at(E.poll[0] - 4, 0.16), 7]], a); };
+export const saddle = (E, tone = 'saddle', a = 0.7, deep = 0.26) => { const at = coat(E); return brush(tone, [...range(9).map((i) => [...at(4 + (i / 8) * (E.W[0] + 6), deep * 0.5), E.D * deep]), [...at(E.poll[0] - 4, 0.16), 7]], a); };
 /** Strands of a long coat over the trunk and the neck. */
-const shaggy = (E, n, tone = 'hairline3') => { const at = coat(E); return ['hairlight', tone].map((one, j) => tufts(one, range(n).map((i) => at(6 + (E.poll[0] - 12) * chance(i + 700 * j), 0.06 + 0.86 * chance(i + 300 + 700 * j))), -4.6, 2.6, j ? 0.26 : 0.3)); };
+export const shaggy = (E, n, tone = 'hairline3') => { const at = coat(E); return ['hairlight', tone].map((one, j) => tufts(one, range(n).map((i) => at(6 + (E.poll[0] - 12) * chance(i + 700 * j), 0.06 + 0.86 * chance(i + 300 + 700 * j))), -4.6, 2.6, j ? 0.26 : 0.3)); };
 /** Paler cheeks, lips and throat. */
 const MASK = ({ q }, a, tone = 'fair') => brush(tone, [[...q(0.8, 0.08), 2.4], [...q(0.56, 0.1), 3], [...q(0.38, 0.14), 4.2], [...q(0.2, 0.2), 4.4]], a);
 const DOGTAIL = (name) => () => tail(TAILS[name]);
