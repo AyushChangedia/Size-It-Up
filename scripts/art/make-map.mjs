@@ -138,7 +138,6 @@ table-knife P:table-knife {"rot":45}
 chefs-knife P:chefs-knife {"rot":45}
 pocket-knife G:swiss-army-knife
 pencil P:pencil {"rot":-45}
-pen P:pen {"rot":-45}
 fountain-pen G:fountain-pen {"rot":-45}
 paintbrush G:paint-brush {"rot":-45}
 eraser F:eraser
@@ -172,18 +171,15 @@ tea-bag P:tea-bag
 pocket-watch G:pocket-watch
 wristwatch P:analog-watch
 scissors P:open-scissors
-hammer F:hammer {"rot":-45}
 sledgehammer G:thor-hammer {"rot":-45}
 axe P:axe {"rot":45}
 pickaxe P:pick-hammer {"rot":-45}
-wrench P:wrench {"rot":45}
 monkey-wrench G:monkey-wrench {"rot":-45}
 screwdriver F:screwdriver {"rot":45}
 handsaw G:crosscut-saw {"rot":45}
 ladder P:ladder
 stepladder P:step-ladder
 broom F:broom {"rot":45}
-bucket P:bucket
 umbrella F:umbrella
 beach-umbrella P:beach-umbrella-in-ground
 glasses F:glasses
@@ -197,7 +193,6 @@ candle G:candle-holder
 tealight G:candle-flame
 trophy G:trophy-cup
 mug P:coffee-mug
-teacup F:mug-saucer
 paper-cup T:hot-drink-cup
 drink-cup T:drink-cup
 bowl P:noodle-bowl
@@ -207,7 +202,6 @@ moka-pot G:moka-pot
 teapot P:teapot
 toaster G:toaster
 fridge G:fridge
-blender G:blender
 toothbrush P:toothbrush {"rot":45}
 comb P:comb {"rot":45}
 razor-blade G:razor-blade {"rot":28}
@@ -217,8 +211,6 @@ button P:button
 sofa P:couch
 bathtub F:bathtub
 toilet P:sitting-tank-toilet
-toilet-roll H:toilet-paper
-porta-potty F:toilet-portable
 book P:book
 open-book P:open-book
 alarm-clock G:alarm-clock
@@ -265,7 +257,6 @@ anvil G:anvil
 barrel G:barrel
 crown G:crown
 electric-guitar G:guitar {"rot":45}
-acoustic-guitar M:guitar-acoustic {"rot":45}
 guitar-pick M:guitar-pick
 violin G:violin {"rot":45}
 cello G:violin {"rot":315}
@@ -273,7 +264,6 @@ trumpet M:trumpet
 trombone G:trombone {"rot":-45}
 saxophone G:saxophone
 flute G:flute {"rot":45}
-clarinet G:clarinet {"rot":-45}
 harp G:harp
 drum G:drum
 drum-kit G:drum-kit
@@ -287,10 +277,8 @@ tennis-racket P:racket {"rot":45}
 badminton-racket P:badminton-racket {"rot":45}
 baseball-bat G:baseball-bat {"rot":45}
 
-table-tennis-bat P:table-tennis-paddle {"rot":-45}
 skateboard M:skateboard
 surfboard G:surf-board {"rot":45}
-snowboard G:snowboard {"rot":45}
 ice-skate P:ice-skate
 roller-skate G:roller-skate
 football-helmet G:american-football-helmet
@@ -301,7 +289,6 @@ cowboy-hat G:western-hat
 sneaker M:shoe-sneaker
 shoe P:shoe
 heel M:shoe-heel
-boot G:leather-boot
 tshirt G:t-shirt
 sock G:socks
 boxing-glove P:boxing-glove-up
@@ -322,10 +309,8 @@ egg P:egg
 bread P:loaf-of-bread
 baguette T:bread {"rot":45}
 bread-slice P:slice-of-pan-bread
-burger F:burger
 pizza G:full-pizza
 pizza-slice P:pizza-slice
-hot-dog F:hotdog {"rot":45}
 donut P:donut
 cookie G:cookie
 wedding-cake G:stairs-cake
@@ -350,7 +335,6 @@ almond G:almond {"rot":45}
 grapes P:grapes
 orange-fruit G:orange
 peach G:peach
-candy-cane F:candy-cane
 lollipop G:spiral-lollipop {"rot":45}
 popcorn G:popcorn
 milk-carton G:milk-carton
@@ -415,7 +399,6 @@ teddy M:teddy-bear
 kite G:kite {"rot":-45}
 rubber-duck G:plastic-duck
 spinning-top G:spinning-top {"rot":45}
-balloon P:balloon
 toy-brick M:toy-brick
 slide P:slide
 seesaw M:seesaw
@@ -430,14 +413,11 @@ golf-ball F:golf-ball-tee
 baseball P:baseball
 rugby-ball M:rugby {"rot":45}
 bowling-ball P:bowling-ball
-hockey-puck M:hockey-puck
 golf-flag G:golf-flag
-shuttlecock G:shuttlecock
 curling-stone P:curling-stone
 golf-cart P:golf-cart
 dumbbell P:dumbbell {"rot":45}
 barbell P:barbell
-traffic-cone G:traffic-cone
 traffic-light F:traffic-light
 stop-sign G:stop-sign
 hydrant P:hydrant
@@ -474,7 +454,6 @@ person-arms H:body
 child F:child
 baby P:baby
 baby-crawl P:baby-crawling
-stroller F:baby-carriage
 wheelchair F:wheelchair
 hand P:hand
 foot P:foot
@@ -664,7 +643,6 @@ meteor G:comet-spark
 
 manhole M:circle-double
 park-swing G:tree-swing
-vending-machine P:vending-machine
 
 piano-upright M:piano
 trampoline T:trampoline
@@ -688,7 +666,6 @@ shovel F:trowel {"rot":45}
 spade G:spade {"rot":0}
 wheelbarrow G:wheelbarrow
 lawn-mower M:mower
-shopping-cart M:cart
 basket M:basket
 tape-measure M:tape-measure
 flute-glass M:glass-flute

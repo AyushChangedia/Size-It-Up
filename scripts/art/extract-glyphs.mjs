@@ -10,6 +10,7 @@ import { bbox, mul, parsePath, rotate, toCompact, transform } from './path.mjs';
 import { drawings } from './drawings.mjs';
 import { landmarks } from './landmarks.mjs';
 import { things } from './things.mjs';
+import { household } from './household.mjs';
 import { bridges } from './bridges.mjs';
 import { creatures } from './creatures.mjs';
 import { critters } from './critters.mjs';
@@ -152,8 +153,8 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of [drawings, landmarks, bridges, things, products, aircraft, creatures, critters, fauna, flora, trees, places].flatMap(Object.entries)) {
-  const g = normalise(dr.shapes, dr);
+for (const [id, dr] of [drawings, landmarks, bridges, things, household, products, aircraft, creatures, critters, fauna, flora, trees, places].flatMap(Object.entries)) {
+  const g = normalise(dr.shapes.flat(4), dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;
   if (dr.ms) rec.ms = dr.ms;

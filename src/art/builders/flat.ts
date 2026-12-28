@@ -1,5 +1,6 @@
 import { circle, ellipse, fit, line, ngon, poly, rect, seeded, smooth, type Pt } from '../path';
 import type { Art, Shape } from '../types';
+import { seams } from './balls';
 
 type P = Record<string, any>;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -39,10 +40,19 @@ export const disc = ({ t, style = 'coin', inner, hole }: P, id = ''): Art => {
     }
     s.push(inlay(circle(500, 500, 36), 'green'), inlay(circle(500, 500, 15), 'red'));
     for (const r of [378, 360, 240, 222, 36]) s.push(['k', circle(500, 500, r), 3, 'silver']);
+  } else if (style === 'pizza') {
+    s.push(inlay(circle(500, 500, 448), 'sauce'), inlay(poly(range(40).map((i): Pt => { const a = (i / 40) * Math.PI * 2; const r = 424 + 14 * Math.sin(i * 2.7); return [500 + r * Math.cos(a), 500 + r * Math.sin(a)]; })), 'cheese'));
+    for (const [x, y] of [[500, 270], [690, 330], [760, 520], [660, 700], [470, 760], [290, 660], [240, 470], [330, 320], [560, 500], [420, 560]]) s.push(inlay(circle(x, y, 58), 'pepperoni'));
+    for (const [x, y, a] of [[600, 390, 0.6], [350, 450, 2.2], [560, 630, 1.4], [400, 200, 0.2], [820, 400, 2.8], [230, 580, 0.9], [580, 850, 2.4]]) s.push(inlay(`M${n2(x - 46 * Math.cos(a))} ${n2(y - 46 * Math.sin(a))}Q${n2(x - 30 * Math.sin(a))} ${n2(y + 30 * Math.cos(a))} ${n2(x + 46 * Math.cos(a))} ${n2(y + 46 * Math.sin(a))}Q${n2(x + 30 * Math.sin(a))} ${n2(y - 30 * Math.cos(a))} ${n2(x - 46 * Math.cos(a))} ${n2(y - 46 * Math.sin(a))}z`, 'leaf'));
+    for (const i of range(4)) { const a = (i / 4) * Math.PI + 0.3; s.push(['k', line(500 + 505 * Math.cos(a), 500 + 505 * Math.sin(a), 500 - 505 * Math.cos(a), 500 - 505 * Math.sin(a)), 9, 'shade']); }
+  } else if (style === 'donut') {
+    const edge = (r: number, q: number, n: number) => smooth(range(n).map((i): Pt => { const a = (i / n) * Math.PI * 2; const o = r + q * (i % 2 ? 1 : -1); return [500 + o * Math.cos(a), 500 + o * Math.sin(a)]; }), true);
+    s.push(inlay(edge(438, 13, 22), 'icing'), ['c', circle(500, 500, 150), 1]);
+    range(34).forEach((i) => { const a = i * 2.4; const r = 225 + ((i * 53) % 180); const b = i * 1.9; const [x, y] = [500 + r * Math.cos(a), 500 + r * Math.sin(a)]; s.push(['k', line(x - 19 * Math.cos(b), y - 19 * Math.sin(b), x + 19 * Math.cos(b), y + 19 * Math.sin(b)), 15, ['yellow', 'white', 'turquoise', 'orange', 'purple'][i % 5]]); });
   } else if (style === 'hoop') {
     s[0] = ['s', circle(500, 500, 482), 36];
   } else if (style === 'lid') {
-    s.push(['k', circle(500, 500, 450), 10], ['c', circle(500, 500, 60), 1]);
+    s.push(['k', circle(500, 500, 462), 14], ...[420, 404, 388, 372].map((r): Shape => ['k', circle(500, 500, r), 5]), ['k', circle(500, 500, 190), 12, 'white'], ['k', circle(500, 500, 160), 5, 'white']);
   } else if (style === 'saw') {
     s[0] = ['p', poly(range(72).map((i): Pt => { const a = (i / 72) * Math.PI * 2; const r = i % 2 ? 455 : 500; return [500 + r * Math.cos(a), 500 + r * Math.sin(a)]; }))];
   } else if (style === 'drum') {
@@ -77,11 +87,11 @@ export const disc = ({ t, style = 'coin', inner, hole }: P, id = ''): Art => {
 };
 
 export const ball = ({ style = 'plain', t }: P): Art => {
-  const s: Shape[] = [['p', circle(500, 500, 500)]];
+  const s: Shape[] = [['p', circle(500, 500, 500)], ...seams(style)];
+  if (style === 'citrus') s.push(inlay(circle(560, 300, 26), 'stem'), ...range(5).map((i): Shape => { const a = i * 1.257 - 0.4; return ['k', line(560 + 34 * Math.cos(a), 300 + 26 * Math.sin(a), 560 + 78 * Math.cos(a), 300 + 60 * Math.sin(a)), 7, 'shade']; }));
   if (style === 'cricket') s.push(['k', 'M500 4C570 300 570 700 500 996', 16], ...[-34, 34].map((d): Shape => ['k', `M${500 + d} 4C${570 + d} 300 ${570 + d} 700 ${500 + d} 996`, 7, 'thread']), ...range(40).map((i): Shape => ['k', line(521 + 32 * Math.sin(((i + 1) / 41) * 3.14) - 30, 24 + i * 24, 521 + 32 * Math.sin(((i + 1) / 41) * 3.14) + 14, 24 + i * 24), 6, 'thread']));
   if (style === 'number') s.push(inlay(circle(500, 500, 235), 'white'), ['t', String(t ?? 8), 500, 610, 320, 'ink']);
   if (style === 'marble') s.push(['k', 'M110 640C320 260 620 780 890 320', 110, 'swirl'], ['k', 'M230 800C420 520 640 860 820 600', 46, 'swirl'], ['k', 'M200 420C380 180 560 420 740 200', 30, 'white']);
-  if (style === 'golf') for (const y of range(9)) for (const x of range(9)) { const px = 100 + x * 100 + (y % 2) * 50; const py = 100 + y * 100; if (Math.hypot(px - 500, py - 500) < 440) s.push(['c', circle(px, py, 26), 0.2]); }
   if (style === 'eye') s.push(inlay(circle(500, 500, 235), 'iris'), ...range(30).map((i): Shape => { const a = (i / 30) * 6.283; return ['k', line(500 + 110 * Math.cos(a), 500 + 110 * Math.sin(a), 500 + 215 * Math.cos(a), 500 + 215 * Math.sin(a)), 7]; }), inlay(circle(500, 500, 100), 'pupil'), on(circle(455, 440, 30), 'white', 0.9));
   if (style === 'beach') s.push(inlay('M430 330C400 180 420 80 500 0L1100 -100L970 370C800 280 600 270 430 330z', 'red'), inlay('M430 330C600 270 800 280 970 370L1100 1100L610 985C640 700 560 470 430 330z', 'yellow'), inlay('M430 330C560 470 640 700 610 985L450 1100L270 950C240 760 300 520 430 330z', 'blue'), inlay('M430 330C300 520 240 760 270 950L-100 1000L20 620C90 480 250 360 430 330z', 'white'), inlay('M430 330C250 360 90 480 20 620L-100 -100L500 0C420 80 400 180 430 330z', 'green'), ['k', 'M430 330C250 360 90 480 20 620M430 330C400 180 420 80 500 0M430 330C600 270 800 280 970 370M430 330C560 470 640 700 610 985M430 330C300 520 240 760 270 950', 7], on(circle(430, 330, 48), 'white'));
   if (style === 'coconut') s.push(inlay(circle(395, 395, 52), 'dark'), inlay(circle(590, 370, 52), 'dark'), inlay(circle(505, 560, 58), 'dark'), ['k', 'M110 760C300 860 480 890 700 850M60 640C130 700 200 740 290 770M760 760C830 700 880 640 910 570M880 440C870 330 830 240 770 180M130 330C180 230 260 150 350 110', 16]);
@@ -122,7 +132,7 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t, scene }: P): Art =>
   } else if (style === 'note') {
     body(m * 0.02);
     s.push(['k', rect(m * 0.07, m * 0.07, W - m * 0.14, H - m * 0.14), m * 0.022, 'shade'], ...range(7).map((i): Shape => ['k', `M${W * 0.05} ${H * (0.2 + i * 0.1)}Q${W * 0.27} ${H * (0.05 + i * 0.13)} ${W * 0.5} ${H * (0.2 + i * 0.1)}T${W * 0.95} ${H * (0.2 + i * 0.1)}`, m * 0.007, 'shade']), inlay(ellipse(W * 0.5, H * 0.5, m * 0.26, m * 0.34), 'tint'), on(FACE(W * 0.5, H * 0.56, m * 0.17), 'shade'));
-    if (t) s.push(['t', String(t), W * 0.15, H * 0.6, m * 0.28, 'cut'], ['t', String(t), W * 0.85, H * 0.6, m * 0.28, 'cut']);
+    if (t) { const size = Math.min(m * 0.28, (W * 0.24) / (0.6 * String(t).length)); s.push(['t', String(t), W * 0.17, H * 0.5 + size * 0.35, size, 'cut'], ['t', String(t), W * 0.83, H * 0.5 + size * 0.35, size, 'cut']); }
   } else if (style === 'stamp') {
     const r = m * 0.035;
     const nx = Math.round(W / (r * 3));
@@ -399,6 +409,7 @@ export const rod = ({ a = 0.05, style = 'plain' }: P, id: string): Art => {
   else if (style === 'chain') { const c = Math.max(6, Math.min(40, Math.round(W / (H * 1.5)))); range(c).forEach((i) => s.push(['s', ellipse((i + 0.5) * (W / c), H / 2, W / c / 1.75, i % 2 ? H * 0.12 : H * 0.36), H * 0.14])); }
   else if (style === 'hair') s.push(['s', `M2 ${H * 0.6}C${W * 0.3} ${H * 0.1} ${W * 0.6} ${H * 0.95} ${W - 2} ${H * 0.4}`, Math.max(2, H * 0.2)]);
   else if (style === 'cable') s.push(['p', rect(W * 0.07, H * 0.3, W * 0.86, H * 0.4)], on(rect(0, 0, W * 0.075, H, H * 0.15), 'plug'), on(rect(W * 0.925, 0, W * 0.075, H, H * 0.15), 'plug'));
+  else if (style === 'swab') s.push(['p', rect(W * 0.05, H * 0.27, W * 0.9, H * 0.46)], ...[0, 1].map((e): Shape => { const x = (t: number) => W * (e ? 1 - t : t); return on(`M${x(0)} ${H / 2}C${x(0)} ${H * 0.06} ${x(0.025)} 0 ${x(0.05)} 0C${x(0.1)} 0 ${x(0.14)} ${H * 0.2} ${x(0.18)} ${H * 0.3}V${H * 0.7}C${x(0.14)} ${H * 0.8} ${x(0.1)} ${H} ${x(0.05)} ${H}C${x(0.025)} ${H} ${x(0)} ${H * 0.94} ${x(0)} ${H / 2}z`, 'cotton'); }));
   else if (style === 'pole') s.push(['p', poly([[0, 0], [W, H * 0.3], [W, H * 0.7], [0, H]])]);
   else if (style === 'spear') s.push(['p', rect(0, H * 0.34, W * 0.92, H * 0.32)], on(poly([[W * 0.86, H * 0.05], [W, H / 2], [W * 0.86, H * 0.95], [W * 0.89, H / 2]]), 'metal'), on(rect(W * 0.4, H * 0.18, W * 0.09, H * 0.64), 'cord'));
   else if (style === 'bat') s.push(['p', smooth([[0, H * 0.18], [W * 0.015, H * 0.02], [W * 0.03, H * 0.28], [W * 0.35, H * 0.3], [W * 0.62, H * 0.06], [W * 0.92, 0], [W, H / 2], [W * 0.92, H], [W * 0.62, H * 0.94], [W * 0.35, H * 0.7], [W * 0.03, H * 0.72], [W * 0.015, H * 0.98], [0, H * 0.82]], true, 0.12)]);
@@ -419,9 +430,11 @@ export const toybrick = ({ n = 4 }: P): Art => {
   return { w: W, h: 11.3, s };
 };
 
-export const egg = ({ w = 0.73, spots }: P, id: string): Art => {
+export const egg = ({ w = 0.73, spots, crease }: P, id: string): Art => {
   const W = 1000 * w;
   const s: Shape[] = [['p', `M${W / 2} 0C${W * 0.78} 0 ${W} 380 ${W} 620C${W} 850 ${W * 0.78} 1000 ${W / 2} 1000C${W * 0.22} 1000 0 850 0 620C0 380 ${W * 0.22} 0 ${W / 2} 0z`]];
+  // The groove of coffee beans and grains.
+  if (crease) s.push(['k', `M${W * 0.5} ${1000 * 0.03}C${W * (0.5 - 0.22 * crease)} 330 ${W * (0.5 + 0.22 * crease)} 660 ${W * 0.5} 970`, W * 0.07]);
   if (spots) { const r = seeded(id); range(26).forEach(() => { const a = r() * 6.28; const q = Math.sqrt(r()) * 0.4; s.push(['c', ellipse(W * (0.5 + q * Math.cos(a)), 560 + 900 * q * Math.sin(a), 12 + r() * 18, 10 + r() * 14), 0.8, 'spot']); }); }
   return { w: W, h: 1000, s, ms: { width: ['x', 0, 1] } };
 };
@@ -442,7 +455,12 @@ const PROFILES: Record<string, Pt[]> = {
   jar: [[0.82, 0], [0.82, 0.12], [0.76, 0.13], [0.98, 0.22], [1, 0.28], [1, 0.95], [0.9, 1]],
   amphora: [[0.3, 0], [0.32, 0.03], [0.22, 0.05], [0.24, 0.2], [0.8, 0.32], [1, 0.45], [0.8, 0.68], [0.36, 0.9], [0.12, 1]],
   tumbler: [[1, 0], [0.82, 1]],
+  wineglass: [[0.72, 0], [0.92, 0.17], [1, 0.3], [0.93, 0.42], [0.62, 0.525], [0.2, 0.575], [0.08, 0.63], [0.07, 0.88], [0.14, 0.945], [0.55, 0.972], [0.86, 0.986], [0.84, 1]],
+  flute: [[0.84, 0], [0.98, 0.18], [1, 0.34], [0.86, 0.52], [0.42, 0.66], [0.14, 0.71], [0.1, 0.78], [0.1, 0.92], [0.24, 0.956], [0.7, 0.976], [0.96, 0.988], [0.94, 1]],
+  cocktail: [[1, 0], [0.98, 0.012], [0.075, 0.53], [0.055, 0.6], [0.055, 0.92], [0.13, 0.955], [0.46, 0.977], [0.66, 0.988], [0.64, 1]],
 };
+/** Heights between which a glass is filled, and with what thickness of glass around it. */
+const FILLED: Record<string, [number, number, number]> = { tumbler: [0.14, 0.93, 0.1], wineglass: [0.24, 0.53, 0.08], flute: [0.1, 0.65, 0.12], cocktail: [0.09, 0.49, 0.045] };
 export const vessel = ({ w = 75, h = 300, style = 'wine', label = true }: P): Art => {
   const k = 1000 / Math.max(w, h);
   const W = w * k;
@@ -450,9 +468,21 @@ export const vessel = ({ w = 75, h = 300, style = 'wine', label = true }: P): Ar
   const half = PROFILES[style] ?? PROFILES.wine;
   const right = half.map(([x, y]): Pt => [W / 2 + (x * W) / 2, y * H]);
   const left = [...half].reverse().map(([x, y]): Pt => [W / 2 - (x * W) / 2, y * H]);
-  const s: Shape[] = [['p', style === 'tumbler' ? poly([...right, ...left]) : smooth(fit([...right, ...left], W, H, 0.1), true, 0.1)]];
-  if (label && style !== 'tumbler' && style !== 'amphora') s.push(inlay(rect(0, H * 0.58, W, H * 0.26), 'label'), ['k', line(W * 0.2, H * 0.66, W * 0.8, H * 0.66), H * 0.018, 'ink'], ['k', line(W * 0.3, H * 0.72, W * 0.7, H * 0.72), H * 0.012, 'ink'], inlay(rect(0, 0, W, H * 0.075), 'foil'));
-  if (style === 'tumbler') s.push(inlay(poly([[W * 0.06, H * 0.34], [W * 0.94, H * 0.34], [W * 0.84, H * 0.93], [W * 0.16, H * 0.93]]), 'drink'));
+  const filled = FILLED[style];
+  const s: Shape[] = [['p', style === 'tumbler' ? poly([...right, ...left]) : smooth(fit([...right, ...left], W, H, filled ? 0.05 : 0.1), true, filled ? 0.05 : 0.1)]];
+  if (filled) {
+    const [top, low, wall] = filled;
+    const wide = (y: number) => { const i = Math.max(1, half.findIndex(([, b]) => b >= y)); const [[a, b], [c, d]] = [half[i - 1], half[i]]; return a + ((c - a) * (y - b)) / (d - b); };
+    const rim = range(19).map((i): Pt => { const y = top + ((low - top) * i) / 18; return [Math.max(0.02, (wide(y) - wall) * Math.min(1, ((18.5 - i) / 1.6) ** 0.5)), y * H]; });
+    s.push(inlay(poly([...rim.map(([x, y]): Pt => [W / 2 + (x * W) / 2, y]), ...rim.reverse().map(([x, y]): Pt => [W / 2 - (x * W) / 2, y])]), 'drink'));
+    const [r, h] = [Math.max(0, wide(top) - wall) * W * 0.5, H * 0.012];
+    s.push(on(ellipse(W / 2, top * H, r, h), 'surface'));
+  } else if (style === 'beer' || style === 'soda') {
+    const [y, h] = style === 'beer' ? [0.55, 0.28] : [0.36, 0.24];
+    s.push(inlay(rect(0, H * y, W, H * h), 'sticker'), inlay(ellipse(W / 2, H * (y + h / 2), W * 0.3, H * h * 0.32), 'white'), inlay(rect(0, 0, W, H * (style === 'beer' ? 0.036 : 0.055)), 'stopper'));
+    if (style === 'beer') s.push(inlay(rect(0, H * 0.15, W, H * 0.08), 'sticker'));
+    else s.push(['k', line(0, H * 0.075, W, H * 0.075), H * 0.012, 'white'], ...[-0.33, 0, 0.33].map((x): Shape => ['k', `M${W * (0.5 + x)} ${H * 0.86}Q${W * (0.5 + x * 1.1)} ${H * 0.93} ${W * (0.5 + x * 0.8)} ${H}`, W * 0.03]));
+  } else if (label && style !== 'amphora') s.push(inlay(rect(0, H * 0.58, W, H * 0.26), 'label'), ['k', line(W * 0.2, H * 0.66, W * 0.8, H * 0.66), H * 0.018, 'ink'], ['k', line(W * 0.3, H * 0.72, W * 0.7, H * 0.72), H * 0.012, 'ink'], inlay(rect(0, 0, W, H * 0.075), 'foil'));
   return { w: W, h: H, s };
 };
 
