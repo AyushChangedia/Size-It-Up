@@ -46,6 +46,8 @@ async function work() {
   for (let t = queue.shift(); t; t = queue.shift()) {
     const label = `${t.name} (${t.screen})`;
     const context = await browser.newContext({ ...SCREENS[t.screen], reducedMotion: t.motion ? 'no-preference' : 'reduce', ...t.context });
+    // One painter in the background for each page: many pages run at the same time here.
+    await context.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 2 }));
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     const problems = [];
@@ -65,8 +67,8 @@ async function work() {
     await context.close();
   }
 }
-// The tests mostly wait for animations, so more of them than processors can run side by side.
-await Promise.all(Array.from({ length: Math.max(3, 2 * availableParallelism()) }, work));
+// The tests mostly wait for animations, so a few more of them than processors can run side by side.
+await Promise.all(Array.from({ length: Math.max(3, Math.round(1.5 * availableParallelism())) }, work));
 await browser.close();
 await new Promise((done) => server.httpServer.close(done));
 console.log(failed.length ? `\n${failed.length} of ${count} failed: ${failed.join(', ')}` : `\nAll ${count} passed`);

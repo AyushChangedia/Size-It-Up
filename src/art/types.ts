@@ -24,6 +24,8 @@ export interface Art {
   w: number;
   h: number;
   s: Shape[];
+  /** the icon set it comes from; those drawings part their pieces with white lines */
+  by?: string;
   /** default measured span */
   m?: Span;
   /** named measured spans, e.g. shoulder, wingspan */

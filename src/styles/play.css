@@ -43,7 +43,6 @@
 .caption .value { white-space: nowrap; }
 @media (max-width: 480px) { .caption { gap: 9px; } .caption-art + div .value { font-size: 1.05rem; } }
 @media (min-width: 900px) { .caption-art { inline-size: 56px; block-size: 56px; } }
-.caption.yours .caption-art { color: var(--volt); }
 
 .knobs { grid-column: 1 / -1; display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 10px; align-items: center; padding-block: 8px max(14px, env(safe-area-inset-bottom)); }
 .dial-canvas { inline-size: 100%; block-size: 54px; touch-action: none; cursor: grab; }

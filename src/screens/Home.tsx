@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { ArtSvg } from '../art/ArtSvg';
-import { resolveArt } from '../art';
 import { Icon } from '../components/Icon';
+import { Picture } from '../components/Picture';
 import { Wordmark } from '../components/Wordmark';
 import { ZoomScene } from '../components/ZoomScene';
 import { TAGLINE } from '../config';
@@ -46,7 +45,7 @@ export function Home({ data, saved, seen, problem, onPlay, onRetry, onSettings, 
         <div className="hero-text">
           <h1><Wordmark /></h1>
           <p className="tagline">{TAGLINE}</p>
-          <p className="lead">Two things meet on one board. The white one has its true size. Resize the yellow one until it looks right.</p>
+          <p className="lead">Two things meet on one board. One has its true size. Resize the other until it looks right.</p>
           {problem ? (
             <div className="problem" role="alert"><p>{problem}</p><button type="button" className="main-button" onClick={onRetry}>Try again</button></div>
           ) : (
@@ -68,7 +67,7 @@ export function Home({ data, saved, seen, problem, onPlay, onRetry, onSettings, 
         <h2 id="modes-title">Other ways to play</h2>
         <div className="mode-grid">
           <Mode id="endless" onPlay={onPlay}>{data && <ToScale data={data} ids={['house-cat', 'average-woman', 'giraffe', 'tyrannosaurus-rex', 'blue-whale']} />}</Mode>
-          <Mode id="category" onPlay={onPlay}>{data && ['triceratops', 'saturn', 'london-double-decker-bus', 'red-blood-cell', 'italy'].map((id) => { const o = data.byId.get(id); return o && <ArtSvg key={id} art={resolveArt(o.art, o.id)} />; })}</Mode>
+          <Mode id="category" onPlay={onPlay}>{data && ['triceratops', 'saturn', 'london-double-decker-bus', 'red-blood-cell', 'italy'].map((id) => { const o = data.byId.get(id); return o && <Picture key={id} of={bodyOf(o)} />; })}</Mode>
           <Mode id="extreme" onPlay={onPlay}>{data && <><ToScale data={data} ids={['earth', 'the-sun']} unit={1e6} /><span className="lens"><Thing data={data} id="earth" /></span></>}</Mode>
           <Mode id="challenge" onPlay={onPlay}>{data && <ToScale data={data} ids={['the-moon', 'australia']} unit={1e6} />}</Mode>
           <Mode id="weigh" onPlay={onPlay}>{data && <ToScale data={data} ids={['african-bush-elephant', 'african-bush-elephant']} water />}</Mode>
@@ -109,7 +108,7 @@ function Mode({ id, children, onPlay }: { id: ModeId; children?: ReactNode; onPl
 
 const Thing = ({ data, id }: { data: Dataset; id: string }) => {
   const o = data.byId.get(id);
-  return o ? <ArtSvg art={resolveArt(o.art, o.id)} /> : null;
+  return o ? <Picture of={bodyOf(o)} /> : null;
 };
 
 /** Things on one ground line at their true relative size. `--m` in the styles sets the pixels per unit. */
@@ -120,6 +119,6 @@ function ToScale({ data, ids, unit = 1, water = false }: { data: Dataset; ids: s
     const cube = water && i === ids.length - 1;
     const body = bodyOf(o, cube ? 'mass' : 'size');
     const e = extent(body, (cube ? waterCubeEdge(o.kg ?? 1) : o.meters) / unit);
-    return <span key={i} className="to-scale" style={{ inlineSize: `calc(${e.w.toFixed(4)} * var(--m))`, blockSize: `calc(${e.h.toFixed(4)} * var(--m))` }}><ArtSvg art={body.art} /></span>;
+    return <span key={i} className="to-scale" style={{ inlineSize: `calc(${e.w.toFixed(4)} * var(--m))`, blockSize: `calc(${e.h.toFixed(4)} * var(--m))` }}><Picture of={body} /></span>;
   });
 }

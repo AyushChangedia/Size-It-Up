@@ -5,6 +5,8 @@ export class Loop {
   private painters = new Set<Painter>();
   private frame = 0;
   private last = 0;
+  /** the frame before this one was part of the same movement */
+  private moving = false;
 
   add(p: Painter): () => void {
     this.painters.add(p);
@@ -24,11 +26,13 @@ export class Loop {
 
   private run = (now: number): void => {
     const gap = (now - this.last) / 1000;
-    const dt = gap > 0 && gap < 0.1 ? gap : 1 / 60;
+    // On a slow device a movement takes larger steps instead of longer.
+    const dt = this.moving ? Math.min(Math.max(gap, 0.001), 0.15) : 1 / 60;
     this.last = now;
     this.frame = 0;
     let more = false;
     for (const p of [...this.painters]) more = p(dt) === true || more;
+    this.moving = more;
     if (more) this.wake();
   };
 }

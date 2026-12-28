@@ -1,24 +1,35 @@
 /** Paints a drawing with its look: flat colours first, then light and texture. */
-import { withAlpha } from './canvas';
 import { rgb, toneSurface, ZONES, type Look, type Region } from './look';
 import { cloudy, MATERIALS, paintGaps, reliefSteps, type Layer, type Part } from './relief';
 import type { Art, Shape } from './types';
 
 export interface Picture {
-  canvas: HTMLCanvasElement;
+  image: HTMLCanvasElement | OffscreenCanvas | ImageBitmap;
   /** pixels per drawing unit */
   k: number;
   /** empty margin around the drawing, in pixels */
   pad: number;
 }
 
-const FONT = '"Mona Sans Variable", system-ui, sans-serif';
+export const FACE = 'Mona Sans Variable';
+const FONT = `"${FACE}", system-ui, sans-serif`;
+/** An empty sheet, on the page or in a worker. */
 const board = (w: number, h: number): CanvasRenderingContext2D => {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
+  const c = typeof document === 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
   return c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
 };
+let honest: boolean | undefined;
+/** Some browsers give out made-up pixels to protect people from tracking. Pictures then keep their plain colours. */
+const readable = (): boolean => {
+  if (honest === undefined) {
+    const c = board(8, 1);
+    c.fillStyle = '#286432';
+    c.fillRect(0, 0, 8, 1);
+    honest = c.getImageData(0, 0, 8, 1).data.every((v, i) => Math.abs(v - [40, 100, 50, 255][i % 4]) < 6);
+  }
+  return honest;
+};
+const withAlpha = (hex: string, a: number): string => `rgba(${rgb(hex).join(',')},${a})`;
 const outlines = new WeakMap<Shape, Path2D>();
 export const outlineOf = (s: Shape): Path2D => {
   let p = outlines.get(s);
@@ -124,8 +135,11 @@ function tintZones(px: Uint8ClampedArray, zones: { path: Path2D; color: string }
   }
 }
 
+/** Gaps up to this share of the size close: icons part their pieces with white lines, other drawings have hairline cracks at most. */
+const seamOf = (art: Art, look: Look): number => look.seam ?? (art.by ? 0.02 : 0.006);
+
 /** Flat colours, the map of parts and the grooves of a drawing. */
-export function flatten(art: Art, look: Look, k: number, pad: number): { layer: Layer; parts: Part[]; glow?: HTMLCanvasElement } {
+export function flatten(art: Art, look: Look, k: number, pad: number): { plain: HTMLCanvasElement; layer?: Layer; parts: Part[]; glow?: HTMLCanvasElement } {
   const w = Math.max(1, Math.ceil(art.w * k)) + 2 * pad;
   const h = Math.max(1, Math.ceil(art.h * k)) + 2 * pad;
   const place = (c: CanvasRenderingContext2D) => { c.setTransform(k, 0, 0, k, pad, pad); c.lineJoin = c.lineCap = 'round'; return c; };
@@ -284,31 +298,32 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
     if (surface.material) { map.fillStyle = code(part); map.fill(path); }
   }
 
+  if (!readable()) return { plain: paint.canvas, parts, glow: glow?.canvas };
   if (look.globe) for (const p of parts) { p.bump = 0.3; p.grain = (p.grain ?? MATERIALS[p.material].grain) * 0.42; p.thick = 9; }
   const layer: Layer = { w, h, rgba: paint.getImageData(0, 0, w, h).data };
   if (parts.length > 1) layer.parts = partsOf(map.getImageData(0, 0, w, h).data, w);
   if (cuts) layer.grooves = cuts.getImageData(0, 0, w, h).data;
   if (balls) layer.balls = balls.getImageData(0, 0, w, h).data;
   if (zones.length) tintZones(layer.rgba, zones, w, h, k, pad);
-  if (gaps) paintGaps(layer, look.seam ?? 0.02, gaps.color, gaps.part);
+  if (gaps) paintGaps(layer, seamOf(art, look), gaps.color, gaps.part);
   if (holes) fillHoles(layer.rgba, layer.parts, w, h, holes.color, holes.part);
-  return { layer, parts, glow: glow?.canvas };
+  return { plain: paint.canvas, layer, parts, glow: glow?.canvas };
 }
 
 /** Paints a drawing in small steps; the last one returns the picture. `side` = pixels along the longer side. */
 export function* renderSteps(art: Art, look: Look, side: number): Generator<void, Picture> {
   const k = side / Math.max(art.w, art.h);
   const pad = Math.max(1, Math.ceil(side * 0.012));
-  const { layer, parts, glow } = flatten(art, look, k, pad);
+  const { plain, layer, parts, glow } = flatten(art, look, k, pad);
   yield;
-  const px = yield* reliefSteps(layer, parts, { seam: look.seam });
-  const out = board(layer.w, layer.h);
-  out.putImageData(new ImageData(px, layer.w, layer.h), 0, 0);
+  const out = board(plain.width, plain.height);
+  if (layer) out.putImageData(new ImageData(yield* reliefSteps(layer, parts, { seam: seamOf(art, look) }), layer.w, layer.h), 0, 0);
+  else out.drawImage(plain, 0, 0);
   if (glow) {
     out.globalCompositeOperation = 'destination-over';
     out.drawImage(glow, 0, 0);
   }
-  return { canvas: out.canvas, k, pad };
+  return { image: out.canvas, k, pad };
 }
 
 export function render(art: Art, look: Look, side: number): Picture {

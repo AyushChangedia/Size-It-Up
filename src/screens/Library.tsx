@@ -1,13 +1,13 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { ArtSvg } from '../art/ArtSvg';
-import { resolveArt } from '../art';
 import { Icon } from '../components/Icon';
+import { Picture } from '../components/Picture';
 import { CATEGORIES, categoryName } from '../engine/modes';
 import type { CategoryId, Concept, Dataset, GameObject } from '../engine/types';
 import { sound } from '../lib/sound';
 import { go } from '../lib/router';
 import { plural } from '../lib/words';
 import { sizeText } from '../stage/board';
+import { bodyOf } from '../stage/scene';
 import { useSettings } from '../state/settings';
 
 type Order = 'name' | 'small' | 'large';
@@ -122,7 +122,7 @@ export function Library({ data, view, onView, onConcept }: Props) {
         {list.slice(0, limit).map((o) => (
           <li key={o.id}>
             <a href={`#thing-${o.id}`}>
-              <span className="thing-art"><ArtSvg art={resolveArt(o.art, o.id)} paper="var(--void)" /></span>
+              <span className="thing-art"><Picture of={bodyOf(o)} /></span>
               <strong>{o.name}</strong>
               <span className="thing-size">{sizeText(o, 'size', system)}</span>
             </a>

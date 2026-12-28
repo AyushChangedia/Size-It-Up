@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { onPicture } from '../art/gallery';
 import { useValue } from '../lib/value';
 import type { Board } from './board';
 import { paint, place, type Placed } from './scene';
@@ -29,9 +30,10 @@ export function StageCanvas({ board, label, valueText }: Props) {
       const scene = board.scene(w, h);
       placed = place(scene);
       board.saturated = placed.view.saturated;
-      paint(ctx, scene, placed);
-      canvas.dataset.grip = `${Math.round(placed.grip.x)},${Math.round(placed.grip.y)}`;
-      canvas.dataset.ground = `${Math.round(placed.view.ground)}`;
+      const waiting = paint(ctx, scene, placed);
+      // For tests: where everything is.
+      const { reference, target, grip, view, lens } = placed;
+      Object.assign(canvas.dataset, { waiting, grip: `${Math.round(grip.x)},${Math.round(grip.y)}`, ground: Math.round(view.ground), lens: Math.round(lens), boxes: JSON.stringify([reference, target].map((b) => [b.x, b.y, b.w, b.h].map((v) => Math.round(v * 10) / 10))) });
     };
     const measure = () => {
       const r = canvas.getBoundingClientRect();
@@ -48,6 +50,7 @@ export function StageCanvas({ board, label, valueText }: Props) {
     const leave = board.loop.add(draw);
     // Labels are drawn on the canvas, so draw again once the typeface has arrived.
     void document.fonts?.ready.then(() => board.loop.wake());
+    const unhook = onPicture(() => board.loop.wake());
 
     // ---- gestures ----
     const fingers = new Map<number, { x: number; y: number }>();
@@ -144,6 +147,7 @@ export function StageCanvas({ board, label, valueText }: Props) {
     return () => {
       release();
       watch.disconnect();
+      unhook();
       leave();
       canvas.removeEventListener('pointerdown', down);
       canvas.removeEventListener('pointermove', move);

@@ -41,51 +41,40 @@ async function stage(page, url, { mode = 'classic', reference, target, start, le
   await page.locator('.stage-canvas').waitFor();
 }
 
-/** Size on screen, in CSS pixels, of the white and the yellow shape, without their labels and dimension lines. */
-const shapes = (page) => page.evaluate(() => {
-  const c = document.querySelector('.stage-canvas');
-  const ratio = c.width / c.clientWidth;
-  const height = Math.round((Number(c.dataset.ground) - 1) * ratio);
-  const { data, width } = c.getContext('2d').getImageData(0, 0, c.width, height);
-  const is = {
-    // Shaded parts count too: yellow of any brightness, and greys lighter than the grid.
-    volt: (r, g, b) => g > 75 && b < g * 0.5,
-    chalk: (r, g, b) => Math.min(r, g, b) > 75 && Math.max(r, g, b) - Math.min(r, g, b) < 12,
-  };
-  const measure = (match) => {
-    const at = (x, y) => { const i = (y * width + x) * 4; return match(data[i], data[i + 1], data[i + 2]); };
-    let n = 0;
-    const rows = Array(height).fill(0);
-    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (at(x, y)) { rows[y]++; n++; }
-    // Labels float above the shape: climb from its feet until there is a gap.
-    let y1 = height - 1;
-    while (y1 > 0 && !rows[y1]) y1--;
-    let y0 = y1;
-    for (let y = y1, empty = 0; y >= 0 && empty < 4 * ratio; y--) if (rows[y]) { y0 = y; empty = 0; } else empty++;
-    // The dimension line beside a tall shape is a thin group of its own; panels and seams split a shape into wide ones.
-    const best = { x0: width, x1: -1, w: 0 };
-    let start = -1;
-    let last = -1e9;
-    const close = () => {
-      if (start < 0 || last - start + 1 < 9 * ratio) return;
-      best.x0 = Math.min(best.x0, start);
-      best.x1 = Math.max(best.x1, last);
-      best.w = best.x1 - best.x0 + 1;
-    };
-    for (let x = 0; x < width; x++) {
-      let any = false;
-      for (let y = y0; y <= y1 && !any; y++) any = at(x, y);
-      if (!any) continue;
-      if (x - last > 4 * ratio) { close(); start = x; }
-      last = x;
-    }
-    close();
-    let [top, bottom] = [height, 0];
-    for (let y = y0; y <= y1; y++) for (let x = best.x0; x <= best.x1; x++) if (at(x, y)) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
-    return { n, w: best.w / ratio, h: (bottom - top + 1) / ratio };
-  };
-  return { chalk: measure(is.chalk), volt: measure(is.volt) };
-});
+/**
+ * What is really painted, in CSS pixels: for the thing on the left and the one on the right, how far its picture reaches within
+ * the box the game gives it, how much spills over, and the number of pixels. Tiny things are looked for under their magnifier.
+ */
+const shapes = async (page) => {
+  await page.locator('.stage-canvas[data-waiting="0"]').waitFor();
+  return page.evaluate(() => {
+    const c = document.querySelector('.stage-canvas');
+    const ratio = c.width / c.clientWidth;
+    const [lens, ground] = [Number(c.dataset.lens), Number(c.dataset.ground)];
+    const copy = Object.assign(document.createElement('canvas'), { width: c.width, height: c.height }).getContext('2d', { willReadFrequently: true });
+    copy.drawImage(c, 0, 0);
+    const { data, width } = copy.getImageData(0, 0, c.width, c.height);
+    // Brighter than board and grid. The yellow of frame and grip does not count.
+    const ink = (x, y) => { const i = (y * width + x) * 4; const [r, g, b] = [data[i], data[i + 1], data[i + 2]]; return Math.max(r, g, b) > 44 && !(g > 60 && b < g * 0.5); };
+    return JSON.parse(c.dataset.boxes).map(([x, y, w, h]) => {
+      const tiny = Math.max(w, h) < 26;
+      const area = tiny ? [x + w / 2 - lens * 0.7, ground - lens * 3.2, x + w / 2 + lens * 0.7, ground - lens * 1.2] : [x, y, x + w, Math.min(y + h, ground - 1)];
+      const [x0, y0, x1, y1] = area.map((v) => Math.round(v * ratio));
+      const e = { box: { x, y, w, h }, tiny, n: 0, left: 1e9, top: 1e9, right: -1, bottom: -1 };
+      for (let q = Math.max(0, y0); q < y1; q++) for (let p = Math.max(0, x0); p < Math.min(width, x1); p++) {
+        if (!ink(p, q)) continue;
+        e.n++;
+        e.left = Math.min(e.left, p); e.right = Math.max(e.right, p + 1); e.top = Math.min(e.top, q); e.bottom = Math.max(e.bottom, q + 1);
+      }
+      // Rulers and labels touch the lines just outside the box here and there; a picture that is too large would cover much of them.
+      const line = (fixed, from, to, upright) => { let n = 0; for (let v = from; v < to; v++) if (upright ? ink(fixed, v) : ink(v, fixed)) n++; return n / (to - from); };
+      const out = Math.round(2 * ratio);
+      const spill = Math.max(line(y0 - out, x0, x1, false), line(x0 - out, y0, y1, true), line(x1 + out, y0, y1, true));
+      for (const k of ['left', 'top', 'right', 'bottom']) e[k] /= ratio;
+      return { ...e, spill, w: e.right - e.left, h: e.bottom - e.top };
+    });
+  });
+};
 
 export const tests = [
   {
@@ -277,11 +266,12 @@ export const tests = [
       await home(page, url);
       await page.locator('.mode-extreme').click();
       for (let i = 1; i <= 5; i++) {
+        await page.locator('.stage-canvas[data-phase="guess"]').waitFor();
+        const before = await shapes(page);
         const { reference, target } = await round(page);
         const [a, b] = [byName.get(reference), byName.get(target)];
         assert(Math.abs(Math.log10(a.meters / b.meters)) > 5 - 1e-9, `${reference} and ${target} are far apart`);
-        const s = await shapes(page);
-        assert(s.chalk.n > 150 && s.volt.n > 150, `${reference} and ${target} both stay visible: ${s.chalk.n}, ${s.volt.n}`);
+        for (const [when, [r, t]] of [['guess', before], ['result', await shapes(page)]]) assert(r.n > 60 && t.n > 60, `${reference} and ${target} both stay visible with the ${when}: ${r.n}, ${t.n}`);
         if (i < 3) await shot(`05-extreme-${i}`);
         await next(page);
       }
@@ -519,19 +509,63 @@ export const tests = [
     name: 'both shapes keep their true proportions on the board', on: ['desktop', 'phone'],
     async run({ page, url, byId }) {
       await home(page, url);
-      // Discs and boxes fill their measured stretch, so pixels can be compared with metres.
-      for (const [a, b] of [['earth', 'the-moon'], ['jupiter', 'neptune'], ['basketball', 'football'], ['us-penny', 'tennis-ball'], ['the-moon', 'algeria'], ['giraffe', 'average-man'], ['eiffel-tower', 'burj-khalifa'], ['london-double-decker-bus', 'blue-whale'], ['titanic', 'eiffel-tower']]) {
-        const [r, t] = [byId.get(a), byId.get(b)];
-        await stage(page, url, { reference: a, target: b, start: r.meters * 0.7 });
+      // These fill their measured stretch, so pixels can be compared with metres.
+      for (const [a, b] of [['earth', 'the-moon'], ['jupiter', 'neptune'], ['basketball', 'football'], ['us-penny', 'golf-ball'], ['the-moon', 'algeria'], ['giraffe', 'average-man'], ['eiffel-tower', 'burj-khalifa'], ['london-double-decker-bus', 'blue-whale'], ['titanic', 'eiffel-tower']]) {
+        const pair = [byId.get(a), byId.get(b)];
+        const wanted = pair[1].meters / pair[0].meters;
+        const side = (o) => (o.dimension === 'height' ? 'h' : 'w');
+        await stage(page, url, { reference: a, target: b, start: pair[1].meters });
+        const seen = await shapes(page);
+        seen.forEach((s, i) => {
+          const { box } = s;
+          assert(s[side(pair[i])] > 40, `${pair[i].name} is large enough to measure`);
+          const off = [s.left - box.x, s.top - box.y, box.x + box.w - s.right, box.y + box.h - s.bottom];
+          // A hair-thin spire or a black shoe is too faint to be counted, hence the small allowance.
+          assert(off.every((d) => Math.abs(d) < 2 + Math.max(box.w, box.h) * 0.03), `${pair[i].name} fills its place on the board: ${off.map((d) => d.toFixed(1))}`);
+          assert(s.spill < 0.12, `${pair[i].name} stays within its place: ${s.spill.toFixed(2)}`);
+        });
+        const ratio = seen[1][side(pair[1])] / seen[0][side(pair[0])];
+        assert(Math.abs(ratio / wanted - 1) < 0.05, `${b} next to ${a}: ${ratio.toFixed(3)} on screen, ${wanted.toFixed(3)} in reality`);
+        // After a wrong guess the result shows the true sizes again.
         await round(page, { keys: 2 });
-        await page.waitForTimeout(150);
-        const s = await shapes(page);
-        const axis = (o) => (o.dimension === 'height' ? 'h' : 'w');
-        const [pr, pt] = [s.chalk[axis(r)], s.volt[axis(t)]];
-        const wanted = t.meters / r.meters;
-        assert(Math.min(pr, pt) > 40, `${t.name} and ${r.name} are large enough to measure: ${pr}, ${pt}`);
-        assert(Math.abs(pt / pr / wanted - 1) < 0.06, `${t.name} next to ${r.name}: ${(pt / pr).toFixed(3)} on screen, ${wanted.toFixed(3)} in reality`);
+        const [r, t] = (await shapes(page)).map((s, i) => s.box[side(pair[i])]);
+        assert(Math.abs(t / r / wanted - 1) < 0.01, `${b} next to ${a} in the result: ${(t / r).toFixed(3)}, ${wanted.toFixed(3)} in reality`);
       }
+    },
+  },
+  {
+    name: 'pictures appear without background workers', on: ['phone'],
+    async run({ page, url, shot }) {
+      await page.addInitScript(() => { delete window.Worker; });
+      await home(page, url);
+      await page.locator('.mode-endless').scrollIntoViewIfNeeded();
+      // The last one, the whale, lies beyond the edge of a phone.
+      await page.waitForFunction(() => document.querySelectorAll('.mode-endless .picture[data-shown]').length === 4);
+      await stage(page, url, { reference: 'house-cat', target: 'giraffe', start: 2 });
+      const [cat, giraffe] = await shapes(page);
+      assert(cat.n > 300 && giraffe.n > 3000, `both are painted: ${cat.n}, ${giraffe.n}`);
+      await shot('13-without-workers');
+    },
+  },
+  {
+    name: 'pictures appear when the browser hides pixels from pages',
+    async run({ page, url, shot }) {
+      await page.addInitScript(() => {
+        delete window.Worker;
+        const { getImageData } = CanvasRenderingContext2D.prototype;
+        // Only canvases outside the page are falsified, so that the test itself can still read the board.
+        CanvasRenderingContext2D.prototype.getImageData = function (...at) {
+          const d = getImageData.apply(this, at);
+          if (!this.canvas.isConnected) for (let i = 0; i < d.data.length; i++) d.data[i] = (i * 73) % 256;
+          return d;
+        };
+      });
+      await home(page, url);
+      await stage(page, url, { reference: 'house-cat', target: 'giraffe', start: 2 });
+      const [cat, giraffe] = await shapes(page);
+      assert(cat.n > 300 && giraffe.n > 3000, `both are painted: ${cat.n}, ${giraffe.n}`);
+      assert([giraffe.left - giraffe.box.x, giraffe.top - giraffe.box.y].every((d) => Math.abs(d) < 2.4), 'and in the right place');
+      await shot('14-hidden-pixels');
     },
   },
   {

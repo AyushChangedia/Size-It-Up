@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { onPicture } from '../art/gallery';
 import type { GameObject } from '../engine/types';
 import { formatLength, type System } from '../engine/units';
 import { sizeText } from '../stage/board';
@@ -26,7 +27,8 @@ export function Comparison({ left, right, system }: { left: GameObject; right: G
     const watch = new ResizeObserver(draw);
     watch.observe(canvas);
     void document.fonts?.ready.then(draw);
-    return () => watch.disconnect();
+    const unhook = onPicture(draw);
+    return () => { watch.disconnect(); unhook(); };
   }, [left, right, system]);
   return <canvas ref={ref} className="comparison" role="img" aria-label={`${left.name} and ${right.name} at the same scale`} />;
 }

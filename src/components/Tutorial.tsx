@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { onPicture } from '../art/gallery';
 import type { Dataset } from '../engine/types';
 import { formatLength } from '../engine/units';
 import { bodyOf, paint, place, COLOR } from '../stage/scene';
@@ -63,7 +64,8 @@ function Demo({ data }: { data: Dataset }) {
     });
     watch.observe(canvas);
     frame = requestAnimationFrame(run);
-    return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+    const unhook = onPicture(draw);
+    return () => { watch.disconnect(); unhook(); cancelAnimationFrame(frame); };
   }, [data, system]);
   return <canvas ref={ref} className="demo" role="img" aria-label="A giraffe is dragged by its corner until its height fits the person next to it" />;
 }
@@ -74,8 +76,8 @@ export function Tutorial({ data, starting, onClose }: { data?: Dataset; starting
     <Dialog title="How to play" onClose={() => onClose(false)} className="tutorial">
       {data ? <Demo data={data} /> : <div className="demo" />}
       <ol className="steps">
-        <li><strong>The white shape has its true size.</strong> Use it as your yardstick.</li>
-        <li><strong>Drag the yellow shape bigger or smaller.</strong> <span className="with-touch">Pinching and the ruler work too.</span><span className="with-mouse">The mouse wheel, the ruler and the arrow keys work too.</span></li>
+        <li><strong>One thing has its true size.</strong> Its size is written above it in white. Use it as your yardstick.</li>
+        <li><strong>Drag the one in the yellow frame bigger or smaller.</strong> <span className="with-touch">Pinching and the ruler work too.</span><span className="with-mouse">The mouse wheel, the ruler and the arrow keys work too.</span></li>
         <li><strong>Submit your guess.</strong> The closer you are, the more points you get, up to 1,000 a round.</li>
       </ol>
       <p className="note">Things too small to see get a magnifier. On the ruler, each long mark is {system === 'imperial' ? 'about ' : ''}ten times the one before.</p>

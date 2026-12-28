@@ -6,5 +6,7 @@ import './styles/home.css';
 import './styles/play.css';
 import './styles/pages.css';
 import { App } from './App';
+import { openGallery } from './art/gallery';
 
+openGallery();
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

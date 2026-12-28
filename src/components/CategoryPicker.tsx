@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { ArtSvg } from '../art/ArtSvg';
-import { resolveArt } from '../art';
 import { CATEGORIES, LENGTHS } from '../engine/modes';
 import type { CategoryId, Dataset } from '../engine/types';
 import counts from '../generated/counts.json';
 import { sound } from '../lib/sound';
 import { load, save } from '../engine/store';
+import { bodyOf } from '../stage/scene';
 import { changeSettings, useSettings } from '../state/settings';
 import { Dialog } from './Dialog';
+import { Picture } from './Picture';
 
 const FACE: Record<CategoryId, string> = {
   everyday: 'bicycle', animals: 'giraffe', human: 'human-heart', vehicles: 'london-double-decker-bus', buildings: 'eiffel-tower', nature: 'mount-everest',
@@ -27,7 +27,7 @@ export function CategoryPicker({ data, onClose, onStart }: { data?: Dataset; onC
           return (
             <li key={c.id}>
               <button type="button" aria-pressed={chosen.includes(c.id)} onClick={() => toggle(c.id)}>
-                <span className="category-art">{o && <ArtSvg art={resolveArt(o.art, o.id)} paper="var(--coal)" />}</span>
+                <span className="category-art">{o && <Picture of={bodyOf(o)} />}</span>
                 <strong>{c.name}</strong>
                 <span>{c.hint}</span>
                 <small>{counts.categories[c.id]}</small>

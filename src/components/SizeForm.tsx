@@ -33,7 +33,7 @@ export function SizeForm({ board, name, system, onClose }: { board: Board; name:
             {steps.map((s) => <option key={s[2]}>{s[2]}</option>)}
           </select>
         </div>
-        <p className="note" role="status">{valid ? 'This moves the yellow shape. You still submit the guess yourself.' : 'Enter a number greater than zero.'}</p>
+        <p className="note" role="status">{valid ? 'This resizes it on the board. You still submit the guess yourself.' : 'Enter a number greater than zero.'}</p>
         <button type="submit" className="main-button" disabled={!valid}>Set size</button>
       </form>
     </Dialog>

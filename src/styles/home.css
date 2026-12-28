@@ -29,14 +29,12 @@
 .mode:hover .mode-text strong { color: var(--volt); }
 .mode:focus-visible { outline-offset: 4px; border-radius: 20px; }
 
-.mode-scene svg { inline-size: 100%; block-size: 100%; }
+.mode-scene .picture { inline-size: 100%; block-size: 100%; }
 .to-scale { flex: none; }
 .mode-endless { --m: 16px; }
 .mode-endless .mode-scene { gap: 16px; padding-inline-start: 22px; }
-.mode-endless .to-scale:last-child, .mode-extreme .to-scale:nth-child(2), .mode-challenge .to-scale:last-child, .mode-weigh .to-scale:last-child { color: var(--volt); }
 .mode-category .mode-scene { align-items: center; justify-content: space-between; gap: 5%; padding: 18px 7%; border-color: transparent; background: none; }
-.mode-category .mode-scene svg { flex: 1; block-size: 74px; }
-.mode-category .mode-scene svg:nth-child(even) { color: var(--volt); }
+.mode-category .mode-scene .picture { flex: 1; block-size: 74px; }
 .mode-extreme { --m: 0.23px; }
 .mode-extreme .mode-scene { padding-inline-start: 17%; gap: 15%; }
 .mode-extreme .to-scale:nth-child(2) { margin-block-end: -50px; }

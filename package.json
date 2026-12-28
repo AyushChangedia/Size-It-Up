@@ -12,7 +12,7 @@
     "test": "npm run data && vitest run",
     "test:e2e": "node tests/e2e/run.mjs",
     "typecheck": "tsc --noEmit",
-    "drawings": "npm run data && node scripts/art/sheet.mjs"
+    "drawings": "node scripts/build-data.mjs && vite --open /scripts/art/sheet.html"
   },
   "engines": {
     "node": ">=20.19"

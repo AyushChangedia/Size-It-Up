@@ -36,6 +36,7 @@ interface Glyph {
   w: number;
   h: number;
   s: unknown[];
+  by?: string;
   m?: Span;
   ms?: Record<string, Span>;
 }

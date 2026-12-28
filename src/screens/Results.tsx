@@ -1,7 +1,6 @@
-import { ArtSvg } from '../art/ArtSvg';
-import { resolveArt } from '../art';
 import { Comparison } from '../components/Comparison';
 import { CountUp } from '../components/CountUp';
+import { Picture } from '../components/Picture';
 import { MODES, categoryName } from '../engine/modes';
 import { MAX_POINTS, TIER_LABEL } from '../engine/scoring';
 import { roundPoints, summarize, type Round, type Session } from '../engine/session';
@@ -9,6 +8,7 @@ import type { Dataset } from '../engine/types';
 import type { System } from '../engine/units';
 import { actualLabel, plural, verdict } from '../lib/words';
 import { guessText, sizeText } from '../stage/board';
+import { bodyOf } from '../stage/scene';
 import { leaveGame, startGame } from '../state/game';
 import { useSettings } from '../state/settings';
 
@@ -97,6 +97,6 @@ function describe(r: Round, data: Dataset, system: System): { title: string; ver
     versus: reference.name,
     text: `You said ${guessText(r.guess ?? 0, r.kind, system, target)}. ${actualLabel(target, r.kind)}: ${sizeText(target, r.kind, system)}.`,
     verdict: `${verdict(ratio, mass ? 'mass' : target.dimension)}${r.score ? `, ${TIER_LABEL[r.score.tier].toLowerCase()}` : ''}`,
-    art: <ArtSvg art={resolveArt(target.art, target.id)} paper="var(--void)" />,
+    art: <Picture of={bodyOf(target)} />,
   };
 }

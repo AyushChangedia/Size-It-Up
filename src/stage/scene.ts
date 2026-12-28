@@ -1,5 +1,8 @@
-import { measuredSpan, resolveArt, type Art } from '../art';
-import { drawArt, strokeArt } from '../art/canvas';
+import { measuredSpan, resolveArt } from '../art';
+import { picture, type Picture, type Subject } from '../art/gallery';
+import { rgb } from '../art/look';
+import { lookOf } from '../art/looks';
+import { outlineOf } from '../art/render';
 import { extent, frame, gridSteps, scaleBar, type Body, type Stage, type View } from '../engine/camera';
 import type { GameObject } from '../engine/types';
 import { formatRatio } from '../engine/units';
@@ -8,18 +11,20 @@ import type { Quantity } from '../lib/words';
 export const COLOR = { void: '#08090a', coal: '#141618', line: '#2c3136', chalk: '#f1f3ee', ash: '#9aa19b', volt: '#e6ff2b', guess: '#8fb4ff' };
 const FONT = '"Mona Sans Variable", system-ui, sans-serif';
 
-const bodies = new WeakMap<GameObject, Partial<Record<Quantity, Body>>>();
-/** An object's drawing together with the stretch of it that is measured. */
-export function bodyOf(o: GameObject, quantity: Quantity = 'size'): Body {
+/** An object's drawing, what it is made of, and the stretch of it that is measured. */
+export type Sight = Body & Subject;
+const WATER = { k: 'masscube' };
+const bodies = new WeakMap<GameObject, Partial<Record<Quantity, Sight>>>();
+export function bodyOf(o: GameObject, quantity: Quantity = 'size'): Sight {
   const known = bodies.get(o) ?? {};
   let body = known[quantity];
   if (!body) {
     if (quantity === 'mass') {
-      const art = resolveArt({ k: 'masscube' }, 'cube');
-      body = { art, span: art.m ?? ['x', 0, 1] };
+      const art = resolveArt(WATER, 'cube');
+      body = { art, look: lookOf({ art: WATER }), span: art.m ?? ['x', 0, 1] };
     } else {
       const art = resolveArt(o.art, o.id);
-      body = { art, span: measuredSpan(art, o.art, o.dimension) };
+      body = { art, look: lookOf(o), span: measuredSpan(art, o.art, o.dimension) };
     }
     bodies.set(o, { ...known, [quantity]: body });
   }
@@ -29,9 +34,9 @@ export function bodyOf(o: GameObject, quantity: Quantity = 'size'): Body {
 export interface Scene {
   w: number;
   h: number;
-  reference: Body;
+  reference: Sight;
   refSize: number;
-  target: Body;
+  target: Sight;
   /** size of the adjustable shape right now */
   size: number;
   /** where the round started; keeps the camera steady */
@@ -114,20 +119,22 @@ export function place(s: Scene): Placed {
   return { stage, view, reference: boxOf(s.reference, s.refSize, view.refX), target, guess: s.guess ? inside(s.guess) : undefined, grip, lens };
 }
 
-export function paint(ctx: CanvasRenderingContext2D, s: Scene, p: Placed = place(s)): void {
+/** Draws the board. Returns how many pictures are still being painted. */
+export function paint(ctx: CanvasRenderingContext2D, s: Scene, p: Placed = place(s)): number {
   const { view, lens } = p;
   const accent = s.accent ?? COLOR.volt;
   ctx.fillStyle = COLOR.void;
   ctx.fillRect(0, 0, s.w, s.h);
+  ctx.imageSmoothingQuality = 'high';
   grid(ctx, s, p);
 
   const { target } = p;
   const guess = p.guess && p.guess.w < s.w * 40 && p.guess.h < s.h * 40 ? p.guess : undefined;
-  body(ctx, s.reference.art, p.reference, view.ground, COLOR.chalk, lens);
+  let waiting = body(ctx, s.reference, p.reference, view.ground, COLOR.chalk, lens) ? 0 : 1;
   // The outline of the guess lies behind a smaller truth and in front of a larger one.
   const before = !!guess && guess.w > target.w;
   if (guess && before) ghost(ctx, s, guess, view.ground);
-  body(ctx, s.target.art, target, view.ground, accent, lens);
+  if (!body(ctx, s.target, target, view.ground, accent, lens)) waiting++;
   if (guess && !before) ghost(ctx, s, guess, view.ground);
 
   if (s.grip) grip(ctx, s, p, accent);
@@ -139,16 +146,90 @@ export function paint(ctx: CanvasRenderingContext2D, s: Scene, p: Placed = place
     ctx.fillRect(0, 0, s.w, view.ground - 1);
     ctx.globalAlpha = 1;
   }
+  return waiting;
 }
 
+/** Pixels on the screen for one unit of the drawing board. */
+const density = (ctx: CanvasRenderingContext2D): number => ctx.getTransform().a;
+/** Puts a picture where its drawing belongs: top-left corner, and pixels per drawing unit. Threads stay three pixels thick, or nobody could see them. */
+export function hangAt(ctx: CanvasRenderingContext2D, { image, k, pad }: Picture, x: number, y: number, scale: number): void {
+  const [w, h] = [image.width - 2 * pad, image.height - 2 * pad].map((v) => (v * scale) / k);
+  const [p, q] = [Math.max(w, 3) / (image.width - 2 * pad), Math.max(h, 3) / (image.height - 2 * pad)];
+  ctx.drawImage(image, x - Math.max(0, 3 - w) / 2 - pad * p, y - Math.max(0, 3 - h) - pad * q, image.width * p, image.height * q);
+}
+
+/** A plain silhouette stands in for a picture that is still being painted. */
+function sketch(ctx: CanvasRenderingContext2D, { art, look }: Subject, x: number, y: number, scale: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.fillStyle = ctx.strokeStyle = `rgb(${rgb(look.base.color).map((c) => Math.round(18 + c * 0.3)).join(',')})`;
+  for (const s of art.s) {
+    if (s[0] === 'p') ctx.fill(outlineOf(s), s[2] === 'e' ? 'evenodd' : 'nonzero');
+    if (s[0] === 's') { ctx.lineWidth = s[2]; ctx.stroke(outlineOf(s)); }
+  }
+  ctx.restore();
+}
+
+/** The silhouette of a picture in one colour, `scale` times as large, with a margin around it. */
+function silhouette(p: Picture, color: string, scale: number, margin: number): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  const [w, h] = [p.image.width * scale, p.image.height * scale];
+  c.width = Math.ceil(w) + 2 * margin;
+  c.height = Math.ceil(h) + 2 * margin;
+  const x = c.getContext('2d')!;
+  x.imageSmoothingQuality = 'high';
+  // Several coats, so that thin and see-through parts count as well.
+  for (let i = 0; i < 4; i++) x.drawImage(p.image, margin, margin, w, h);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = color;
+  x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+/** A line around a picture and a breath of colour inside it. Kept for the last few zooms, since a round is drawn many times a second. */
+interface Outline { scale: number; margin: number; line: HTMLCanvasElement; veil: HTMLCanvasElement }
+const outlines = new WeakMap<Picture, Map<number, Outline>>();
+function outline(p: Picture, scale: number, d: number): Outline {
+  const known = outlines.get(p) ?? new Map<number, Outline>();
+  outlines.set(p, known);
+  let o = known.get(scale);
+  if (o) return o;
+  const margin = Math.ceil(4 * d);
+  const line = document.createElement('canvas');
+  const veil = silhouette(p, COLOR.guess, scale, margin);
+  line.width = veil.width;
+  line.height = veil.height;
+  const x = line.getContext('2d')!;
+  // Copies pushed outwards in every direction, minus the shape itself, leave a line around it.
+  for (const [flat, r] of [[silhouette(p, COLOR.void, scale, margin), 3.4], [veil, 2]] as const) for (let i = 0; i < 12; i++) x.drawImage(flat, r * d * Math.cos(i * 0.5236), r * d * Math.sin(i * 0.5236));
+  x.globalCompositeOperation = 'destination-out';
+  x.drawImage(veil, 0, 0);
+  known.set(scale, (o = { scale, margin, line, veil }));
+  if (known.size > 6) known.delete(known.keys().next().value!);
+  return o;
+}
+
+/** The guess stays on the board as an outline. */
 function ghost(ctx: CanvasRenderingContext2D, s: Scene, g: Box, ground: number): void {
+  const d = density(ctx);
+  const p = picture(s.target, Math.max(g.w, g.h) * d);
+  if (!p) return;
+  // The line keeps its width on the screen, so it is drawn anew when the zoom has changed by more than a tenth, though never far beyond the size of the board.
+  const wanted = (g.k * d) / p.k;
+  const most = (2 * Math.max(s.w, s.h) * d) / Math.max(p.image.width, p.image.height);
+  const { scale, margin, line, veil } = outline(p, Math.min(2 ** (Math.round(Math.log2(wanted) * 4) / 4), Math.max(0.05, most)), d);
+  const q = wanted / scale / d;
+  const [x, y] = [g.x - p.pad * (g.k / p.k) - margin * q, g.y - p.pad * (g.k / p.k) - margin * q];
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, s.w, ground + 2);
   ctx.clip();
-  drawArt(ctx, s.target.art, g.x, g.y, g.k, { ink: COLOR.guess, paper: COLOR.void }, 0.12);
-  strokeArt(ctx, s.target.art, g.x, g.y, g.k, COLOR.void, 5, 0.9);
-  strokeArt(ctx, s.target.art, g.x, g.y, g.k, COLOR.guess, 2);
+  ctx.globalAlpha = 0.13;
+  ctx.drawImage(veil, x, y, veil.width * q, veil.height * q);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(line, x, y, line.width * q, line.height * q);
   ctx.restore();
 }
 
@@ -186,10 +267,12 @@ function text(ctx: CanvasRenderingContext2D, t: string, x: number, y: number, co
 }
 
 /** One object on the ground, or a dot with a magnifier when it is too small to see. */
-function body(ctx: CanvasRenderingContext2D, art: Art, b: Box, ground: number, ink: string, lens: number): void {
+function body(ctx: CanvasRenderingContext2D, thing: Subject, b: Box, ground: number, ink: string, lens: number): boolean {
+  const { art } = thing;
   const m = Math.max(b.w, b.h);
-  if (m >= 1.2) drawArt(ctx, art, b.x, b.y, b.k, { ink, paper: COLOR.void });
-  if (m >= TINY) return;
+  const p = picture(thing, Math.max(m, lens * 1.6) * density(ctx));
+  if (m >= 1.2) (p ? hangAt(ctx, p, b.x, b.y, b.k) : sketch(ctx, thing, b.x, b.y, b.k));
+  if (m >= TINY) return !!p;
   const show = magnified(b.w, b.h);
   const cx = b.x + b.w / 2;
   const cy = ground - lens * STEM;
@@ -214,7 +297,9 @@ function body(ctx: CanvasRenderingContext2D, art: Art, b: Box, ground: number, i
   ctx.save();
   ctx.clip();
   const fit = (lens * 1.6) / Math.hypot(art.w, art.h);
-  drawArt(ctx, art, cx - (art.w * fit) / 2, cy - lens * 0.09 - (art.h * fit) / 2, fit, { ink, paper: COLOR.coal }, show);
+  const [x, y] = [cx - (art.w * fit) / 2, cy - lens * 0.09 - (art.h * fit) / 2];
+  if (p) hangAt(ctx, p, x, y, fit);
+  else sketch(ctx, thing, x, y, fit);
   ctx.restore();
   ctx.stroke();
   const zoom = fit / b.k;
@@ -229,6 +314,7 @@ function body(ctx: CanvasRenderingContext2D, art: Art, b: Box, ground: number, i
   ctx.stroke();
   text(ctx, note, cx, cy + lens + 3.5, COLOR.ash, 11.5, 500, 'center');
   ctx.restore();
+  return !!p;
 }
 
 interface Mark { left: number; right: number; y: number }
@@ -279,13 +365,24 @@ function grip(ctx: CanvasRenderingContext2D, s: Scene, { target: t, grip: g }: P
   ctx.save();
   ctx.globalAlpha = s.grip ?? 1;
   if (Math.max(t.w, t.h) >= TINY) {
+    const [x0, y0, x1, y1] = [t.x - 7, t.y - 7, t.x + t.w + 7, t.y + t.h];
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;
-    ctx.setLineDash([3, 5]);
-    ctx.globalAlpha = (s.grip ?? 1) * 0.42;
-    ctx.strokeRect(t.x - 5, t.y - 5, t.w + 10, t.h + 5);
-    ctx.setLineDash([]);
+    ctx.globalAlpha = (s.grip ?? 1) * 0.36;
+    // The ground closes the frame at the bottom.
+    ctx.beginPath();
+    ctx.moveTo(x0, y1); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y1);
+    ctx.stroke();
+    // Strong corners make the frame easy to find on any colour.
+    const arm = clamp(Math.min(t.w, t.h) * 0.3, 7, 20);
     ctx.globalAlpha = s.grip ?? 1;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (const [x, y, dx, dy] of [[x0, y0, 1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { ctx.moveTo(x + dx * arm, y); ctx.lineTo(x, y); ctx.lineTo(x, y + dy * arm); }
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'miter';
   }
   if (s.pulse) {
     ctx.strokeStyle = color;

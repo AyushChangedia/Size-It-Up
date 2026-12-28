@@ -254,31 +254,6 @@ function pebbles(cell: number, seed: number): Float32Array {
 
 // ---- filters --------------------------------------------------------------------------------
 
-/** Running maximum (or minimum) over 2r + 1 pixels along rows or columns. Beyond the picture there is nothing. */
-function sweep(src: Float32Array, w: number, h: number, r: number, across: boolean, max: boolean): Float32Array {
-  const out = new Float32Array(src.length);
-  const lines = across ? h : w;
-  const len = across ? w : h;
-  const step = across ? 1 : w;
-  const jump = across ? w : 1;
-  const line = new Float32Array(len + 2 * r + 1);
-  const queue = new Int32Array(line.length);
-  for (let l = 0; l < lines; l++) {
-    const o = l * jump;
-    for (let i = 0; i < len; i++) line[i + r] = src[o + i * step];
-    let head = 0;
-    let tail = 0;
-    for (let i = 0; i < len + 2 * r; i++) {
-      const v = line[i];
-      while (tail > head && (max ? line[queue[tail - 1]] <= v : line[queue[tail - 1]] >= v)) tail--;
-      queue[tail++] = i;
-      if (queue[head] < i - 2 * r) head++;
-      if (i >= 2 * r) out[o + (i - 2 * r) * step] = line[queue[head]];
-    }
-  }
-  return out;
-}
-
 /** Box blur, twice over by default: close enough to a soft brush. */
 function blur(src: Float32Array, w: number, h: number, r: number, times = 2): Float32Array {
   const a = Float32Array.from(src);
@@ -393,29 +368,110 @@ const toScreen = Uint8ClampedArray.from({ length: FINE + 1 }, (_, i) => {
 });
 const ramp = (a: number, b: number, x: number): number => { let t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
 /** Brightness of a studio as polished metal mirrors it, by how far the surface faces up (0) or down (255). */
-const ROOM = Float32Array.from({ length: 256 }, (_, i) => { const y = i / 127.5 - 1; return 0.2 + 0.95 * ramp(0.12, -0.32, y) * (1 - 0.55 * ramp(-0.5, -0.95, y)) + 0.35 * ramp(0.35, 0.8, y); });
+const ROOM = Float32Array.from({ length: FINE + 1 }, (_, i) => { const y = (i / FINE) * 2 - 1; return 0.2 + 0.95 * ramp(0.12, -0.32, y) * (1 - 0.55 * ramp(-0.5, -0.95, y)) + 0.35 * ramp(0.35, 0.8, y); });
 
 export interface ReliefOptions {
   /** width of the gaps between the pieces of a drawing that close to dark seams, as a share of its size */
   seam?: number;
 }
 
-/** Closes gaps up to 2 × `gap` pixels wide between solid pieces, not those between spots on something see-through. */
-function close(full: Float32Array, w: number, h: number, gap: number): Float32Array {
-  if (gap < 1) return full;
-  let body: Float32Array = full.map((a) => (a > 0.5 ? a * 2 - 1 : 0));
-  body = sweep(sweep(body, w, h, gap, true, true), w, h, gap, false, true);
-  body = sweep(sweep(body, w, h, gap, true, false), w, h, gap, false, false);
-  for (let i = 0; i < body.length; i++) if (body[i] < full[i]) body[i] = full[i];
-  return body;
+/** Numbers the separate pieces of a drawing. The arrays have a frame of one pixel. */
+function pieces(solid: Uint8Array, W: number): Int32Array {
+  const id = new Int32Array(solid.length);
+  const root: number[] = [0];
+  const find = (a: number): number => { while (root[a] !== a) a = root[a] = root[root[a]]; return a; };
+  for (let i = W; i < solid.length; i++) {
+    if (!solid[i]) continue;
+    const [a, b] = [id[i - 1], id[i - W]];
+    if (a && b && a !== b) { const [p, q] = [find(a), find(b)]; root[Math.max(p, q)] = Math.min(p, q); }
+    if (a || b) id[i] = a || b;
+    else { id[i] = root.length; root.push(root.length); }
+  }
+  for (let i = 0; i < id.length; i++) if (id[i]) id[i] = find(id[i]);
+  return id;
 }
-const reach = (size: number, seam: number): number => Math.round((seam * size) / 2 + 0.2);
 
-/** Paints the gaps between the pieces of a drawing instead of leaving dark seams: the white line of a tennis ball, the stitches of a baseball. */
+/**
+ * Closes the gaps between the pieces of a drawing: every place with something solid on both sides, at most `gap` pixels apart.
+ * Notches such as the one between two legs stay open. Returns how much of each pixel is covered, and for each pixel the nearest one with a colour.
+ */
+function close(full: Float32Array, w: number, h: number, gap: number): { body: Float32Array; from?: (i: number) => number } {
+  if (gap < 1.5) return { body: full };
+  // The nearest solid pixel, found by passing it on from neighbour to neighbour.
+  const W = w + 2;
+  const n = W * (h + 2);
+  const FAR = 9999;
+  const solid = new Uint8Array(n);
+  const dx = new Int16Array(n).fill(FAR);
+  const dy = new Int16Array(n).fill(FAR);
+  for (let y = 0; y < h; y++) for (let x = 0, i = (y + 1) * W + 1, o = y * w; x < w; x++, i++, o++) if (full[o] > 0.5) { solid[i] = 1; dx[i] = dy[i] = 0; }
+  const most = gap * 1.3 + 1;
+  const reach = (most / 2 + 1) ** 2;
+  const ask = (i: number, j: number, x: number, y: number): void => {
+    if (dx[j] === FAR) return;
+    const [u, v] = [dx[j] + x, dy[j] + y];
+    const d = u * u + v * v;
+    if (d <= reach && d < dx[i] * dx[i] + dy[i] * dy[i]) { dx[i] = u; dy[i] = v; }
+  };
+  for (let y = 1; y <= h; y++) {
+    const o = y * W;
+    for (let i = o + 1; i <= o + w; i++) if (!solid[i]) { ask(i, i - 1, -1, 0); ask(i, i - W - 1, -1, -1); ask(i, i - W, 0, -1); ask(i, i - W + 1, 1, -1); }
+    for (let i = o + w; i > o; i--) if (!solid[i]) ask(i, i + 1, 1, 0);
+  }
+  for (let y = h; y > 0; y--) {
+    const o = y * W;
+    for (let i = o + w; i > o; i--) if (!solid[i]) { ask(i, i + 1, 1, 0); ask(i, i + W + 1, 1, 1); ask(i, i + W, 0, 1); ask(i, i + W - 1, -1, 1); }
+    for (let i = o + 1; i <= o + w; i++) if (!solid[i]) ask(i, i - 1, -1, 0);
+  }
+  const id = pieces(solid, W);
+  const far = (i: number): number => (dx[i] === FAR ? FAR : Math.sqrt(dx[i] * dx[i] + dy[i] * dy[i]));
+  /** The same between the pixels. */
+  const between = (x: number, y: number): number => {
+    const [x0, y0] = [Math.floor(x), Math.floor(y)];
+    const [u, v, i] = [x - x0, y - y0, y0 * W + x0];
+    return (far(i) * (1 - u) + far(i + 1) * u) * (1 - v) + (far(i + W) * (1 - u) + far(i + W + 1) * u) * v;
+  };
+  const sure = new Float32Array(w * h);
+  const open = new Float32Array(w * h);
+  let some = false;
+  for (let y = 1; y <= h; y++) for (let x = 1, i = y * W + 1, o = (y - 1) * w; x <= w; x++, i++, o++) {
+    if (solid[i]) continue;
+    open[o] = 1;
+    if (dx[i] === FAR) continue;
+    // From the nearest edge straight across: is there another one?
+    const d = far(i);
+    const [u, v] = [-dx[i] / d, -dy[i] / d];
+    for (let t = Math.max(1, d - 0.5); t + d <= most;) {
+      const [qx, qy] = [Math.round(x + u * t), Math.round(y + v * t)];
+      if (qx < 1 || qy < 1 || qx > w || qy > h) break;
+      const q = qy * W + qx;
+      if (solid[q]) {
+        // The wider the gap, the less it counts. Within one piece only a slit counts, whose sides run side by side: halfway across both are equally far.
+        const half = (t + d) / 2;
+        sure[o] = ramp(gap * 1.3, gap * 0.9, t + d);
+        if (id[q] === id[i + dy[i] * W + dx[i]]) sure[o] *= ramp(0.76, 0.96, (between(x + u * (half - d), y + v * (half - d)) + 0.5) / half);
+        if (sure[o] > 0) some = true;
+        break;
+      }
+      const next = far(q);
+      if (next === FAR) break;
+      t += Math.max(1, next - 0.6);
+    }
+  }
+  if (!some) return { body: full };
+  // The places around a pixel decide together, which gives the seams clean ends.
+  const body = Float32Array.from(full);
+  const r = Math.max(1, Math.round(gap / 7));
+  const [yes, all] = [blur(sure, w, h, r), blur(open, w, h, r)];
+  for (let o = 0; o < body.length; o++) if (yes[o] > 0 && open[o]) body[o] = Math.max(full[o], ramp(0.36, 0.52, yes[o] / all[o]));
+  return { body, from: (o) => { const i = (Math.floor(o / w) + 1) * W + (o % w) + 1; return dx[i] === FAR ? o : o + dy[i] * w + dx[i]; } };
+}
+
+/** Colours the gaps between the pieces of a drawing: the white line of a tennis ball, the stitches of a baseball. */
 export function paintGaps({ w, h, rgba, parts: map }: Layer, seam: number, color: RGB, part: number): void {
   const full = new Float32Array(w * h);
   for (let i = 0; i < full.length; i++) full[i] = rgba[i * 4 + 3] / 255;
-  const body = close(full, w, h, reach(Math.max(w, h), seam));
+  const { body } = close(full, w, h, seam * Math.max(w, h));
   for (let i = 0, o = 0; i < full.length; i++, o += 4) {
     if (body[i] <= full[i]) continue;
     const a = full[i] / body[i];
@@ -471,7 +527,14 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
       if ((p !== map[i - 1] && (hard[p] || hard[map[i - 1]]) && full[i - 1] > 0.5) || (p !== map[i - w] && (hard[p] || hard[map[i - w]]) && full[i - w] > 0.5)) solid[i] *= 0.55;
     }
   }
-  const body = close(full, w, h, reach(size, seam));
+  const { body, from } = close(full, w, h, seam * size);
+  if (from) for (let i = 0, o = 0; i < n; i++, o += 4) {
+    // A seam continues whatever is next to it, only darker.
+    if (body[i] <= full[i]) continue;
+    const j = from(i) * 4;
+    for (let c = 0; c < 3; c++) rgba[o + c] = rgba[o + c] * full[i] + rgba[j + c] * (1 - full[i]);
+    if (map && full[i] < 0.5) map[i] = map[j / 4];
+  }
   yield;
   const form = inflate(body, w, h, Math.min(150, Math.max(24, Math.round(size / 3))));
   yield;
@@ -491,8 +554,8 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
     looks.push({
       weave: m.weave, material: p.material, color: p.color, marks: p.marks, s,
       grain: (p.grain ?? m.grain) * thin, gloss, mirror: m.mirror ?? 0, thick: p.thick ?? m.thick ?? 9, lamp: !!m.lamp, airy: m.airy ?? 0, deep: (m.deep ?? 0) * (p.bump ?? 1),
-      seam: 'thick' in m || m.weave === 'none' ? 0.13 : 0.26,
-      shine: Float32Array.from({ length: 257 }, (_, i) => (i / 256) ** tight * gloss),
+      seam: 'thick' in m || m.weave === 'none' ? 0.17 : 0.3,
+      shine: Float32Array.from({ length: FINE + 1 }, (_, i) => (i / FINE) ** tight * gloss),
       run: p.run ?? m.run ?? (m.weave === 'fibres' ? (w >= h ? 'x' : 'y') : 'along'),
       small: speckle(Math.max(1, s * 0.3), 3), mid: noise(Math.max(2, s * 2.2), 5), wide: noise(Math.max(4, s * 7), 7), huge: noise(Math.max(8, px * 24), 11),
       special: m.weave === 'pebbles' ? pebbles(Math.max(3, s * 1.5), 13) : noise(Math.max(1.5, s * 1), 19),
@@ -729,23 +792,17 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
       } else {
         const shade = (0.1 + 0.15 * (0.5 - ny * 0.5) + 1.02 * (lit > 0 ? lit : 0)) * depth * (1 - t.mirror * 0.7);
         const half = nx * HX + ny * HY + nz * HZ;
-        const shine = half > 0 ? t.shine[Math.min(256, Math.round(half * 256))] : 0;
+        const shine = half > 0 ? t.shine[Math.min(FINE, Math.round(half * FINE))] : 0;
         const e = 1 - nz;
         const back = e * e * e * (0.05 + 0.11 * Math.max(0, nx * 0.8 + ny * 0.3));
-        const seen = t.mirror ? ROOM[Math.max(0, Math.min(255, Math.round((ny + 1) * 127.5)))] * t.mirror : 0;
+        const seen = t.mirror ? ROOM[Math.max(0, Math.min(FINE, Math.round((ny + 1) * 0.5 * FINE)))] * t.mirror : 0;
         R = r * (shade + seen * 0.85 + shine * 0.3 + back * 1.5) + seen * 0.3 + shine * 0.7 + back * 0.8;
         G = gr * (shade + seen * 0.85 + shine * 0.3 + back * 1.5) + seen * 0.3 + shine * 0.7 + back * 0.9;
         B = b * (shade + seen * 0.85 + shine * 0.3 + back * 1.5) + seen * 0.3 + shine * 0.7 + back * 1.1;
       }
-      // Seams and grooves are dark but keep a hint of the colour around them.
-      const share = solid[i] / cover;
-      if (share < 1) {
-        const c = looks[0].color;
-        const d = (1 - share) * t.seam;
-        R = R * share + toLinear[c[0]] * d;
-        G = G * share + toLinear[c[1]] * d;
-        B = B * share + toLinear[c[2]] * d;
-      }
+      // Seams and grooves lie in the shade.
+      const open = solid[i] / cover;
+      if (open < 1) { const d = open + (1 - open) * t.seam; R *= d; G *= d; B *= d; }
       let alpha = cover;
       if (t.airy) alpha *= 1 - t.airy * (1 - ramp(-0.05, 0.75, high * 9 + (wide * 0.6 + mid * 0.4) * 0.7));
       out[o] = toScreen[R > 2 ? FINE : R < 0 ? 0 : (R * FINE * 0.5) | 0];

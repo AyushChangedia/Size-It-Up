@@ -1,7 +1,6 @@
 node_modules/
 dist/
 src/generated/
-drawings.html
 *.log
 .DS_Store
 .vite/

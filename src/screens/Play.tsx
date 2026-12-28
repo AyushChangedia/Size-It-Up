@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CountUp } from '../components/CountUp';
 import { Icon } from '../components/Icon';
+import { Picture } from '../components/Picture';
 import { SizeForm } from '../components/SizeForm';
 import { SourceList } from '../components/SourceList';
 import { TrickQuestion } from '../components/TrickQuestion';
-import { ArtSvg } from '../art/ArtSvg';
-import { resolveArt } from '../art';
 import { MODES, categoryName } from '../engine/modes';
 import { TIER_LABEL } from '../engine/scoring';
 import { roundPoints, totalPoints, type Session, type SizeRound } from '../engine/session';
@@ -16,6 +15,7 @@ import { useValue } from '../lib/value';
 import { actualLabel, measuredText, question, comparison, verdict } from '../lib/words';
 import { Board, guessText, sizeText } from '../stage/board';
 import { Dial } from '../stage/Dial';
+import { bodyOf } from '../stage/scene';
 import { StageCanvas } from '../stage/StageCanvas';
 import { answerQuestion, endGame, leaveGame, nextRound, resetAndGoOn, submitGuess } from '../state/game';
 import { changeSettings, useSettings } from '../state/settings';
@@ -152,7 +152,7 @@ function SizeRoundView({ data, session, round, reference, target, onSettled, las
     return () => window.removeEventListener('keydown', key);
   }, [board, submit, advance]);
 
-  const hint = round.kind === 'mass' ? 'Each cube is water that weighs as much as the thing itself. Resize the yellow one.' : 'Drag the yellow shape until its size looks right.';
+  const hint = round.kind === 'mass' ? 'Each cube is water that weighs as much as the thing itself. Resize the one in the yellow frame.' : 'Drag the one in the yellow frame until its size looks right.';
   return (
     <div className="round" data-phase={phase}>
       <section className="board" aria-label="Board">
@@ -191,7 +191,7 @@ function Caption({ o, kind, side, value, onEdit }: { o: GameObject; kind: 'size'
   const { dimension, detail } = measuredText(o);
   return (
     <div className={`caption ${side}`}>
-      {kind === 'mass' && <ArtSvg art={resolveArt(o.art, o.id)} className="caption-art" paper="var(--void)" />}
+      {kind === 'mass' && <Picture of={bodyOf(o)} className="caption-art" />}
       <div>
         <h2>{o.name}</h2>
         <p className="what">{kind === 'mass' ? 'Mass' : dimension}{kind === 'size' && detail && <span>{detail}</span>}</p>
