@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { History } from '../../src/engine/history';
-import { planGaps } from '../../src/engine/matchmaker';
+import { planGaps, rootOf } from '../../src/engine/matchmaker';
 import { seededRng } from '../../src/engine/rng';
 import { Game } from '../../src/engine/session';
-import { data, obj, pairsOf, play, setup, size } from './helpers';
+import { data, obj, objectsOf, pairsOf, play, setup, size } from './helpers';
 
 setup();
 
@@ -39,6 +39,16 @@ describe('variety', () => {
       expect(plan.filter((g) => g === 'close')).toHaveLength(2);
       expect(plan[0]).not.toBe('vast');
     }
+  });
+
+  it('does not bring back the same thing under a second name in one game', () => {
+    const history = new History();
+    for (let i = 0; i < 150; i++) {
+      const roots = objectsOf(play(new Game(data, history, seededRng(900 + i)), 'classic')).map((id) => rootOf(obj(id).name));
+      expect(new Set(roots).size, roots.join()).toBe(roots.length);
+    }
+    const long = objectsOf(play(new Game(data, history, seededRng(5)), 'endless', {}, 60)).map((id) => rootOf(obj(id).name));
+    expect(new Set(long).size).toBe(long.length);
   });
 
   it('keeps look-alikes of one family apart', () => {

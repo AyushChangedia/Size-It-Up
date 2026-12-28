@@ -11,7 +11,7 @@ A:China:Chongqing | Chongqing | 1=~470 km+ew | A city on paper, but about as lar
 A:South Korea:Seoul | Seoul | 2=36.8 km+ew | About one in five South Koreans lives here. | the city limits
 A:Hungary:Budapest | Budapest | 2=29 km+ew | Buda and Pest were two cities until 1873. | the city limits
 A:Mexico:Distrito Federal | Mexico City | 2+ns | Sinks by up to half a metre a year, because it was built on a lake. | the city limits
-A:United States of America:District of Columbia | Washington, D.C. | 2+ns | No building here may be much taller than its street is wide. | the District of Columbia
+A:United States of America:District of Columbia | Washington, D.C. | 2=22.6 km+ns | No building here may be much taller than its street is wide. | the District of Columbia
 H:Hong Kong S.A.R. | Hong Kong | 2+ew | Has more skyscrapers than any other city. | with its islands
 I:@-73.97,40.78 | Manhattan | 3=21.6 km | Its name comes from the Lenape people who lived here first. | the island
 A:Kenya:Nairobi | Nairobi | 1+ew | Wild lions live in a national park inside the city. | the city limits

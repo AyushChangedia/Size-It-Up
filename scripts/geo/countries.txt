@@ -3,15 +3,15 @@ Afghanistan | | main | 2 | The blue stone lapis lazuli has been mined here for 6
 Albania | | main | 2 | Its people call it Shqipëria, often explained as "land of the eagles".
 Algeria | | main | 2 | The largest country in Africa; more than four fifths of it is Sahara.
 Andorra | | main | 2 | Has two princes as heads of state, and one is the French president.
-Angola | | main | 1 | Its national animal, the giant sable antelope, was once thought extinct.
+Angola | | all | 1 | Its national animal, the giant sable antelope, was once thought extinct. | with Cabinda
 Antigua and Barbuda | | all | 1 | Said to have a beach for every day of the year.
 Argentina | | near:60+ns | 3 | Its name comes from the Latin word for silver.
 Armenia | | main | 2 | The first country to make Christianity its state religion, around 301.
-Australia | | box:112,-44,154.5,-10 | 3 | The only country that covers a whole continent. | with Tasmania
+Australia | | box:113.1,-44,153.66,-10 | 3=~4000 km+ew | The only country that covers a whole continent. | mainland
 Austria | | main | 3 | Almost two thirds of it are covered by the Alps.
 Azerbaijan | | near:80 | 2 | Gas seeping from the ground has kept a hillside burning for decades.
 The Bahamas | Bahamas | all | 2 | About 700 islands; swimming pigs live on one of them.
-Bahrain | | near:20 | 2 | Its name means "two seas".
+Bahrain | | near:20 | 2 | Its name means "two seas". | the main islands
 Bangladesh | | main | 2 | Built by one of the largest river deltas on Earth.
 Barbados | | all | 2 | The birthplace of rum, and of Rihanna.
 Belarus | | main | 2 | Wild bison roam in one of Europe's last primeval forests.
@@ -30,14 +30,14 @@ Burundi | | main | 1 | One of the farthest springs of the Nile rises here.
 Cabo Verde | Cape Verde | all | 1 | Ten volcanic islands about 600 kilometres off Africa.
 Cambodia | | main | 2 | Its flag shows the temple of Angkor Wat.
 Cameroon | | main | 2 | Named after the shrimps that Portuguese sailors found in a river.
-Canada | | all+ns | 3 | Has the longest coastline of any country.
+Canada | | all | 3=4634 km+ns | Has the longest coastline of any country. | from Ellesmere Island to Lake Erie
 Central African Republic | | main | 1 | Lies almost exactly in the middle of the continent.
 Chad | | main | 1 | Named after a lake that has lost most of its water since the 1960s.
 Chile | | box:-76.5,-57,-66,-17+ns | 3 | On average it is only about 180 kilometres wide. | mainland and nearby islands
-China | | near:40+ns | 3 | Uses a single time zone, although it is wide enough for five.
-Colombia | | main | 3 | The only South American country with coasts on two oceans.
+China | | near:40+ns | 3 | Uses a single time zone, although it is wide enough for five. | from the Amur to Hainan
+Colombia | | main | 3 | The only South American country with coasts on two oceans. | mainland
 Comoros | | all | 1 | Fishermen here knew the coelacanth long before scientists did.
-Costa Rica | | main | 2 | Gave up its army in 1948.
+Costa Rica | | main | 2 | Gave up its army in 1948. | mainland
 Ivory Coast | | main | 2 | The world's largest grower of cocoa.
 Croatia | | main | 3 | The home of the necktie, and of over a thousand islands.
 Cuba | | near:60 | 3 | The largest island of the Caribbean.
@@ -56,9 +56,9 @@ Eritrea | | main | 1 | Its capital is full of Italian buildings from the 1930s.
 Estonia | | near:40 | 2 | The first country to let people vote online for their parliament.
 eSwatini | Eswatini | main | 1 | Changed its name from Swaziland in 2018.
 Ethiopia | | main | 2 | The home of coffee, and of a calendar with 13 months.
-Fiji | | box:176.5,-19.3,181,-16 | 2 | More than 300 islands close to the date line.
+Fiji | | box:176.5,-19.3,181,-16 | 2 | More than 300 islands close to the date line. | the main islands
 Finland | | main | 3 | Has around three million saunas for five and a half million people.
-France | | main | 3 | Nicknamed "the hexagon" for its shape. | mainland
+France | | near:0 | 3 | Nicknamed "the hexagon" for its shape. | mainland
 Gabon | | main | 1 | Almost nine tenths of it are covered by forest.
 Gambia | | main | 1 | A country shaped like its river and less than 50 kilometres wide.
 Georgia | | main | 2 | People have been making wine here for 8,000 years.
@@ -103,8 +103,8 @@ Maldives | | all | 3 | The lowest country on Earth, almost nowhere higher than t
 Mali | | main | 2 | Home of Timbuktu and of the largest mud-brick building.
 Malta | | all | 2 | Some of its temples are older than the pyramids.
 Mauritania | | main | 1 | Iron-ore trains over two kilometres long cross its desert.
-Mauritius | | box:57.2,-20.6,57.9,-19.9 | 2 | The only home the dodo ever had.
-Mexico | | main | 3 | Gave the world chocolate, maize and chillies.
+Mauritius | | box:57.2,-20.6,57.9,-19.9 | 2 | The only home the dodo ever had. | the main island
+Mexico | | main | 3 | Gave the world chocolate, maize and chillies. | mainland
 Moldova | | main | 1 | Has a wine cellar with about 200 kilometres of tunnels.
 Monaco | | main+ns | 3=~3 km | You can walk across it in less than an hour.
 Mongolia | | main | 3 | Has more horses than people.
@@ -116,16 +116,16 @@ Namibia | | main | 2 | Its desert may be the oldest in the world.
 Nauru | | all | 1=~6 km | The smallest island country, and it has no official capital.
 Nepal | | main | 3 | The only country whose flag is not a rectangle.
 Netherlands | | box:3,50.5,7.5,53.8 | 3 | About a quarter of it lies below sea level. | in Europe
-New Zealand | | box:166,-47.5,179,-34 | 3 | The first country where women could vote, in 1893. | the main islands
-Nicaragua | | main | 2 | Bull sharks swim up a river into its great lake.
+New Zealand | | box:166,-47.5,179,-34.3 | 3 | The first country where women could vote, in 1893. | the main islands
+Nicaragua | | main | 2 | Bull sharks swim up a river into its great lake. | mainland
 Niger | | main | 1 | Named after a river that crosses only one corner of it.
 Nigeria | | main | 2 | The most populous country in Africa.
 North Korea | | main | 2 | A strip four kilometres wide separates it from the South.
 North Macedonia | | main | 2 | Added the word "North" to its name in 2019.
 Norway | | box:4,57.5,31.5,71.4 | 3 | With all its fjords and islands, its coast would go more than twice around the Earth. | mainland
-Oman | | main | 2 | Frankincense from its trees was once traded like gold.
+Oman | | all | 2 | Frankincense from its trees was once traded like gold. | with Musandam
 Pakistan | | main | 3 | Five of the world's fourteen highest mountains stand here.
-Palau | | box:134.1,6.8,134.8,8.2 | 1 | In one of its lakes you can swim among jellyfish that hardly sting.
+Palau | | box:134.1,6.8,134.8,8.2 | 1 | In one of its lakes you can swim among jellyfish that hardly sting. | the main islands
 Palestine | | all | 2 | Jericho, one of the oldest towns in the world, lies here.
 Panama | | main | 3 | From one mountain you can see two oceans.
 Papua New Guinea | | near:250 | 2 | Over 800 languages are spoken here, more than anywhere else.
@@ -137,7 +137,7 @@ Portugal | | box:-9.6,36.9,-6,42.2 | 3 | About half of the world's cork grows he
 Qatar | | main | 2 | The first Arab country to host the football World Cup.
 Republic of the Congo | | main | 1 | Its capital looks across the river at another country's capital.
 Romania | | main | 3 | Its parliament is the heaviest building in the world.
-Russia | | near:120+ns | 3 | Stretches across eleven time zones. | with its Arctic islands
+Russia | | all+ns | 3 | Stretches across eleven time zones. | with its Arctic islands
 Rwanda | | main | 2 | The land of a thousand hills, and of mountain gorillas.
 Saint Kitts and Nevis | | all | 1 | The smallest country in America.
 Saint Lucia | | all | 1 | One of the very few countries named after a woman.
@@ -150,13 +150,13 @@ Senegal | | main | 2 | One of its lakes sometimes turns bright pink.
 Republic of Serbia | Serbia | main+ew | 3 | Many Roman emperors were born on its land.
 Seychelles | | box:55.1,-4.9,56,-4.2 | 2 | Has more giant tortoises than people. | the inner islands
 Sierra Leone | | main | 1 | One of the largest diamonds ever found comes from here.
-Singapore | | all+ew | 3=50 km | About a quarter larger than in 1965, thanks to land won from the sea.
+Singapore | | all+ew | 3=50 km | About a quarter larger than in 1965, thanks to land won from the sea. | the main island
 Slovakia | | main | 2 | Its capital touches two other countries.
 Slovenia | | main | 2 | More than half of it is forest.
 Solomon Islands | | all | 1 | Some islanders have dark skin and naturally blond hair.
 Somalia | | main | 2 | Has the longest coast on Africa's mainland.
-South Africa | | main | 3 | Has three capital cities.
-South Korea | | near:100 | 3 | About two thirds of it are mountains.
+South Africa | | main | 3 | Has three capital cities. | mainland
+South Korea | | near:100 | 3 | About two thirds of it are mountains. | with Jeju
 South Sudan | | main | 1 | The youngest country in the world, founded in 2011.
 Spain | | main | 3 | Its national anthem has no words. | mainland
 Sri Lanka | | all | 3 | Its cinnamon has been famous since ancient times.
@@ -168,7 +168,7 @@ Syria | | main | 2 | Damascus is one of the oldest cities people still live in.
 Tajikistan | | main | 1 | More than nine tenths of it are mountains.
 United Republic of Tanzania | Tanzania | near:60 | 2 | Africa's highest mountain and the great wildebeest migration are here.
 Thailand | | near:40 | 3 | The full name of its capital has 168 letters.
-East Timor | Timor-Leste | main | 1 | The first new country of the 21st century.
+East Timor | Timor-Leste | all | 1 | The first new country of the 21st century. | with Oecusse
 Togo | | main | 1 | A narrow strip that is only about 50 kilometres wide at the coast.
 Tonga | | box:-176.5,-21.6,-173.6,-18.5 | 1 | The only kingdom in the Pacific Ocean. | the main island groups
 Trinidad and Tobago | | all | 2 | The steel drum was invented here.
@@ -185,7 +185,7 @@ Uzbekistan | | main | 2 | Not only landlocked, but surrounded by landlocked coun
 Vanuatu | | all | 1 | Men jumped from towers with vines here long before bungee jumping.
 Venezuela | | main | 3 | Its name means "little Venice".
 Vietnam | | main | 3 | Shaped like an S and only about 50 kilometres wide at its waist.
-Yemen | | main | 2 | Its old port of Mocha gave coffee a name.
+Yemen | | main | 2 | Its old port of Mocha gave coffee a name. | mainland
 Zambia | | main | 2 | Shares the Victoria Falls with Zimbabwe.
 Zimbabwe | | main | 2 | Named after a ruined city of stone; it once printed a 100-trillion-dollar note.
 India | | main+ew | 3=2933 km | More than half of the world's wild tigers live here. | mainland

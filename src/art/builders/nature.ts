@@ -29,6 +29,29 @@ export const course = ({ style = 'river' }: P, id: string): Art => {
   return { w: W, h: H, s, m: ['x', 0, 1] };
 };
 
+/** Huge single corals: a lumpy mound from the side, or its ragged outline from above. */
+export const colony = ({ a = 0.16, style = 'mound' }: P, id: string): Art => {
+  const r = seeded(id);
+  const W = 1000;
+  const H = a * W;
+  if (style === 'above') {
+    const n = 34;
+    const ring = (k: number): Pt[] => range(n).map((i) => { const t = (i / n) * 6.283; const q = k * (0.8 + 0.2 * Math.sin(t * 3 + 1) * Math.cos(t * 2) - r() * 0.11); return [W / 2 + (W / 2) * q * Math.cos(t), H / 2 + (H / 2) * q * Math.sin(t)]; });
+    const out = ring(1);
+    const [x0, x1] = [Math.min(...out.map((p) => p[0])), Math.max(...out.map((p) => p[0]))];
+    const [y0, y1] = [Math.min(...out.map((p) => p[1])), Math.max(...out.map((p) => p[1]))];
+    const fit = ([x, y]: Pt): Pt => [((x - x0) / (x1 - x0)) * W, ((y - y0) / (y1 - y0)) * H];
+    const s: Shape[] = [['p', poly(out.map(fit))]];
+    range(70).forEach(() => { const t = r() * 6.283; const q = Math.sqrt(r()) * 0.72; s.push(['c', ellipse(W / 2 + (W / 2) * q * Math.cos(t), H / 2 + (H / 2) * q * Math.sin(t), 8 + r() * 20, 5 + r() * 9, r() * 180), 0.55]); });
+    return { w: W, h: H, s, m: ['x', 0, 1] };
+  }
+  const n = 26;
+  const top = range(n + 1).map((i): Pt => { const x = i / n; return [x * W, H * (1 - (1 - Math.abs(2 * x - 1) ** 3.2) * (i % 2 ? 1 : 0.86 - r() * 0.1))]; });
+  const s: Shape[] = [['p', `${smooth(top, false)}L${W} ${H}L0 ${H}z`]];
+  range(24).forEach((i) => { const x = W * (0.06 + i * 0.0383); s.push(['k', line(x, H * (0.42 + r() * 0.12 + 1.1 * Math.abs(x / W - 0.5) ** 2), x + (r() - 0.5) * 14, H * 0.94), 6]); });
+  return { w: W, h: H, s, m: ['x', 0, 1] };
+};
+
 /** Caves seen in section. */
 export const cave = ({ a = 0.4 }: P, id: string): Art => {
   const r = seeded(id);

@@ -31,7 +31,7 @@ Issyk-Kul* | Issyk-Kul | 1 | Never freezes, although snowy mountains stand aroun
 Qinghai Hu* | Qinghai Lake | 1 | China's largest lake, more than three kilometres above the sea.
 Nam Co | Namtso | 1 | A holy salt lake at 4,700 metres in Tibet.
 Lake Van* | Lake Van | 1 | One fish lives in its soapy water and climbs up the rivers.
-Lake Urmia* | Lake Urmia | 1 | Tiny brine shrimp and algae can turn it red.
+Lake Urmia* | Lake Urmia | 1 | Once the largest lake of the Middle East; most of it has dried up. | at its former size
 Dead Sea* | Dead Sea | 3=~50 km | The lowest lake on Earth; you cannot sink in it.
 Sea of Galilee | Sea of Galilee | 2=21 km | The lowest freshwater lake on Earth.
 Great Salt Lake* | Great Salt Lake | 2=~120 km | Pelicans nest here, although no fish live in it.

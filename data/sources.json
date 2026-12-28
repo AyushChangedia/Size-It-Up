@@ -189,5 +189,12 @@
 {"id":"worldheritagefr","title":"Site and collection information","publisher":"French Ministry of Culture","url":"https://www.culture.gouv.fr/"},
 {"id":"iaea","title":"Nuclear data","publisher":"International Atomic Energy Agency","url":"https://www-nds.iaea.org/"},
 {"id":"ligo","title":"LIGO Laboratory","publisher":"Caltech and MIT","url":"https://www.ligo.caltech.edu/"},
-{"id":"otago","title":"Loch Ness environmental DNA study","publisher":"University of Otago","url":"https://www.otago.ac.nz/"}
+{"id":"otago","title":"Loch Ness environmental DNA study","publisher":"University of Otago","url":"https://www.otago.ac.nz/"},
+{"id":"geoaustralia","title":"Most extreme points of Australia","publisher":"Geoscience Australia","url":"https://www.ga.gov.au/scientific-topics/national-location-information/dimensions/continental-extremities"},
+{"id":"statcan","title":"Canada Year Book: Geography","publisher":"Statistics Canada","url":"https://www150.statcan.gc.ca/n1/pub/11-402-x/2012000/chap/geo/geo-eng.htm"},
+{"id":"caltech","title":"World's Smallest Mona Lisa","publisher":"Caltech","url":"https://www.caltech.edu/news/worlds-smallest-mona-lisa-80563"},
+{"id":"sciencenews","title":"Reports on new studies","publisher":"Science News","url":"https://www.sciencenews.org/"},
+{"id":"reefcensus","title":"Largest documented coral colony","publisher":"Citizens of the Reef, reported by IFLScience","url":"https://www.iflscience.com/a-football-pitch-sized-coral-colony-is-the-great-barrier-reef-and-probably-the-worlds-largest-82721"},
+{"id":"waterpower","title":"Shuangjiangkou hydropower project","publisher":"International Water Power","url":"https://www.waterpowermagazine.com/news/chinas-shuangjiangkou-hydropower-project-reaches-full-capacity/"},
+{"id":"skoda","title":"World's longest tram","publisher":"Škoda Group","url":"https://www.skodagroup.com/press-release/worlds-longest-tram-is-produced-by-skoda-group-in-pilsen"}
 ]

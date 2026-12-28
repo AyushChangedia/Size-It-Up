@@ -179,13 +179,14 @@ export const dam = ({ len = 379, h = 221, style = 'arch' }: P): Art => {
   const H = Math.max(40, (h / len) * W);
   const s: Shape[] = [];
   if (style === 'arch') s.push(['p', `M0 0H${W}L${W * 0.86} ${H * 0.45}Q${W * 0.7} ${H} ${W * 0.5} ${H}Q${W * 0.3} ${H} ${W * 0.14} ${H * 0.45}z`], ['k', `M0 ${H * 0.05}H${W}`, 6], ...range(4).map((i): Shape => ['k', `M${W * (0.25 + i * 0.165)} ${H * 0.08}V${H * 0.8}`, 4]));
-  else if (style === 'wall') s.push(['p', rect(0, H * 0.18, W, H * 0.82)], ...range(Math.round(W / (H * 0.3))).map((i, _, a): Shape => ['p', rect((i * W) / a.length, 0, (W / a.length) * 0.55, H * 0.2)]));
+  // Rock-fill dams are hills of stone across a valley, with roads zigzagging up the slope.
+  else if (style === 'rockfill') s.push(['p', poly([[0, 0], [W, 0], [W * 0.93, H * 0.34], [W * 0.8, H * 0.72], [W * 0.68, H], [W * 0.36, H], [W * 0.22, H * 0.7], [W * 0.08, H * 0.32]])], ...(H < 200 ? [] : [['k', `M${W * 0.05} ${H * 0.07}H${W * 0.95}`, 5], ['k', `M${W * 0.08} ${H * 0.31}L${W * 0.86} ${H * 0.4}L${W * 0.2} ${H * 0.62}L${W * 0.76} ${H * 0.74}L${W * 0.38} ${H * 0.9}`, 7]] as Shape[]));
   else s.push(['p', poly([[0, 0], [W, 0], [W * 0.9, H], [W * 0.1, H]])], ['k', line(0, H * 0.1, W, H * 0.1), 5], ...range(12).map((i): Shape => ['c', rect(W * (0.32 + i * 0.03), H * 0.2, W * 0.015, H * 0.55), 0.85]));
   return { w: W, h: H, s, ms: { length: ['x', 0, 1], width: ['x', 0, 1], height: ['y', 0, 1] } };
 };
 
 /** Mountains and volcanoes: a ridge line; `slope` is height ÷ base width. */
-export const mountain = ({ style = 'peak', slope = 0.6 }: P, id: string): Art => {
+export const mountain = ({ style = 'peak', slope = 0.6, snow: white = true }: P, id: string): Art => {
   const r = seeded(id);
   const W = 1000;
   const H = Math.max(140, slope * W);
@@ -197,6 +198,8 @@ export const mountain = ({ style = 'peak', slope = 0.6 }: P, id: string): Art =>
     return { w: W, h: H, s, m: ['y', 0, 1] };
   }
   if (style === 'dune') return { w: W, h: H, s: [['p', `M0 ${H}C${W * 0.3} ${H * 0.9} ${W * 0.42} ${H * 0.3} ${W * 0.62} 0C${W * 0.64} ${H * 0.4} ${W * 0.78} ${H * 0.9} ${W} ${H}z`], ['c', `M${W * 0.62} 0C${W * 0.64} ${H * 0.4} ${W * 0.78} ${H * 0.9} ${W} ${H}H${W * 0.52}C${W * 0.66} ${H * 0.7} ${W * 0.56} ${H * 0.4} ${W * 0.62} 0z`, 0.4]], m: ['y', 0, 1] };
+  // Bare domes of rock, like the Sugarloaf.
+  if (style === 'dome') return { w: W, h: H, s: [['p', `M0 ${H}C${W * 0.1} ${H * 0.86} ${W * 0.1} ${H * 0.5} ${W * 0.2} ${H * 0.24}C${W * 0.27} ${H * 0.06} ${W * 0.4} 0 ${W * 0.5} 0C${W * 0.64} 0 ${W * 0.72} ${H * 0.12} ${W * 0.76} ${H * 0.34}C${W * 0.81} ${H * 0.62} ${W * 0.84} ${H * 0.86} ${W} ${H}z`], ['c', `M${W * 0.5} 0C${W * 0.64} 0 ${W * 0.72} ${H * 0.12} ${W * 0.76} ${H * 0.34}C${W * 0.81} ${H * 0.62} ${W * 0.84} ${H * 0.86} ${W} ${H}H${W * 0.58}C${W * 0.5} ${H * 0.7} ${W * 0.62} ${H * 0.4} ${W * 0.5} 0z`, 0.22]], m: ['y', 0, 1] };
   if (style === 'mesa') return { w: W, h: H, s: [['p', poly([[0, H], [W * 0.14, H * 0.62], [W * 0.17, H * 0.06], [W * 0.3, 0], [W * 0.72, H * 0.03], [W * 0.84, H * 0.08], [W * 0.87, H * 0.6], [W, H]])], ...[0.27, 0.4, 0.55, 0.68, 0.78].map((x, i): Shape => ['k', line(W * x, H * 0.12, W * (x - 0.01), H * (0.45 + (i % 2) * 0.1)), 6]), ['k', line(W * 0.14, H * 0.62, W * 0.87, H * 0.6), 6]], m: ['y', 0, 1] };
   const peak = 0.4 + r() * 0.2;
   const ridge: Pt[] = [[0, H]];
@@ -211,7 +214,8 @@ export const mountain = ({ style = 'peak', slope = 0.6 }: P, id: string): Art =>
   const snow: Pt[] = [apex];
   const yL = 0.34;
   snow.push([W * (peak + (1 - peak) * 0.3), H * yL], [W * (peak + 0.09), H * 0.26], [W * (peak + 0.05), H * 0.42], [W * peak, H * 0.28], [W * (peak - 0.05), H * 0.45], [W * (peak - 0.08), H * 0.27], [W * peak * 0.74, H * yL]);
-  s.push(['c', poly(snow), 0.62], ['c', poly([apex, [W * (peak + 0.03), H * 0.5], [W * (peak - 0.03), H * 0.72], [W * (peak + 0.05), H], [W, H], ...[...right].reverse().map(([x, y]): Pt => [x, Math.max(0, Math.min(H, y))])]), 0.22]);
+  if (white) s.push(['c', poly(snow), 0.62]);
+  s.push(['c', poly([apex, [W * (peak + 0.03), H * 0.5], [W * (peak - 0.03), H * 0.72], [W * (peak + 0.05), H], [W, H], ...[...right].reverse().map(([x, y]): Pt => [x, Math.max(0, Math.min(H, y))])]), 0.22]);
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 

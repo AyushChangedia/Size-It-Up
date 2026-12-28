@@ -46,7 +46,7 @@ const FAMILIAR = [0, 0.42, 0.85, 1.15];
 
 /** "Titanic's side propeller" → "titanic": a thing should not meet its own parts by chance. */
 const roots = new Map<string, string>();
-function rootOf(name: string): string {
+export function rootOf(name: string): string {
   let r = roots.get(name);
   if (r === undefined) roots.set(name, (r = name.split(/[,(]|['’]s\b/)[0].trim().toLowerCase()));
   return r;
@@ -61,6 +61,9 @@ export function findMatch(req: MatchRequest): Match {
   const size = req.sizeOf ?? ((o: GameObject) => o.meters);
   const free = pool.filter((o) => !used.has(o.id));
   if (free.length < 2) return { ok: false, reason: 'session' };
+  // "Ireland" and "Ireland, the island" are two entries, but in one game the second would feel like a repeat.
+  const met = new Set(pool.filter((o) => used.has(o.id)).map((o) => rootOf(o.name)));
+  const echoes = (o: GameObject) => met.has(rootOf(o.name));
   const [lo, hi] = req.bounds ?? [0, Infinity];
   const log = new Map(free.map((o) => [o.id, Math.log10(size(o))]));
   const gapOf = (a: GameObject, b: GameObject) => Math.abs((log.get(a.id) as number) - (log.get(b.id) as number));
@@ -70,7 +73,7 @@ export function findMatch(req: MatchRequest): Match {
     const byId = new Map(free.map((o) => [o.id, o]));
     const options = shuffle(rng, req.curated).filter((s) => byId.has(s.a) && byId.has(s.b) && !history.hasPair(s.a, s.b));
     if (options.length) {
-      const s = options[0];
+      const s = options.find((x) => !echoes(byId.get(x.a) as GameObject) && !echoes(byId.get(x.b) as GameObject)) ?? options[0];
       return { ok: true, pair: { ...orient(byId.get(s.a) as GameObject, byId.get(s.b) as GameObject, rng), why: s.why } };
     }
   }
@@ -93,7 +96,7 @@ export function findMatch(req: MatchRequest): Match {
     else byCategory.set(o.category, [o]);
     family.set(o.category + o.group, (family.get(o.category + o.group) ?? 0) + 1);
   }
-  const rarity = (o: GameObject) => FAMILIAR[o.familiarity] / Math.sqrt(family.get(o.category + o.group) ?? 1);
+  const rarity = (o: GameObject) => (echoes(o) ? 1e-6 : 1) * FAMILIAR[o.familiarity] / Math.sqrt(family.get(o.category + o.group) ?? 1);
   const categories = [...byCategory.values()].map((list) => ({ list, weight: Math.min(1, list.reduce((n, o) => n + fresh(o), 0) / 12) * novelty(list[0]) }));
 
   const first = (): GameObject => {
@@ -151,11 +154,17 @@ export function nextGap(before: readonly Gap[], rng: Rng): Gap {
   return g ? g[0] : 'mid';
 }
 
-/** Where the adjustable shape starts: on screen, and never close to the answer. */
-export function startingGuess(reference: number, actual: number, rng: Rng): number {
+/**
+ * Where the adjustable shape starts: somewhere around the yardstick's size, never close to the answer.
+ * `spread` tells how much longer its drawing is than the yardstick's when both measure the same. A wide
+ * rock measured by its height starts lower than a tower, so that neither shape begins as a speck.
+ */
+export function startingGuess(reference: number, actual: number, rng: Rng, spread = 1): number {
+  const s = Math.log10(spread);
+  const middle = reference * 10 ** (Math.min(0, 0.2 - s) + Math.max(0, -0.05 - s));
   for (let i = 0; i < 60; i++) {
-    const g = reference * 10 ** (-0.55 + rng() * 0.85);
+    const g = middle * 10 ** (-0.55 + rng() * 0.85);
     if (Math.abs(Math.log10(g / actual)) >= 0.17) return g;
   }
-  return reference * (actual > reference ? 0.4 : 1.9);
+  return middle * (actual > middle ? 0.4 : 1.9);
 }

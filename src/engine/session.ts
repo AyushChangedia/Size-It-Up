@@ -1,3 +1,4 @@
+import { reach } from '../art';
 import { History } from './history';
 import { findMatch, nextGap, planGaps, startingGuess, type Gap } from './matchmaker';
 import { MODES, type ModeId } from './modes';
@@ -98,7 +99,8 @@ export class Game {
     }
     const { reference, target, why } = match.pair;
     this.history.addPair(reference.id, target.id);
-    s.rounds.push({ kind, reference: reference.id, target: target.id, why, start: startingGuess(stageSize(reference, kind), stageSize(target, kind), this.rng) });
+    const spread = kind === 'mass' ? 1 : reach(target.art, target.id, target.dimension) / reach(reference.art, reference.id, reference.dimension);
+    s.rounds.push({ kind, reference: reference.id, target: target.id, why, start: startingGuess(stageSize(reference, kind), stageSize(target, kind), this.rng, spread) });
     this.persist(s);
     return s;
   }

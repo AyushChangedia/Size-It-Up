@@ -1,11 +1,11 @@
-# R:<region polygon>[+…] or C:<country>[+…] | shown name | group | familiarity[=published]+dir | fact | note
+# R:<region polygon>[+…] or C:<country>[+…] | shown name | group | familiarity[=published]+dir | fact | note | parts
 R:SOUTH AMERICA | South America | continents and peninsulas | 3+ns | Once joined to Africa; the two coasts still fit together. | with Tierra del Fuego
 R:AFRICA | Africa | continents and peninsulas | 3+ns | The only continent crossed by the equator and by both tropics.
 R:EUROPE | Europe | continents and peninsulas | 3+ns | Has no clear border: it is one big land with Asia. | from the North Cape to Crete
 R:ASIA | Asia | continents and peninsulas | 3+ns | Has the highest and the lowest land on Earth. | with the Arctic islands
 R:NORTH AMERICA+Central America | North America | continents and peninsulas | 3+ns | Reaches from tropical Panama almost to the North Pole. | with Greenland
-R:AUSTRALIA | Australia, the continent | continents and peninsulas | 2+ew | Moves about seven centimetres north every year.
-R:ANTARCTICA | Antarctica | continents and peninsulas | 3 | The coldest, windiest and driest continent.
+C:Australia | Australia, the continent | continents and peninsulas | 2+ns | Moves about seven centimetres north every year. | from Cape York to Tasmania
+R:ANTARCTICA | Antarctica | continents and peninsulas | 3 | The coldest, windiest and driest continent. | mainland | near:0
 R:Scandinavia | Scandinavian Peninsula | continents and peninsulas | 2=~1850 km | Rises almost a centimetre a year since its ice melted.
 C:Spain+Portugal+Andorra | Iberian Peninsula | continents and peninsulas | 2+ew | Its name may come from the river Ebro, the ancient Iberus. | mainland
 R:Arabian Peninsula | Arabian Peninsula | continents and peninsulas | 2=~2600 km(2200-2600) | The largest peninsula in the world.
@@ -18,7 +18,6 @@ R:Crimean Peninsula | Crimean Peninsula | continents and peninsulas | 1=~320 km+
 R:Yamal Peninsula | Yamal Peninsula | continents and peninsulas | 1=~700 km+ns | Its name means "end of the land".
 R:Antarctic Peninsula | Antarctic Peninsula | continents and peninsulas | 1=~1300 km | The warmest part of Antarctica points towards South America.
 R:Alaska Peninsula | Alaska Peninsula | continents and peninsulas | 1=~800 km | Brown bears gather by the dozen at its salmon rivers.
-R:Cape York Peninsula | Cape York Peninsula | continents and peninsulas | 1=~490 km | The northern tip of Australia.
 R:Jutland | Jutland | continents and peninsulas | 1=~400 km | The birthplace of LEGO.
 R:Patagonia | Patagonia | continents and peninsulas | 2=~2600 km(2000-2600)+ns | Has glaciers, penguins and the largest dinosaurs ever found.
 R:Sahara | Sahara | deserts and plateaus | 3=~4800 km(4800-5600)+ew | About 6,000 years ago it was green, with lakes and hippos.

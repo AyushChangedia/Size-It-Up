@@ -1,6 +1,6 @@
-# selector | shown name | group | familiarity | fact     selector: A:<admin>:<name[+name…]> admin-1 unit, R:<admin>:<region>, U:<map unit>
+# selector | shown name | group | familiarity[+dir] | fact | parts (optional, as in countries.txt) | note     selector: A:<admin>:<name[+name…]> admin-1 unit, R:<admin>:<region>, U:<map unit>
 A:United States of America:Alabama | Alabama | US states | 2 | The rocket that took people to the Moon was developed here.
-A:United States of America:Alaska | Alaska | US states | 3+ns | Bought from Russia in 1867 for about two cents an acre.
+A:United States of America:Alaska | Alaska | US states | 3+ew | Bought from Russia in 1867 for about two cents an acre. | all | with the Aleutian Islands
 A:United States of America:Arizona | Arizona | US states | 3 | Its Grand Canyon is about a mile deep.
 A:United States of America:Arkansas | Arkansas | US states | 2 | In one of its parks you can dig for diamonds and keep what you find.
 A:United States of America:California | California | US states | 3 | The tallest and the heaviest trees on Earth grow here.
@@ -9,7 +9,7 @@ A:United States of America:Connecticut | Connecticut | US states | 2 | The first
 A:United States of America:Delaware | Delaware | US states | 2 | The first state to approve the American constitution.
 A:United States of America:Florida | Florida | US states | 3 | The only place where alligators and crocodiles live side by side.
 A:United States of America:Georgia | Georgia, US state | US states | 2 | Coca-Cola was invented here in 1886.
-A:United States of America:Hawaii | Hawaii, US state | US states | 3 | The only American state made entirely of islands.
+A:United States of America:Hawaii | Hawaii, US state | US states | 3 | The only American state made entirely of islands. | near:130 | the main islands
 A:United States of America:Idaho | Idaho | US states | 2 | Grows about a third of America's potatoes.
 A:United States of America:Illinois | Illinois | US states | 2 | The first skyscraper was built here, in Chicago.
 A:United States of America:Indiana | Indiana | US states | 2 | Home of the Indianapolis 500 car race.
@@ -81,16 +81,16 @@ A:Canada:Alberta | Alberta | regions of the world | 2 | One of the best places o
 A:Canada:British Columbia | British Columbia | regions of the world | 2 | Rare white "spirit bears" live in its rainforest.
 A:Canada:Manitoba | Manitoba | regions of the world | 1 | Polar bears gather near its town of Churchill every autumn.
 A:Canada:New Brunswick | New Brunswick | regions of the world | 1 | The only Canadian province with two official languages.
-A:Canada:Northwest Territories | Northwest Territories | regions of the world | 1 | One of the best places in the world to see the northern lights.
+A:Canada:Northwest Territories | Northwest Territories | regions of the world | 1 | One of the best places in the world to see the northern lights. | all | with its Arctic islands
 A:Canada:Nova Scotia | Nova Scotia | regions of the world | 2 | The highest tides on Earth rise on its shores.
-A:Canada:Nunavut | Nunavut | regions of the world | 1 | Larger than Mexico, but home to only about 40,000 people.
+A:Canada:Nunavut | Nunavut | regions of the world | 1 | Larger than Mexico, but home to only about 40,000 people. | all | with all its islands
 A:Canada:Ontario | Ontario | regions of the world | 2 | Has about 250,000 lakes.
 A:Canada:Québec | Quebec | regions of the world | 3 | Makes about 70 percent of the world's maple syrup.
 A:Canada:Saskatchewan | Saskatchewan | regions of the world | 1 | None of its borders follows a river, a mountain or a coast.
 A:Canada:Yukon | Yukon | regions of the world | 1 | The Klondike gold rush of 1896 began here.
 A:Australia:New South Wales | New South Wales | regions of the world | 2 | Sydney was founded here in 1788.
 A:Australia:Northern Territory | Northern Territory | regions of the world | 2 | The great red rock Uluru stands here.
-A:Australia:Queensland | Queensland | regions of the world | 2 | The Great Barrier Reef lies off its coast.
+A:Australia:Queensland | Queensland | regions of the world | 2 | The Great Barrier Reef lies off its coast. | near:0 | mainland
 A:Australia:South Australia | South Australia | regions of the world | 1 | In its town of Coober Pedy many people live underground.
 A:Australia:Victoria | Victoria, Australian state | regions of the world | 2 | Little penguins walk ashore here every evening.
 A:Australia:Western Australia | Western Australia | regions of the world | 2 | Covers about a third of Australia.
@@ -101,7 +101,7 @@ U:Northern Ireland | Northern Ireland | regions of the world | 2 | The Titanic w
 A:Germany:Bayern | Bavaria | regions of the world | 3 | The home of the Oktoberfest and of Neuschwanstein Castle.
 A:Germany:Baden-Württemberg | Baden-Württemberg | regions of the world | 1 | The first car with a petrol engine was built here.
 A:Germany:Sachsen | Saxony | regions of the world | 1 | The first porcelain made in Europe came from here.
-A:Germany:Schleswig-Holstein | Schleswig-Holstein | regions of the world | 1 | Lies between two seas.
+A:Germany:Schleswig-Holstein | Schleswig-Holstein | regions of the world | 1 | Lies between two seas. | near:20 | without Heligoland
 A:Germany:Saarland | Saarland | regions of the world | 1 | Germans love to use it for comparing sizes.
 A:Germany:Hessen | Hesse | regions of the world | 1 | The birthplace of the Brothers Grimm.
 A:Germany:Nordrhein-Westfalen | North Rhine-Westphalia | regions of the world | 1 | The German state with the most people.
@@ -133,9 +133,9 @@ A:Brazil:Rio de Janeiro | Rio de Janeiro, Brazilian state | regions of the world
 A:Brazil:Bahia | Bahia | regions of the world | 1 | Portuguese ships first reached Brazil here, in 1500.
 A:Mexico:Chihuahua | Chihuahua, Mexican state | regions of the world | 2 | The smallest dogs in the world are named after it.
 A:Mexico:Yucatán | Yucatán, Mexican state | regions of the world | 2 | The Maya pyramid of Chichén Itzá stands here.
-A:Russia:Sakha (Yakutia) | Yakutia | regions of the world | 1 | Almost as large as India, and one of the coldest places people live in.
+A:Russia:Sakha (Yakutia) | Yakutia | regions of the world | 1 | Almost as large as India, and one of the coldest places people live in. | all
 A:Russia:Kaliningrad | Kaliningrad Region | regions of the world | 1 | A piece of Russia between Poland and Lithuania.
-A:Russia:Chukchi Autonomous Okrug | Chukotka | regions of the world | 1 | The part of Russia that is closest to America.
+A:Russia:Chukchi Autonomous Okrug | Chukotka | regions of the world | 1 | The part of Russia that is closest to America. | all
 A:Argentina:Santa Cruz | Santa Cruz, Argentine province | regions of the world | 1 | People left the prints of hundreds of hands in a cave here.
 A:South Africa:KwaZulu-Natal | KwaZulu-Natal | regions of the world | 1 | The home of the Zulu people.
-A:South Africa:Western Cape | Western Cape | regions of the world | 1 | African penguins live on its beaches.
+A:South Africa:Western Cape | Western Cape | regions of the world | 1 | African penguins live on its beaches. | near:60 | mainland

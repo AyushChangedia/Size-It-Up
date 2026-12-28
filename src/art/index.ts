@@ -88,3 +88,10 @@ export function measuredSpan(art: Art, ref: ArtRef, dimension: Dimension): Span 
   if (art.m && (art.m[0] === axis || dimension === 'length' || dimension === 'wingspan')) return art.m;
   return [axis, 0, 1];
 }
+
+/** Longest side of a drawing, counted in measured stretches: 1 for a tower, 10 for a wide rock known by its height. */
+export function reach(ref: ArtRef, id: string, dimension: Dimension): number {
+  const art = resolveArt(ref, id);
+  const [axis, a, b] = measuredSpan(art, ref, dimension);
+  return Math.max(art.w, art.h) / (Math.abs(b - a) * (axis === 'x' ? art.w : art.h));
+}

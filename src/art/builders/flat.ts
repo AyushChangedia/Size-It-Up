@@ -236,6 +236,15 @@ export const device = ({ w = 71, h = 147, style = 'phone', t }: P): Art => {
     s.push(['p', rect(0, 0, W, H, m * 0.24)], ['c', rect(W * 0.14, H * 0.13, W * 0.72, H * 0.26, m * 0.04), 0.9]);
     range(12).forEach((i) => s.push(['c', rect(W * (0.14 + (i % 3) * 0.26), H * (0.54 + Math.floor(i / 3) * 0.098), W * 0.2, H * 0.062, m * 0.05), 1]));
     s.push(['c', rect(W * 0.32, H * 0.42, W * 0.36, H * 0.07, m * 0.05), 1]);
+  } else if (style === 'brick') {
+    // The first mobile phones: measured without the antenna.
+    const ant = H * 0.42;
+    const at = (y: number) => ant + H * y;
+    s.push(['p', rect(W * 0.62, 0, W * 0.2, ant + H * 0.05, W * 0.1)], ['p', rect(0, ant, W, H, m * 0.16)], ['k', line(0, at(0.27), W, at(0.27)), m * 0.05], ['c', rect(W * 0.18, at(0.31), W * 0.64, H * 0.045, m * 0.03), 0.9]);
+    range(4).forEach((i) => s.push(['k', line(W * 0.24, at(0.07 + i * 0.045), W * 0.76, at(0.07 + i * 0.045)), m * 0.06]));
+    range(18).forEach((i) => s.push(['c', rect(W * (0.14 + (i % 3) * 0.26), at(0.39 + Math.floor(i / 3) * 0.075), W * 0.2, H * 0.045, m * 0.04), 1]));
+    range(3).forEach((i) => s.push(['k', line(W * 0.36, at(0.87 + i * 0.03), W * 0.64, at(0.87 + i * 0.03)), m * 0.05]));
+    return { w: W, h: ant + H, s, ms: { height: ['y', ant / (ant + H), 1], width: ['x', 0, 1] } };
   } else if (style === 'tablet') {
     s.push(['p', rect(0, 0, W, H, m * 0.06)], ['c', rect(m * 0.05, m * 0.05, W - m * 0.1, H - m * 0.1, m * 0.03), 0.85], glare(m * 0.05, m * 0.05, W - m * 0.1, H - m * 0.1));
   } else if (style === 'laptop') {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { measuredSpan, resolveArt } from '../../src/art';
+import { measuredSpan, reach, resolveArt } from '../../src/art';
 import { extent, frame, gridSteps, scaleBar, type Body, type Stage } from '../../src/engine/camera';
+import { startingGuess } from '../../src/engine/matchmaker';
 import { seededRng } from '../../src/engine/rng';
 import type { GameObject } from '../../src/engine/types';
 import { data, obj, setup } from './helpers';
@@ -16,7 +17,7 @@ describe('the camera', () => {
     for (let i = 0; i < 1500; i++) {
       const [a, b] = [data.objects[Math.floor(rng() * data.objects.length)], data.objects[Math.floor(rng() * data.objects.length)]];
       const [ref, target] = [body(a), body(b)];
-      const start = a.meters * 10 ** (rng() - 0.5);
+      const start = startingGuess(a.meters, b.meters, rng, reach(b.art, b.id, b.dimension) / reach(a.art, a.id, a.dimension));
       for (const st of stages) for (const g of [start, b.meters, a.meters * 1e-9, a.meters * 1e9]) {
         const v = frame(st, ref, a.meters, target, g, start);
         const r = extent(ref, a.meters);
@@ -27,6 +28,8 @@ describe('the camera', () => {
         expect(v.refX + r.w * v.scale, where).toBeLessThan(v.targetX + 1);
         expect(Math.max(r.h, t.h) * v.scale, where).toBeLessThanOrEqual(st.h - st.top - st.bottom + 1);
         expect(Math.max(r.w, r.h, t.w, t.h) * v.scale, where).toBeGreaterThan(40);
+        // However odd the pair, a round starts with two shapes that are easy to see.
+        if (g === start) expect(Math.min(Math.max(r.w, r.h), Math.max(t.w, t.h)) * v.scale, where).toBeGreaterThan(24);
       }
     }
   });

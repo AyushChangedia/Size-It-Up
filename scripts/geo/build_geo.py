@@ -19,6 +19,12 @@ countries['Morocco'] = countries['Morocco'].intersection(box(-20, 27.667, 0, 40)
 # Monaco is too small for the 1:10m map: outline sketched from the coordinates of its corners
 km = lambda e, n: (7.4091 + e / 80.6, 43.7247 + n / 111.1)
 countries['Monaco'] = Polygon([km(*q) for q in [(.35, .22), (.62, 0), (1.12, .3), (1.3, .56), (1.72, .74), (1.6, .9), (1.2, .93), (1.02, 1.12), (1.16, 1.32), (1.52, 1.34), (1.66, 1.62), (1.92, 1.86), (1.88, 2.1), (2.16, 2.42), (2.48, 2.8), (2.3, 3.02), (1.86, 2.6), (1.45, 2.32), (.9, 1.9), (.5, 1.42), (.1, .84), (0, .5)]])
+# Singapore has grown far beyond the 1:10m map: outline sketched from the coordinates of its present coast
+countries['Singapore'] = MultiPolygon([Polygon([(103 + x / 1000, 1 + y / 1000) for x, y in q]) for q in [
+    [(634, 348), (650, 370), (664, 392), (689, 432), (705, 447), (725, 449), (740, 440), (769, 446), (780, 453), (800, 462), (817, 470), (838, 462), (847, 454), (858, 435), (862, 418), (875, 425), (893, 419), (910, 421), (928, 396), (949, 383), (970, 385), (988, 391), (1003, 380), (1018, 365), (1034, 345), (1038, 320), (1023, 312), (988, 313), (955, 307), (930, 302), (905, 298), (885, 291), (873, 282), (865, 267), (852, 262), (822, 263), (802, 264), (785, 262), (765, 272), (762, 290), (745, 297), (725, 303), (708, 302), (690, 299), (662, 303), (650, 297), (655, 270), (648, 240), (637, 221), (618, 218), (606, 230), (609, 260), (613, 290), (616, 315), (625, 335)],
+    [(672, 288), (690, 292), (710, 290), (735, 282), (745, 265), (730, 250), (705, 240), (685, 238), (672, 252), (667, 270)],
+    [(808, 258), (820, 256), (838, 249), (846, 243), (835, 241), (815, 251)],
+    [(927, 420), (945, 426), (965, 421), (985, 414), (994, 405), (975, 402), (950, 406), (935, 410)]]])
 countries['Pakistan'] = de_facto['Pakistan']; countries['India'] = ind['India']
 great = unary_union([g for r, g in read('ne_10m_lakes') if r['name'] in ('Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie', 'Lake Ontario', 'Georgian Bay', 'North Channel', 'Saginaw Bay', 'Whitefish Bay')])
 regions = {}
@@ -59,7 +65,8 @@ def add(name, g, fam, fact, note='', mode='', kind='', src='naturalearth', wiki=
     frac = val / full
     key = slug(name); assert key not in out, key
     rec = [o['w'], o['h'], o['d']]
-    if frac < 0.975 and kind in ('lake', 'island', ''): rec += [round(0.5 - frac / 2, 3), round(0.5 + frac / 2, 3)]
+    # the measured stretch, where it differs from the size of the drawing (published lengths, curved parallels)
+    if frac < 0.975 and kind in ('lake', 'island', '') or 0.012 < abs(1 - frac) < 0.2 and not pub: rec += [round(0.5 - frac / 2, 3), round(0.5 + frac / 2, 3)]
     out[key] = rec
     base = {'ns': 'North to south', 'ew': 'West to east'}.get(mode) or {'island': 'Longest straight line across the island', 'lake': 'Longest straight line from shore to shore', 'lake=': 'Greatest length', 'sea': 'Greatest length', 'land': 'Greatest length', 'land*': 'Longest straight line across'}[kind + ('=' if kind == 'lake' and pub else '')]
     meas = base + (', ' + note if note else '')
@@ -81,11 +88,12 @@ for q in rows('countries.txt'):
     if ne in ('United States of America', 'Canada'): g = g.difference(great)
     whole = pick(g, parts); add(name or ne, whole, fam, fact, note, force)
 cur = None
-for sel, name, group, fam, fact, *_ in rows('regions.txt'):
+for sel, name, group, fam, fact, *more in rows('regions.txt'):
     if group != cur: section(group); cur = group
     g = region(sel)
     if 'United States' in sel or 'Ontario' in sel: g = g.difference(great)
-    add(name, pick(g, 'near:60'), fam, fact)
+    add(name, pick(g, more[0] if more else 'near:60'), fam, fact, more[1] if len(more) > 1 else '')
+PARTS = {'Spain': 'box:-10,35.9,3.4,44', 'Portugal': 'box:-10,35.9,3.4,44', 'Australia': 'box:113.1,-44,153.66,-10.75'}
 section('islands')
 for sel, name, fam, fact, *_ in rows('islands.txt'): add(name, island(sel), fam, fact, mode='line', kind='island')
 section('lakes')
@@ -100,7 +108,8 @@ for sel, name, group, fam, fact, *n in rows('lands.txt'):
     if group != cur: section(group); cur = group
     k, rest = sel.split(':', 1)
     if k == 'R': g = unary_union([regions[n0] for n0 in rest.split('+')])
-    else: g = unary_union([pick(countries[c], 'box:-10,35.9,3.4,44' if c in ('Spain', 'Portugal') else 'near:100').buffer(0.06) for c in rest.split('+')]).buffer(-0.058)
+    else: g = unary_union([pick(countries[c], PARTS.get(c, 'near:100')).buffer(0.06) for c in rest.split('+')]).buffer(-0.058)
+    if len(n) > 1: g = pick(g, n[1])
     if name == 'Iberian Peninsula': g = max(polys(g), key=lambda p: p.area)
     add(name, g, fam, fact, n[0] if n else '', mode='line' if '+' not in fam else '', kind='land' if '=' in fam else 'land*')
 section('cities')

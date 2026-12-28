@@ -45,16 +45,19 @@ def unwrap(g):
         out = [transform(lambda x, y, z=None: (x - 360, y), p) if p.bounds[0] > 0 else p for p in ps]
     return MultiPolygon([q for p in out for q in polys(p)])
 
-def laea(g):
-    c = g.centroid
-    lon = ((c.x + 180) % 360) - 180
-    # azimuthal equidistant: distances from the centre of the shape are true
-    crs = CRS.from_proj4(f'+proj=aeqd +lat_0={c.y} +lon_0={lon} +ellps=WGS84 +units=m')
-    return Transformer.from_crs(CRS.from_epsg(4326).geodetic_crs, crs, always_xy=True), (c.y, lon)
+def middle(g):
+    """The meridian halfway between the western and the eastern end of a shape."""
+    b = g.bounds
+    return (((b[0] + b[2]) / 2 + 180) % 360) - 180
+
+def flat(g):
+    """Azimuthal equidistant projection: distances from the middle of the shape are true."""
+    lat, lon = g.centroid.y, middle(g)
+    crs = CRS.from_proj4(f'+proj=aeqd +lat_0={lat} +lon_0={lon} +ellps=WGS84 +units=m')
+    return Transformer.from_crs(CRS.from_epsg(4326).geodetic_crs, crs, always_xy=True), (lat, lon)
 
 def project(g):
-    t, c = laea(g)
-    f = lambda x, y, z=None: t.transform(((x + 180) % 360) - 180 if not isinstance(x, (list, tuple)) else [((q + 180) % 360) - 180 for q in x], y)
+    t, c = flat(g)
     def one(p):
         def ring(r):
             xs, ys = zip(*[(q[0], q[1]) for q in r.coords]); X, Y = t.transform([((q + 180) % 360) - 180 for q in xs], ys); return list(zip(X, Y))
@@ -66,11 +69,24 @@ def ns_km(lat0, lat1):
     """Length of the meridian between two latitudes."""
     return abs(GEOD.inv(0, lat0, 0, lat1)[2]) / 1000
 
+def ew_km(g):
+    """How far a shape reaches to the west and to the east of its middle meridian, added up."""
+    lon0 = middle(g); west = east = 0.0
+    for p in polys(g):
+        for x, y, *_ in p.exterior.coords:
+            d = math.radians(((x - lon0 + 180) % 360) - 180)
+            if abs(d) < 1e-9: continue
+            # nearest point of the middle meridian, then the distance to it on the ellipsoid
+            foot = math.degrees(math.atan2(math.sin(math.radians(y)), math.cos(math.radians(y)) * math.cos(d)))
+            km = GEOD.inv(((x + 180) % 360) - 180, y, lon0, foot)[2] / 1000
+            if d < 0: west = max(west, km)
+            else: east = max(east, km)
+    return west + east
+
 def extents(g):
-    """(north–south km, east–west km, projected shape)."""
-    pr, c = project(g)
-    b = g.bounds; q = pr.bounds
-    return ns_km(b[1], b[3]), (q[2] - q[0]) / 1000, pr
+    """(north–south km, west–east km, projected shape)."""
+    b = g.bounds
+    return ns_km(b[1], b[3]), ew_km(g), project(g)[0]
 
 def longest(g):
     """Longest straight line between two shore points: (km, azimuth-like angle in the projection, projected shape)."""
@@ -81,7 +97,7 @@ def longest(g):
         for j in range(i + 1, len(hull)):
             d = math.hypot(hull[i][0] - hull[j][0], hull[i][1] - hull[j][1])
             if d > best[0]: best = (d, hull[i], hull[j])
-    t, _ = laea(g)
+    t, _ = flat(g)
     a = t.transform(*best[1], direction='INVERSE'); b = t.transform(*best[2], direction='INVERSE')
     return GEOD.inv(a[0], a[1], b[0], b[1])[2] / 1000, best[1], best[2], pr
 
