@@ -10,12 +10,15 @@ import { bbox, mul, parsePath, rotate, toCompact, transform } from './path.mjs';
 import { drawings } from './drawings.mjs';
 import { landmarks } from './landmarks.mjs';
 import { things } from './things.mjs';
+import { bridges } from './bridges.mjs';
 import { creatures } from './creatures.mjs';
 import { critters } from './critters.mjs';
 import { fauna } from './fauna.mjs';
+import { flora } from './flora.mjs';
 import { places } from './places.mjs';
 import { products } from './products.mjs';
 import { aircraft } from './aircraft.mjs';
+import { trees } from './trees.mjs';
 import { spans } from './spans.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -110,8 +113,8 @@ function normalise(shapes, opt) {
       const d = toCompact(transform(s.segs, [k, 0, 0, k, -b[0] * k, -b[1] * k]));
       if (s.kind === 'c') return ['c', d];
       if (s.kind === 'k') return ['k', d, +(s.stroke * k).toFixed(1)];
-      if (s.stroke) return ['s', d, +(s.stroke * k).toFixed(1)];
-      return s.rule ? ['p', d, 'e'] : ['p', d];
+      if (s.stroke) return ['s', d, +(s.stroke * k).toFixed(1), ...(s.alpha ? [s.alpha] : [])];
+      return s.alpha ? ['p', d, '', s.alpha] : s.rule ? ['p', d, 'e'] : ['p', d];
     }),
   };
 }
@@ -146,7 +149,7 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of [drawings, landmarks, things, products, aircraft, creatures, critters, fauna, places].flatMap(Object.entries)) {
+for (const [id, dr] of [drawings, landmarks, bridges, things, products, aircraft, creatures, critters, fauna, flora, trees, places].flatMap(Object.entries)) {
   const g = normalise(dr.shapes, dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;

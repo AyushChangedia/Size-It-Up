@@ -37,5 +37,9 @@ export const spans = {
   peacock: { total: x(0, 1) }, bicycle: { length: x(0, 1) }, frog: { body: y(0, 1) }, scorpion: { body: x(0, 1) },
   // Drawn upright, so their length runs from top to bottom.
   ...Object.fromEntries('shuttlecock dart boxing-glove bowling-pin table-tennis-bat fish-hook corkscrew hammer sledgehammer pickaxe monkey-wrench katana paperclip bic-lighter saxophone tuba screw bow plunger spade slipper light-bulb shark-tooth trex-tooth seahorse test-tube egg pear tooth hand stapes tongue coco-de-mer baby dna quartz-point'.split(' ').map((id) => [id, { length: y(0, 1) }])),
+  koala: { hb: y(0, 1) }, rat: { hb: y(0, 0.82) }, sloth: { hb: x(0.07, 1) }, armadillo: { hb: x(0.09, 1) }, 'sea-urchin': { shell: x(0.145, 0.845) }, parrot: { length: y(0, 1) },
+  'notre-dame': { towers: up(0.28) }, 'empire-state': { roof: up(0.14) }, 'hagia-sophia': { dome: up(0.105) }, 'standing-buddha': { figure: y(0, 0.84) }, 'mount-rushmore': { face: y(0.165, 0.72) }, galleon: { deck: x(0, 0.86) },
+  nose: { length: y(0, 0.76) }, teacup: { height: y(0, 0.735) }, 'cocktail-glass': { glass: up(0.133) }, pot: { rim: x(0.1, 0.9) }, toaster: { body: x(0.165, 1) }, carrot: { root: x(0.32, 1) },
+  burger: { bun: x(0.06, 0.94) }, 'hot-dog': { bun: x(0.105, 0.895) }, bucket: { pail: up(0.335) }, 'tape-measure': { case: x(0, 0.7) }, 'rolling-suitcase': { case: up(0.345) }, 'hair-dryer': { length: x(0, 0.75) }, 'clothes-iron': { length: x(0, 0.755) },
   'patch-cable': { thickness: y(0.2436, 0.7564) }, 'thin-vessel': { inner: y(0.1277, 0.8723) },
 };

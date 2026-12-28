@@ -18,7 +18,6 @@ camel G:camel
 canada-goose G:canadian-goose
 capybara G:capybara
 caterpillar G:caterpillar
-centipede G:centipede
 chicken G:chicken
 rooster G:rooster
 cow G:cow
@@ -313,7 +312,6 @@ arrow P:archery-arrow {"rot":45}
 bow P:archery-bow {"rot":45}
 banana P:banana {"rot":307}
 apple P:apple
-strawberry G:strawberry
 pineapple M:fruit-pineapple
 watermelon G:watermelon
 carrot G:carrot {"rot":-45}
@@ -339,11 +337,8 @@ fries G:french-fries
 croissant G:croissant
 pretzel G:pretzel
 cheese P:cheese-wedge
-lemon F:lemon
 cherry M:fruit-cherries
 pear G:pear
-avocado G:avocado
-potato G:potato
 tomato G:tomato
 garlic G:garlic
 aubergine G:aubergine
@@ -352,7 +347,6 @@ broccoli G:broccoli
 pea-pod G:peas {"rot":45}
 peanut G:peanut {"rot":45}
 almond G:almond {"rot":45}
-acorn G:acorn
 grapes P:grapes
 orange-fruit G:orange
 peach G:peach
@@ -622,7 +616,6 @@ ferris-wheel P:ferris-wheel
 roller-coaster P:roller-coaster
 carousel P:carousel
 stonehenge P:megalith
-tower-bridge G:tower-bridge
 gopuram F:gopuram
 dam G:dam
 cable-car P:aerial-gondola
@@ -642,10 +635,8 @@ dandelion G:dandelion-flower
 clover G:clover
 shamrock G:shamrock
 maple-leaf M:leaf-maple
-oak-leaf G:oak-leaf
 monstera G:monstera-leaf
 fern G:fern
-bamboo G:bamboo
 wheat G:wheat
 venus-flytrap G:venus-flytrap
 lily-pad G:lily-pads
@@ -658,17 +649,14 @@ tornado G:tornado
 coral G:coral
 conifer P:conifer-tree
 palm P:palm-tree
-coconut-palm G:palm-tree
 broadleaf P:broadleaved-tree
 oak-tree G:oak
 bonsai G:bonsai-tree
 willow G:willow-tree
-baobab G:holy-oak
 rock G:rock
 geyser P:fountain-from-ground
 asteroid-rock G:asteroid
 ufo G:ufo
-fossil-shell G:spiral-shell
 turtle-shell G:turtle-shell {"rot":90}
 dino-egg G:dinosaur-egg
 meteor G:comet-spark

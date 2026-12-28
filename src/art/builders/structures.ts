@@ -1,4 +1,4 @@
-import { circle, ellipse, fit, line, poly, rect, seeded, smooth, type Pt } from '../path';
+import { circle, ellipse, line, poly, rect, seeded, smooth, type Pt } from '../path';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -110,53 +110,19 @@ export const mast = ({ style = 'guyed', w = 10, h = 300, rotor = 0, swept = fals
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 
-/** Bridges with real spans: `len` total length, `span` main span, `th` tower height above deck, metres. */
-export const bridge = ({ style = 'suspension', len = 2737, span = 1280, th = 160, clear = 67, spans = 1 }: P): Art => {
-  const k = 1000 / len;
-  const T = style === 'viaduct' || style === 'deckarch' ? th * k : Math.max(th * k, 34);
-  const C = Math.max(clear * k, 26);
-  const deck = Math.max(7, 0.012 * len * k * 0.7);
+/**
+ * Crossings so long that their true height would vanish: a road on piers, drawn for its length only.
+ * `tunnel` is a stretch that dives under the sea between two islands, `head` a building at the end.
+ */
+export const causeway = ({ piers = 40, tunnel, head }: P): Art => {
+  const H = 26;
   const s: Shape[] = [];
-  const y = T;
-  const H = T + deck + C;
-  const S = span * k;
-  if (style === 'suspension') {
-    const x0 = 500 - S / 2;
-    const x1 = 500 + S / 2;
-    const q = Math.max(6, S * 0.018);
-    for (const x of [x0, x1]) s.push(['p', rect(x - q / 2, 0, q, H)]);
-    s.push(['p', rect(0, y, 1000, deck)], ['s', `M0 ${y}Q${x0 * 0.6} ${y * 0.75} ${x0} 2Q500 ${y * 1.95} ${x1} 2Q${1000 - x0 * 0.6} ${y * 0.75} 1000 ${y}`, 4.5]);
-    range(29).forEach((i) => { const t = (i + 1) / 30; s.push(['s', line(x0 + S * t, 2 + 4 * (y * 0.975) * t * (1 - t), x0 + S * t, y), 1.6, 0.7]); });
-  } else if (style === 'cable') {
-    const n = Math.max(1, spans);
-    const xs = range(n + 1).map((i) => 500 + (i - n / 2) * S);
-    s.push(['p', rect(0, y, 1000, deck)]);
-    for (const x of xs) { s.push(['p', poly([[x - 5, H], [x - 3, 0], [x + 3, 0], [x + 5, H]])]); range(7).forEach((i) => { const d = (S / 2) * ((i + 1) / 7.3); s.push(['s', `M${Math.max(0, x - d)} ${y}L${x} ${y * (0.62 - i * 0.09)}L${Math.min(1000, x + d)} ${y}`, 2, 0.85]); }); }
-  } else if (style === 'arch') {
-    const x0 = 500 - S / 2;
-    const top = 4;
-    s.push(['p', rect(0, y, 1000, deck)], ['s', `M${x0} ${H - 6.5}Q500 ${top * 2 - H * 0.88} ${x0 + S} ${H - 6.5}`, 13], ['s', `M${x0} ${H - 26}Q500 ${31 - H} ${x0 + S} ${H - 26}`, 5]);
-    range(17).forEach((i) => { const t = (i + 1) / 18; const ya = (1 - t) ** 2 * H + 2 * t * (1 - t) * (top * 2 - H * 0.88) + t * t * H; s.push(['s', line(x0 + S * t, ya, x0 + S * t, y), 3, 0.85]); });
-    for (const x of [x0 - 9, x0 + S - 9]) s.push(['p', rect(x, y * 0.55, 18, H - y * 0.55)]);
-  } else if (style === 'deckarch') {
-    const n = Math.max(1, spans);
-    s.push(['p', rect(0, 0, 1000, deck)]);
-    const HH = deck + C + T;
-    range(n).forEach((i) => { const a = 500 + (i - n / 2) * S; const foot = HH - 4.5; s.push(['s', `M${a + 4.5} ${foot}Q${a + S / 2} ${deck * 2 - HH * 0.9} ${a + S - 4.5} ${foot}`, 9]); range(9).forEach((j) => { const t = (j + 1) / 10; const ya = (1 - t) ** 2 * foot + 2 * t * (1 - t) * (deck * 2 - HH * 0.9) + t * t * foot; s.push(['s', line(a + S * t, deck, a + S * t, ya), 3]); }); });
-  } else if (style === 'viaduct') {
-    const n = Math.max(3, Math.min(60, spans));
-    const q = 1000 / n;
-    s.push(['p', rect(0, 0, 1000, H)], ...range(n).map((i): Shape => ['c', `M${i * q + q * 0.13} ${H}V${deck + q * 0.4}Q${i * q + q / 2} ${deck - q * 0.1} ${(i + 1) * q - q * 0.13} ${deck + q * 0.4}V${H}z`, 1]));
-  } else if (style === 'truss') {
-    const n = Math.max(6, Math.round(1000 / (T * 1.1)));
-    const q = 1000 / n;
-    s.push(['s', `M0 ${y}H1000M${q / 2} 5H${1000 - q / 2}`, 8], ['s', `M0 ${y}${range(n).map((i) => `L${(i + 0.5) * q} 5L${(i + 1) * q} ${y}`).join('')}`, 5], ['p', rect(0, y, 1000, deck)]);
-    for (const x of range(Math.max(2, spans + 1))) s.push(['p', rect((x * 988) / Math.max(1, spans), y, 12, H - y)]);
-  } else {
-    const n = Math.max(4, Math.min(70, spans));
-    s.push(['p', rect(0, y * 0.8, 1000, deck)], ...range(n + 1).map((i): Shape => ['p', rect((i * 994) / n, y * 0.8, 6, H - y * 0.8)]));
-  }
-  return { w: 1000, h: H, s, m: ['x', 0, 1], ms: { height: ['y', 0, 1], deck: ['y', (style === 'deckarch' || style === 'viaduct' ? 0 : y) / H, 1] } };
+  const [a, b] = ((tunnel as number[] | undefined) ?? [1, 1]).map((v) => v * 1000);
+  s.push(['p', rect(0, 8, a, 7)]);
+  if (tunnel) s.push(['p', rect(b, 8, 1000 - b, 7)], ['p', poly([[a - 16, 8], [a + 10, 8], [a + 18, H], [a - 22, H]])], ['p', poly([[b - 10, 8], [b + 16, 8], [b + 22, H], [b - 18, H]])], ['s', `M${a + 8} 16Q${(a + b) / 2} 28 ${b - 8} 16`, 3, 0.55]);
+  range(piers + 1).forEach((i) => { const x = (i * 995) / piers; if (!tunnel || x < a - 24 || x > b + 24) s.push(['p', rect(x, 8, 5, H - 8)]); });
+  if (head) s.push(['p', rect(944, 1.5, 50, 8)], ['p', poly([[940, 3], [998, 3], [986, 0], [952, 0]])]);
+  return { w: 1000, h: H, s, m: ['x', 0, 1] };
 };
 
 /** Pyramids: true or stepped, metres. */
@@ -302,19 +268,18 @@ export const tunnel = ({ a = 0.16 }: P): Art => {
   return { w: W, h: H, s: [['p', rect(0, 0, W, H, H * 0.12)], ['c', rect(W * 0.012, H * 0.3, W * 0.976, H * 0.46, H * 0.23), 1], ['s', line(W * 0.03, H * 0.7, W * 0.97, H * 0.7), H * 0.04], ...range(24).map((i): Shape => ['s', line(W * (0.04 + i * 0.04), H * 0.33, W * (0.04 + i * 0.04), H * 0.68), 2, 0.4])], m: ['x', 0, 1] };
 };
 
-/** Tree with a true height-to-spread ratio. */
-export const tree = ({ style = 'broad', a = 0.8, crown = 0.7 }: P, id: string): Art => {
-  const r = seeded(id);
+/** A cone-shaped evergreen, `a` = width ÷ height. Every other tree is drawn by hand in scripts/art/trees.mjs. */
+export const conifer = ({ a = 0.4 }: P): Art => {
   const H = 1000;
-  const W = Math.max(120, a * H);
-  const s: Shape[] = [];
-  if (style === 'conifer') { const n = 6; s.push(['p', rect(W * 0.46, H * 0.86, W * 0.08, H * 0.14)]); range(n).forEach((i) => { const y0 = (H * 0.9 * i) / (n + 1.4); const y1 = y0 + (H * 0.9 * 2.1) / (n + 1.1); const q = (0.3 + 0.7 * ((i + 1) / n)) * 0.5; s.push(['p', poly([[W / 2, y0], [W * (0.5 + q), Math.min(y1, H * 0.92)], [W * (0.5 - q), Math.min(y1, H * 0.92)]])]); }); }
-  else if (style === 'redwood') { s.push(['p', poly([[W * 0.47, H * 0.05], [W * 0.53, H * 0.05], [W * 0.6, H], [W * 0.4, H]])]); range(22).forEach((i) => { const t = i / 21; const y = H * (0.025 + t * 0.62); const q = 0.12 + 0.38 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.8)) * (0.75 + r() * 0.25); s.push(['p', poly([[W * 0.5, y - H * 0.025], [W * (0.5 + q), y + H * 0.03], [W * 0.5, y + H * 0.02], [W * (0.5 - q), y + H * 0.034]])]); }); }
-  else if (style === 'palm') { s.push(['p', `M${W * 0.46} ${H}Q${W * 0.5} ${H * 0.5} ${W * 0.48} ${H * 0.08}H${W * 0.53}Q${W * 0.56} ${H * 0.5} ${W * 0.54} ${H}z`]); const L = Math.min(W * 0.48, H * 0.26); const c = L * 0.54 + 4; for (const a2 of [-168, -145, -118, -62, -35, -12, 12, 168]) { const t = (a2 * Math.PI) / 180; const x = W / 2 + L * Math.cos(t); const y = c + L * Math.sin(t) * 0.62 + 34; s.push(['p', `M${W / 2} ${c}Q${W / 2 + L * 0.5 * Math.cos(t)} ${c + L * Math.sin(t) * 0.9 - 22} ${x} ${y}Q${W / 2 + L * 0.5 * Math.cos(t)} ${c + L * Math.sin(t) * 0.6 + 14} ${W / 2} ${c + 20}z`]); } s.push(['p', poly([[W / 2, 0], [W / 2 + 9, c * 0.7], [W / 2, c + 12], [W / 2 - 9, c * 0.7]])]); }
-  else if (style === 'baobab') { s.push(['p', `M${W * 0.3} ${H}Q${W * 0.36} ${H * 0.6} ${W * 0.33} ${H * 0.36}H${W * 0.67}Q${W * 0.64} ${H * 0.6} ${W * 0.7} ${H}z`]); for (const [x, y, q] of [[0.1, 0.12, 0.1], [0.26, 0.06, 0.1], [0.44, 0.002, 0.1], [0.62, 0.05, 0.1], [0.8, 0.09, 0.1], [0.92, 0.2, 0.08]]) s.push(['s', `M${W * (0.36 + (x - 0.1) * 0.34)} ${H * 0.4}Q${W * (0.4 + (x - 0.5) * 0.5)} ${H * 0.24} ${W * x} ${H * (y + 0.05)}`, W * 0.035], ['p', ellipse(W * x, H * (y + 0.04), W * q, H * 0.042)]); }
-  else if (style === 'column') s.push(['p', rect(W * 0.44, H * 0.8, W * 0.12, H * 0.2)], ['p', smooth([[W * 0.5, 0], [W * 0.82, H * 0.22], [W * 0.96, H * 0.55], [W * 0.78, H * 0.86], [W * 0.22, H * 0.86], [W * 0.04, H * 0.55], [W * 0.18, H * 0.22]])]);
-  else if (style === 'bamboo') { for (const [x, b] of [[0.25, 0.1], [0.5, 0], [0.75, 0.06]]) { s.push(['p', rect(W * x - 13, H * b, 26, H * (1 - b))], ...range(9).map((i): Shape => ['k', line(W * x - 13, H * (0.16 + i * 0.1), W * x + 13, H * (0.16 + i * 0.1)), 6])); range(5).forEach((i) => { const y = H * (b + 0.04 + i * 0.09); const d = i % 2 ? 1 : -1; s.push(['p', `M${W * x} ${y}Q${W * x + d * W * 0.12} ${y - 26} ${W * x + d * W * 0.22} ${y + 26}Q${W * x + d * W * 0.1} ${y + 16} ${W * x} ${y}z`]); }); } }
-  else { const q0 = Math.min(W, H * 0.7) * 0.06; const c = H * crown; s.push(['p', `M${W / 2 - q0} ${H}Q${W / 2 - q0 * 0.5} ${H * 0.76} ${W / 2 - q0 * 0.7} ${c * 0.8}H${W / 2 + q0 * 0.7}Q${W / 2 + q0 * 0.5} ${H * 0.76} ${W / 2 + q0} ${H}z`]); const pts = fit(range(12).map((i): Pt => { const t = (i / 12) * Math.PI * 2; const q = 0.9 + r() * 0.1; return [q * Math.cos(t), q * Math.sin(t)]; }), W, c, 0.22); s.push(['p', smooth(pts, true, 0.22)]); for (let i = 0; i < 5; i++) s.push(['c', ellipse(W * (0.25 + r() * 0.5), c * (0.26 + r() * 0.48), W * 0.05, H * 0.022, -20), 0.45]); }
+  const W = a * H;
+  const n = 6;
+  const s: Shape[] = [['p', rect(W * 0.46, H * 0.86, W * 0.08, H * 0.14)]];
+  range(n).forEach((i) => {
+    const top = (H * 0.9 * i) / (n + 1.4);
+    const foot = Math.min(top + (H * 0.9 * 2.1) / (n + 1.1), H * 0.92);
+    const q = (0.3 + 0.7 * ((i + 1) / n)) * 0.5;
+    s.push(['p', poly([[W / 2, top], [W * (0.5 + q), foot], [W * (0.5 - q), foot]])]);
+  });
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 
