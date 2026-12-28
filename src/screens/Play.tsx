@@ -122,7 +122,7 @@ function SizeRoundView({ data, session, round, reference, target, onSettled, las
     return () => { board.onDone = undefined; };
   }, [board, tier]);
 
-  // Keyboard: arrows change the size from anywhere, Enter submits and goes on.
+  // Keyboard: arrows change the size from anywhere, Enter submits, skips the reveal and goes on.
   useEffect(() => {
     let repeats = 0;
     const key = (e: KeyboardEvent) => {
@@ -135,10 +135,14 @@ function SizeRoundView({ data, session, round, reference, target, onSettled, las
         const step = e.key.startsWith('Page') ? 0.5 : e.shiftKey ? 0.1 : 0.009 * (1 + Math.min(9, repeats / 7));
         board.stop();
         board.nudge(dir * step);
-      } else if (e.key === 'Enter' && !e.repeat && !el.closest?.('button, a')) {
+      } else if (e.key === 'Enter' && e.repeat) {
+        // A key that is held down must not run on into the next round.
+        e.preventDefault();
+      } else if (e.key === 'Enter' && !el.closest?.('button, a')) {
         e.preventDefault();
         if (board.phase.get() === 'guess') submit();
-        else if (board.phase.get() === 'done') advance();
+        else if (board.phase.get() === 'reveal') board.skip();
+        else advance();
       } else if (e.key.toLowerCase() === 'm' && !e.repeat) {
         const on = document.querySelector<HTMLButtonElement>('.play-bar [aria-label="Mute"]');
         on?.click();

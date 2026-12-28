@@ -249,6 +249,29 @@ export const tests = [
     },
   },
   {
+    name: 'the reveal can be skipped with a key, a click or a tap', on: ['desktop', 'phone'], motion: true,
+    async run({ page, url, screen }) {
+      await home(page, url);
+      const phase = () => page.locator('.round').getAttribute('data-phase');
+      const enter = () => page.keyboard.press('Enter');
+      const middle = async () => { const b = await page.locator('.stage-canvas').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+      const tap = async () => page.touchscreen.tap(...await middle());
+      const click = async () => page.mouse.click(...await middle());
+      for (const skip of screen === 'phone' ? [tap] : [enter, click]) {
+        await stage(page, url, { reference: 'house-cat', target: 'earth', start: 0.4 });
+        await page.waitForTimeout(500);
+        await enter();
+        assert.equal(await phase(), 'reveal');
+        const from = Date.now();
+        await skip();
+        await page.waitForFunction(() => document.querySelector('.round').dataset.phase === 'done');
+        assert(Date.now() - from < 700, `skipped after ${Date.now() - from} ms`);
+        assert(Math.abs((await reading(page)) - Math.log10(0.4)) < 0.006, 'the guess stays as it was');
+        await page.locator('.outcome h2').waitFor();
+      }
+    },
+  },
+  {
     name: 'extreme scale', on: ['desktop', 'phone'],
     async run({ page, url, byName, shot }) {
       await home(page, url);

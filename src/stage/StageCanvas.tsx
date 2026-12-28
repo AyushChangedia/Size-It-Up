@@ -94,7 +94,9 @@ export function StageCanvas({ board, label, valueText }: Props) {
 
     let at = 0;
     const down = (e: PointerEvent) => {
-      if (board.phase.get() !== 'guess' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      board.skip();
+      if (board.phase.get() !== 'guess') return;
       canvas.setPointerCapture(e.pointerId);
       board.stop();
       fingers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });

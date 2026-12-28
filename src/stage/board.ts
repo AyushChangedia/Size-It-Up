@@ -124,6 +124,19 @@ export class Board {
     this.phase.set('reveal');
     this.loop.wake();
   }
+  /** Jumps to the end of the reveal, for players who do not want to watch it. */
+  skip(): void {
+    if (this.phase.get() !== 'reveal') return;
+    this.wait = 0;
+    this.finish();
+    this.loop.wake();
+  }
+  private finish(): void {
+    this.clock = 1;
+    this.shown.set(Math.log10(this.actual));
+    this.phase.set('done');
+    this.onDone?.();
+  }
   get revealSeconds(): number {
     return calm() ? 0 : clamp(0.9 + 0.13 * Math.abs(Math.log10(this.guess / this.actual)), 0.9, 1.9);
   }
@@ -163,10 +176,7 @@ export class Board {
         const d = this.revealSeconds;
         this.clock = d ? Math.min(1, this.clock + dt / d) : 1;
         this.shown.set(mix(Math.log10(this.guess), Math.log10(this.actual), ease(this.clock)));
-        if (this.clock >= 1) {
-          this.phase.set('done');
-          this.onDone?.();
-        }
+        if (this.clock >= 1) this.finish();
       }
     }
     return more;
