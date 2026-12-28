@@ -135,7 +135,7 @@ function tintZones(px: Uint8ClampedArray, zones: { path: Path2D; color: string }
   }
 }
 
-/** Gaps up to this share of the size close: icons part their pieces with white lines, other drawings have hairline cracks at most. */
+/** Gaps up to this share of the size close: drawings from the file part their pieces with lines, computed ones have hairline cracks at most. */
 const seamOf = (art: Art, look: Look): number => look.seam ?? (art.by ? 0.02 : 0.006);
 
 /** Flat colours, the map of parts and the grooves of a drawing. */

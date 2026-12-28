@@ -9,21 +9,15 @@ seated-figure G:throne-king {"sub":[-1,-2,-3]}
 ant G:ant {"rot":90,"m":["x",0.05,0.81]}
 armadillo G:armadillo
 bat G:bat
-beaver G:beaver
 bee G:bee
-bison P:bison
-boar G:boar
 camel G:camel
 caterpillar G:caterpillar
 chicken G:chicken
 rooster G:rooster
 cow2 H:animal-cow {"flip":true}
-donkey H:animal-donkey {"flip":true}
 pig G:pig
 crab P:crab
 cricket G:cricket
-deer P:deer-with-antlers
-doe G:deer
 dimetrodon G:dimetrodon
 diplodocus G:diplodocus
 
@@ -32,8 +26,6 @@ dragonfly G:dragonfly {"rot":-45}
 duck G:duck
 earthworm G:earth-worm
 earwig G:earwig {"rot":-45}
-elephant G:elephant
-elephant2 P:elephant
 finch G:finch
 flamingo G:flamingo
 flatfish G:flatfish
@@ -44,7 +36,6 @@ squid-giant G:giant-squid
 
 goose G:goose
 gorilla G:gorilla
-hedgehog G:hedgehog
 heron G:heron
 hummingbird G:hummingbird
 ibis G:ibis
@@ -65,8 +56,6 @@ owl G:owl
 parasaurolophus G:parasaurolophus
 
 pterodactyl G:pterodactylus
-rabbit G:rabbit
-rat G:rat
 rattlesnake G:rattlesnake
 raven G:raven
 
@@ -77,7 +66,6 @@ starfish G:sea-star
 sea-turtle G:sea-turtle
 seagull G:seagull
 seahorse G:seahorse
-sheep G:sheep
 shrimp G:shrimp
 sloth G:sloth
 snail G:snail
@@ -96,10 +84,8 @@ raptor G:velociraptor
 vulture G:vulture
 archaeopteryx G:archaeopteryx-fossil
 cicada G:cigale
-cat G:feline
 pelican G:eating-pelican
 bear P:bear
-lion P:lion
 sealion P:sea-lion
 horse P:horse
 giraffe P:giraffe
@@ -112,7 +98,6 @@ parrot P:parrot
 mosquito H:mosquito
 shark M:shark
 otter F:otter
-mouse H:animal-rat {"flip":true}
 
 spoon P:spoon {"rot":45}
 teaspoon G:spoon {"rot":-45}

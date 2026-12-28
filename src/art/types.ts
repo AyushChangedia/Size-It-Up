@@ -24,7 +24,7 @@ export interface Art {
   w: number;
   h: number;
   s: Shape[];
-  /** the icon set it comes from; those drawings part their pieces with white lines */
+  /** the icon set it comes from, or "own"; only drawings from the file have it, and those part their pieces with lines */
   by?: string;
   /** default measured span */
   m?: Span;

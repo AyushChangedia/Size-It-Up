@@ -24,6 +24,7 @@ import { places } from './places.mjs';
 import { products } from './products.mjs';
 import { aircraft } from './aircraft.mjs';
 import { trees } from './trees.mjs';
+import { mammals } from './mammals.mjs';
 import { spans } from './spans.mjs';
 import { names } from './names.mjs';
 import { namePieces } from './pieces.mjs';
@@ -157,11 +158,13 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places].flatMap(Object.entries)) {
+for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals].flatMap(Object.entries)) {
   const g = normalise(dr.shapes.flat(4), dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;
   if (dr.ms) rec.ms = dr.ms;
+  // `at` gives the measured stretches in the units of the drawing itself.
+  if (dr.at) rec.ms = Object.fromEntries(Object.entries(dr.at).map(([name, [axis, from, to]]) => { const i = axis === 'x' ? 0 : 1; const t = (v) => +((v - g.b[i]) / (g.b[i + 2] - g.b[i])).toFixed(4); return [name, [axis, t(from), t(to)]]; }));
   if (dr.sym) rec.y = 1;
   if (out[id]) problems.push(`${id}: defined twice`);
   out[id] = rec;

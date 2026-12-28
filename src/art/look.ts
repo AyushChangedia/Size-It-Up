@@ -68,7 +68,7 @@ export const TONES: Record<string, string> = {
   'star-white': 'lamp #f4f1ea', 'star-blue': 'lamp #a9c6ff', 'star-gold': 'lamp #ffd98a', 'star-pink': 'lamp #ffb3b8', lane: 'mist #3a2418', shell: 'mist #e0704a', inner: 'mist #7fd0c8', disc: 'mist #d9d3ff', node: 'lamp #ffd98a',
   from: 'moon #4f86c4', to: 'moon #b5b1a8', 'sea-ball': 'moon #2f6ea8', hall: 'paint #d8743a', floor: '#8a7a62',
   // animals: "far" is the shaded far side of anything
-  tusk: 'bone ivory', horn: 'bone #6f5b43', antler: 'bone #a1825c', beak: 'bone #d99a35', leg: 'skin #b98a5c', quill: 'hair #d3c9b4', paw: 'skin #d79a92', paddle: 'leather #46403b', face: 'fur #3a332d', mask: 'fur #35302d', hood: '#1f6a48', mantle: '#8f989f',
+  mane: 'hair #5a3a22', mane2: 'hair #9a6b38', snout: 'skin #6b5348', tusk: 'bone ivory', horn: 'bone #6f5b43', antler: 'bone #a1825c', beak: 'bone #d99a35', leg: 'skin #b98a5c', quill: 'hair #d3c9b4', quill2: 'hair #4a3a2c', brush: 'fur #7d7a78', paw: 'skin #d79a92', paddle: 'leather #46403b', face: 'fur #3a332d', mask: 'fur #35302d', hood: '#1f6a48', mantle: '#8f989f',
   comb: 'skin #c2332c', gill: 'wet #b5463f', flesh: 'wet #c98f70', throat: 'wet #d9d6a8', eyeball: 'wet #c9a437', spots: '#33261b', pale: '#d3dcdc', ocelli: '#2f8fb0', wings: 'glass #b4c2c6', wingspot: '#efe9dc', 'fly-eye': 'chitin #8e2f24', scute: 'shell #5a5432', shellrim: 'shell #7d7146', spiral: 'shell #9a6d40', lip: 'shell #e8a693',
   // people and what they are made of
   nappy: 'cloth #f4f2ec', ocean: 'sea #1f4f78',

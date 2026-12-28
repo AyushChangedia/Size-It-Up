@@ -43,6 +43,39 @@ export const tube = (pts) => {
   return f([...side(-1), ...side(1).reverse()].join(' '));
 };
 
+/** A limb on the near side: a groove around it sets it off from the body. */
+export const near = (shape, w = 1.6) => { const all = [shape].flat(3); return [...all.map(({ tone, ...one }) => ({ ...one, kind: 'k', stroke: w })), ...all]; };
+/** Whatever lies on the far side, in the shade. */
+export const far = (...shapes) => as('far', ...shapes);
+/** A tapering tube with a round end. */
+export const tail = (pts) => { const [x, y, r] = pts[pts.length - 1]; return [tube(pts), dot(x, y, r, false)]; };
+/** An outline whose edge runs out into locks of hair: every stretch gets points that lie `out` further from the middle. */
+export const locks = (pts, out) => {
+  const q = pts.split(' ').map((v) => v.split(',').map(Number));
+  const [cx, cy] = [0, 1].map((i) => q.reduce((t, v) => t + v[i], 0) / q.length);
+  return q.flatMap(([x, y], i) => {
+    const [u, v] = q[(i + 1) % q.length];
+    return [0, 1 / 3, 2 / 3].flatMap((t) => {
+      const [a, b] = [x + (u - x) * t, y + (v - y) * t];
+      const [c, d] = [x + (u - x) * (t + 0.2), y + (v - y) * (t + 0.2)];
+      const r = Math.hypot(c - cx, d - cy);
+      return [`${a.toFixed(1)},${b.toFixed(1)}`, `${(c + ((c - cx) / r) * out).toFixed(1)},${(d + ((d - cy) / r) * out + out * 0.35).toFixed(1)}!`];
+    });
+  }).join(' ');
+};
+/** A fleecy outline: every stretch becomes small bulges. */
+export const curls = (pts, r) => {
+  const q = pts.split(' ').map((v) => v.split(',').map(Number));
+  return q.flatMap(([x, y], i) => {
+    const [u, v] = q[(i + 1) % q.length];
+    const n = Math.max(1, Math.round(Math.hypot(u - x, v - y) / (r * 2.4)));
+    const [nx, ny] = [(v - y) / Math.hypot(u - x, v - y), -(u - x) / Math.hypot(u - x, v - y)];
+    return range(n).flatMap((j) => { const at = (t) => [x + (u - x) * t, y + (v - y) * t]; const [a, b] = at(j / n); const [c, d] = at((j + 0.28) / n); const [e, g] = at((j + 0.72) / n); return [`${a.toFixed(1)},${b.toFixed(1)}!`, `${(c + nx * r * 0.8).toFixed(1)},${(d + ny * r * 0.8).toFixed(1)}`, `${(e + nx * r * 0.8).toFixed(1)},${(g + ny * r * 0.8).toFixed(1)}`]; });
+  }).join(' ');
+};
+/** A steady stand-in for chance: always the same number from 0 to 1 for the same i. */
+export const chance = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+
 // Buildings are entered in real metres from the ground up, so their proportions are true.
 /** Symmetric tower: list of [half-width, height] from the ground up, straight edges. */
 export const T = (pts, cx = 0) => {
