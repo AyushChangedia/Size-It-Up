@@ -147,14 +147,20 @@ export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string)
     }
     return { w: W, h: H, s, m: ['y', 0.004, 1] };
   } else if (style === 'horsehead') {
-    // The dark head of a horse in front of glowing hydrogen
-    const w = W * 0.95;
-    const back = (x: number, y: number, z: number, al: number) => s.push(['g', x, y, z, [[0, al], [0.5, al * 0.6], [1, 0]], 'hydrogen']);
-    back(cx, H * 0.4, Math.min(cx, H * 0.4), 0.75); back(W * 0.3, H * 0.62, W * 0.3, 0.6); back(W * 0.72, H * 0.6, W * 0.28, 0.6); back(cx, H * 0.7, H * 0.3, 0.5);
-    s.push(...sprinkle(26, 0.9, 5));
-    s.push(['p', smooth(fit(([[0.02, 1], [0.04, 0.9], [0.2, 0.86], [0.33, 0.76], [0.36, 0.6], [0.3, 0.46], [0.34, 0.3], [0.45, 0.14], [0.5, 0.02], [0.56, 0.006], [0.58, 0.09], [0.68, 0.16], [0.78, 0.29], [0.87, 0.37], [0.86, 0.46], [0.78, 0.49], [0.68, 0.45], [0.61, 0.47], [0.62, 0.6], [0.68, 0.74], [0.82, 0.84], [0.97, 0.9], [0.98, 1]] as Pt[]), w, H, 0.15).map(([x, y]): Pt => [W * 0.025 + x, y]), true, 0.15)]);
-    range(26).forEach(() => { const y = 0.12 + r() * 0.86; s.push(stain(W * (0.42 + 0.24 * r()), H * y, W * (0.05 + 0.09 * r()), H * (0.03 + 0.05 * r()), 'lane', 0.5)); });
-    range(12).forEach((i) => { const y = 0.05 + i * 0.075; s.push(stain(W * (0.5 - 0.19 * Math.sin(Math.min(1, y * 1.6) * 1.57) - (y > 0.75 ? (y - 0.75) * 1.2 : 0)), H * y, W * 0.07, H * 0.05, 'hot', 0.42)); });
+    // The dark head of a horse in front of glowing hydrogen, as in a photograph of this piece of sky
+    const glow = (x: number, y: number, z: number, al: number, tone = 'hydrogen', tall = z) => s.push(['g', W * x, H * y, W * z, [[0, al], [0.5, al * 0.55], [1, 0]], tone, W * tall, true]);
+    s.push(['p', rect(0, 0, W, H, 36), '', 1, 'outer']);
+    glow(0.5, 0.42, 0.62, 0.6); glow(0.2, 0.62, 0.42, 0.4); glow(0.84, 0.58, 0.4, 0.4); glow(0.45, 0, 0.5, 0.3, 'umbra'); glow(0.98, 0.04, 0.4, 0.4, 'umbra'); glow(0, 0.1, 0.36, 0.4, 'umbra');
+    range(40).forEach(() => glow(r(), 0.12 + 0.6 * r(), 0.01 + 0.03 * r(), 0.12 + 0.12 * r(), r() < 0.6 ? 'hot' : 'umbra', 0.1 + 0.22 * r()));
+    s.push(...sprinkle(64, 1.1, 5));
+    // The outline, roughened again and again like the edge of a cloud
+    let rim: Pt[] = [[-0.04, 1], [-0.04, 0.86], [0.07, 0.85], [0.16, 0.865], [0.24, 0.83], [0.31, 0.77], [0.35, 0.68], [0.355, 0.59], [0.325, 0.5], [0.32, 0.4], [0.35, 0.28], [0.415, 0.17], [0.47, 0.09], [0.495, 0.03], [0.53, 0.002], [0.56, 0.03], [0.57, 0.1], [0.65, 0.15], [0.73, 0.23], [0.8, 0.31], [0.85, 0.375], [0.845, 0.44], [0.79, 0.475], [0.72, 0.455], [0.66, 0.45], [0.625, 0.49], [0.62, 0.58], [0.65, 0.67], [0.71, 0.75], [0.8, 0.81], [0.88, 0.83], [0.95, 0.815], [1.04, 0.83], [1.04, 1]];
+    for (const rough of [0.2, 0.18, 0.14]) rim = rim.flatMap((q, i): Pt[] => { const [a, b] = [q, rim[i + 1]]; if (!b || (a[1] > 0.89 && b[1] > 0.89)) return [q]; const o = (r() - 0.5) * rough * 2; return [q, [(a[0] + b[0]) / 2 + (b[1] - a[1]) * o, Math.max(0.002, (a[1] + b[1]) / 2 - (b[0] - a[0]) * o)]]; });
+    const mist = (dx: number, dy: number) => poly(rim.map(([x, y]): Pt => [W * Math.min(1, Math.max(0, x + dx * Math.sin(y * 9))), H * Math.min(1, y + dy)]));
+    s.push(['c', mist(0.014, 0.002), 0.3, 'lane'], ['c', mist(-0.012, 0.005), 0.4, 'lane'], ['c', mist(0, 0), 0.92, 'lane']);
+    // Light from the left on the back of the head, faint folds inside
+    rim.forEach(([x, y], i) => { if (i % 2 && y < 0.84 && x < 0.56) glow(x + 0.012, y + 0.004, 0.022 + 0.014 * r(), 0.3, 'hot'); });
+    range(46).forEach(() => { const y = 0.14 + r() * 0.84; const half = 0.12 + Math.max(0, y - 0.62) * 0.9; glow(Math.min(0.97, Math.max(0.03, 0.49 + (r() - 0.42) * 2 * half)), y, 0.03 + 0.07 * r(), 0.16 + 0.12 * r(), r() < 0.55 ? 'shell' : 'umbra', 0.02 + 0.05 * r()); });
     return { w: W, h: H, s, m: ['y', 0, 1] };
   } else if (style === 'dark') {
     // So much dust that no star shines through; stars stand all around it.

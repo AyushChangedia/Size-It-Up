@@ -1,5 +1,5 @@
 // Plants, apes and a few single things in their true measures, from the ground up.
-import { R, as, box, chance, curls, dot, ell, f, far, line, locks, near, p, pl, rad, range, tube } from './pen.mjs';
+import { R, as, box, chance, curls, dot, ell, f, far, line, near, p, pl, rad, range, tube } from './pen.mjs';
 import { F, K, L, M, U, both, dark, round, shade, shift, turn } from './upright.mjs';
 
 const polar = (r, a) => [round(r * Math.cos(rad(a))), round(r * Math.sin(rad(a)))];

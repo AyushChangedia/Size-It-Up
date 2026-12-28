@@ -1,12 +1,11 @@
 // Insects, spiders and mites from above. Winged ones are symmetrical about x = 0 (head up); the rest lie along x, head to the right.
-import { as, dot, ell, f, k, l, near, range, stripes, tube } from './pen.mjs';
+import { as, dot, ell, f, k, l, near, patch, range, stripes, tube } from './pen.mjs';
 import { transform } from './path.mjs';
 
 /** The same pieces on both sides of the middle line, which is vertical or horizontal. */
 const flip = (m) => (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, m) }))]; };
 const wings = flip([-1, 0, 0, 1, 0, 0]);
 const sides = flip([1, 0, 0, -1, 0, 0]);
-const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 /** Jointed leg, thinner towards the foot. */
 const leg = (w, end, ...pts) => near([tube(pts.map(([x, y], i) => [x, y, w - ((w - end) * i) / (pts.length - 1)])), dot(...pts.at(-1), end, false)], 0.8);
 /** Bands across a leg: at = [segment, place along it, width of the band] as shares of that segment. */

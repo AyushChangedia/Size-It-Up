@@ -115,7 +115,7 @@ const picture = (scene: string, x: number, y: number, w: number, h: number): Sha
 };
 
 /** Paper, cards, doors, signs, paintings: rectangles with true proportions (w × h in any unit). `scene` names what a picture shows. */
-export const flat = ({ w = 210, h = 297, style = 'paper', t, scene, rail = 0.15, inner, middle = h }: P, id = ''): Art => {
+export const flat = ({ w = 210, h = 297, style = 'paper', t, scene, rail = 0.15, inner, middle = h, holes = 3 }: P, id = ''): Art => {
   const k = 1000 / Math.max(w, h);
   const W = w * k;
   const H = h * k;
@@ -191,8 +191,39 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t, scene, rail = 0.15,
     body(m * 0.12);
     s.push(['k', line(W * 0.12, H / 2, W * 0.88, H / 2), m * 0.03], ...[[0.3, 0.12], [0.7, 0.38], [0.5, 0.25], [0.3, 0.62], [0.7, 0.62], [0.3, 0.88], [0.7, 0.88]].map(([x, y]): Shape => inlay(circle(W * x, H * y, m * 0.09), 'dark')));
   } else if (style === 'brick') {
-    body(m * 0.02);
-    [0.25, 0.5, 0.75].forEach((x) => s.push(inlay(ellipse(W * x, H / 2, m * 0.16, m * 0.2), 'dark')));
+    // Lying on its bed and seen a little from above: the front in true size, on it the top with its openings.
+    const deep = H * 0.42;
+    const back = W * 0.045;
+    s.push(['p', poly([[back, 0], [W - back, 0], [W, deep], [0, deep]]), '', 1, 'tint'], ['p', rect(0, deep, W, H, m * 0.02)], ['k', line(0, deep, W, deep), 4]);
+    const n = Math.round(1.4 * holes);
+    range(holes).forEach((i) => { const x = W * ((i + 0.5) / holes); const q = (W * (holes > 2 ? 0.12 : 0.36)) / 2; s.push(holes > 2 ? inlay(ellipse(500 + (x - 500) * 0.955, deep * 0.5, q, deep * 0.27), 'dark') : inlay(poly([[500 + (x - q - 500) * 0.93, deep * 0.2], [500 + (x + q - 500) * 0.93, deep * 0.2], [x + q, deep * 0.8], [x - q, deep * 0.8]]), 'dark')); });
+    const r = seeded(id);
+    range(70 + n).forEach(() => s.push(inlay(circle(W * r(), deep + H * r(), 0.6 + r() ** 3 * 5), 'shade', 0.5)));
+    range(9).forEach(() => { const [x, y] = [W * r(), deep + H * r()]; s.push(['g', x, y, W * (0.05 + 0.09 * r()), [[0, 0.3], [1, 0]], r() < 0.5 ? 'shade' : 'tint', H * 0.24, true]); });
+    return { w: W, h: deep + H, s, ms: { length: ['x', 0, 1], height: ['y', deep / (deep + H), 1], width: ['x', 0, 1] } };
+  } else if (style === 'newspaper') {
+    // A front page: masthead, headline, picture and columns of print, folded once across the middle
+    body();
+    const e = W * 0.055;
+    const w5 = (W - 2 * e) / 5;
+    const rule = (y: number, wide: number) => s.push(['c', rect(e, H * y, W - 2 * e, wide), 1, 'ink']);
+    const col = (c: number, from: number, to: number) => { const r = seeded(`${c}${from}`); for (let y = H * from, i = 0; y < H * to; y += 9.6, i += 1) { const last = i % 7 === 6; s.push(['c', rect(e + c * w5 + 5 + (i % 7 === 0 ? 9 : 0), y, (w5 - 10) * (last ? 0.3 + r() * 0.5 : 1) - (i % 7 === 0 ? 9 : 0), 3.4), 0.62, 'ink']); } };
+    s.push(['t', 'The Daily Measure', W / 2, H * 0.082, 64, 'ink']);
+    rule(0.1, 3); rule(0.122, 1.6);
+    s.push(['c', rect(e, H * 0.108, W * 0.16, 5), 0.6, 'ink'], ['c', rect(W * 0.42, H * 0.108, W * 0.16, 5), 0.6, 'ink'], ['c', rect(W - e - W * 0.12, H * 0.108, W * 0.12, 5), 0.6, 'ink']);
+    s.push(['t', 'BLUE WHALE STILL', W / 2, H * 0.182, 58, 'ink'], ['t', 'THE BIGGEST OF ALL', W / 2, H * 0.24, 50, 'ink']);
+    // The photo: a whale's back and tail in the swell
+    const [x0, y0, x1, y1] = [e + w5 + 4, H * 0.268, e + w5 * 4 - 4, H * 0.468];
+    const at = (u: number, v: number): Pt => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * v];
+    s.push(['c', rect(x0, y0, x1 - x0, y1 - y0), 1, 'sky'], ['c', smooth([at(0.12, 0.76), at(0.2, 0.56), at(0.36, 0.44), at(0.54, 0.48), at(0.68, 0.62), at(0.76, 0.76)]), 1, 'hills'], ['c', smooth([at(0.8, 0.74), at(0.83, 0.5), at(0.72, 0.3), at(0.68, 0.2), at(0.79, 0.27), at(0.855, 0.38), at(0.92, 0.26), at(0.99, 0.2), at(0.95, 0.32), at(0.88, 0.5), at(0.87, 0.74)]), 1, 'hills'], ['c', poly([at(0, 0.72), ...range(24).map((i): Pt => at((i + 0.5) / 24, 0.7 + (i % 2 ? 0.025 : -0.015))), at(1, 0.72), at(1, 1), at(0, 1)]), 1, 'field'], ...range(16).map((i): Shape => ['c', rect(...at(((i * 37) % 90) / 100 + 0.01, 0.78 + ((i * 7) % 20) / 100), (x1 - x0) * 0.08, 1.6), 0.6, 'sunlight']));
+    s.push(['c', rect(e + w5 + 4, H * 0.476, w5 * 2.4, 4), 0.7, 'ink']);
+    col(0, 0.27, 0.72); col(4, 0.27, 0.72); [1, 2, 3].forEach((c) => col(c, 0.498, 0.72));
+    rule(0.742, 1.6);
+    s.push(['c', rect(e, H * 0.756, w5 * 1.8, 15), 0.9, 'ink'], ['c', rect(e, H * 0.779, w5 * 1.3, 15), 0.9, 'ink'], ['c', rect(e + w5 * 2 + 5, H * 0.756, w5 * 2.6, 11), 0.85, 'ink']);
+    [0, 1].forEach((c) => col(c, 0.808, 0.965)); [2, 3].forEach((c) => col(c, 0.782, 0.965));
+    s.push(['c', rect(e + w5 * 4 + 5, H * 0.782, w5 - 5, H * 0.1), 1, 'sky'], ['c', ellipse(e + w5 * 4.5, H * 0.822, w5 * 0.17, H * 0.022), 1, 'hills'], ['c', `M${e + w5 * 4.18} ${H * 0.882}Q${e + w5 * 4.2} ${H * 0.85} ${e + w5 * 4.5} ${H * 0.848}Q${e + w5 * 4.8} ${H * 0.85} ${e + w5 * 4.82} ${H * 0.882}z`, 1, 'hills']); col(4, 0.894, 0.965);
+    range(4).forEach((i) => s.push(['k', line(e + (i + 1) * w5, H * (i % 3 ? 0.5 : 0.27), e + (i + 1) * w5, H * 0.72), 0.8, 'shade']));
+    s.push(['g', W / 2, H * 0.5, W * 0.9, [[0, 0.32], [1, 0]], 'shade', 16, true], ['k', line(0, H / 2, W, H / 2), 1.6, 'shade']);
   } else if (style === 'plank') {
     body(m * 0.02);
     [0.3, 0.55, 0.78].forEach((y, i) => s.push(['k', `M${W * (0.06 + i * 0.1)} ${H * y}C${W * 0.4} ${H * (y - 0.12)} ${W * 0.6} ${H * (y + 0.12)} ${W * (0.94 - i * 0.07)} ${H * y}`, m * 0.02, 'shade']));

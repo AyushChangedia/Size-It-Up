@@ -1,6 +1,6 @@
 // Skyscrapers and other tall buildings, drawn from their dimensions: metres, x from the centre line, heights
 // from the ground up. A profile is a list of [half-width, height].
-import { R, T, as, box, c, chance, dot, k, l, near, p, pc, pk, range, see } from './pen.mjs';
+import { R, T, as, c, chance, dot, l, near, p, pc, pk, range, see } from './pen.mjs';
 
 const n = (v) => Math.round(v * 100) / 100;
 /** The same profile as a smooth curve through its points. */

@@ -1,12 +1,9 @@
 // Lemurs, tarsier, monkeys and apes, each in the pose it is known for and with its own proportions.
-import { as, body, dot, ell, f, far, k, l, locks, near, range, see, tail, tube } from './pen.mjs';
+import { as, body, dot, ell, f, far, k, l, locks, near, patch, range, see, tail, tube } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
 
-/** Patches of another colour that only show on the animal. */
-const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 const twins = (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, [-1, 0, 0, 1, 0, 0]) }))]; };
-const move = (x, y, ...shapes) => shapes.flat(4).map((q) => ({ ...q, segs: transform(q.segs, [1, 0, 0, 1, x, y]) }));
 /** Round eye with a dark rim, an iris and a pupil that catches the light. */
 const eye = (x, y, r, pupil = 0.5, rim = 1.35) => [as('dark', dot(x, y, r * rim, false)), as('eye', dot(x, y, r, false)), as('dark', dot(x, y, r * pupil, false)), as('gleam', dot(x - r * 0.3, y - r * 0.36, r * 0.2, false))];
 /** Cross bands on a tail: x positions with the height of its middle there. */
@@ -115,5 +112,5 @@ export const primates = {
   'orangutan-upright': { at: { height: ['y', 0, 140] }, sym: true, shapes: orangutan(...twins(near(f(locks('14,38 24,41 33,52 39,68 43,84 44,97 41,104 33,103 29,90 24,76 18,64 13,50', 2.4)), 1.2), ...hand(37.6, 98, 24, 'skin2', -1))) },
   // The same animal with outstretched arms, 2.1 m from fingertip to fingertip.
   'ape-armspan': { at: { width: ['x', -105, 105] }, sym: true, shapes: orangutan(...twins(near(f(locks('12,38 26,37 44,35 62,33 80,33 81.4,42 72,50 60,56 46,63 33,67 22,66 14,58', 2.4)), 1.2), shade(...[[30, 44, 28, 58], [42, 42, 39, 56], [54, 41, 50, 52], [66, 40, 62, 48]].map(([a, b, x, y]) => see(k(`${a},${b} ${x},${y}`, 0.7), 0.45))),
-    as('skin2', ...near(f('79,33.4 86,32 92,33.6 92.4,39 86,41.6 79,41'), 0.9), ...near(tail([[83, 33, 1.7], [88, 28.6, 1.5], [91, 27, 1.1]]), 0.8), ...[[34.2, 32.6, 103.6], [36, 35.4, 103.9], [37.8, 38.4, 103.7], [39.4, 41.4, 102.4]].flatMap(([a, b, x]) => near(tail([[91, a, 1.5], [97, (a + b) / 2, 1.45], [x - 0.1, b + 0.4, 1.1]]), 0.7))))) },
+    as('skin2', ...near(f('79,33.4 86,32 92,33.6 92.4,39 86,41.6 79,41'), 0.9), ...near(tail([[83, 33, 1.7], [88, 28.6, 1.5], [91, 27, 1.1]]), 0.8), ...[[34.2, 32.6, 103.6], [36, 35.4, 104], [37.8, 38.4, 103.7], [39.4, 41.4, 102.4]].flatMap(([a, b, x]) => near(tail([[91, a, 1.5], [97, (a + b) / 2, 1.45], [x - 0.1, b + 0.4, 1.1]]), 0.7))))) },
 };

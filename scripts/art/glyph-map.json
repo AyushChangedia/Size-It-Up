@@ -51,7 +51,6 @@
 "nose": ["game-icons","nose-side"],
 "trex-skull": ["game-icons","t-rex-skull"],
 "sperm": ["healthicons","sperm",{"rot":45}],
-"kick-scooter": ["pinhead","kick-scooter"],
 "f1-car": ["game-icons","f1-car"],
 "step-pyramid": ["pinhead","mesoamerican-pyramid"],
 "silo": ["pinhead","silo"],

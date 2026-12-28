@@ -55,7 +55,6 @@ stomach P:stomach
 nose G:nose-side
 trex-skull G:t-rex-skull
 sperm H:sperm {"rot":45}
-kick-scooter P:kick-scooter
 f1-car G:f1-car
 step-pyramid P:mesoamerican-pyramid
 silo P:silo

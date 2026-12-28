@@ -1,9 +1,8 @@
 // Food and things from the kitchen.
-import { as, box, chance, dot, ell, f, k, mirror, near, p, range, see, tail, tube } from './pen.mjs';
+import { as, box, chance, dot, ell, f, k, mirror, near, p, patch, range, see, tail, tube } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
 
-const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 const twins = (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, [-1, 0, 0, 1, 0, 0]) }))]; };
 /** Shrinks an outline of points about x, y. */
 const inner = (pts, x, y, q) => pts.split(' ').map((v) => { const [a, b] = v.split(',').map(parseFloat); return `${(x + (a - x) * q).toFixed(2)},${(y + (b - y) * q).toFixed(2)}${v.endsWith('!') ? '!' : ''}`; }).join(' ');
@@ -43,7 +42,11 @@ export const pantry = {
   'sugar-cube': { at: { width: ['x', 0, 16], edge: ['x', 0, 16] }, shapes: [
     as('top4', p('M0.5 0L4.4 -3.4Q4.7 -3.6 5.2 -3.6H19.4Q20 -3.6 19.8 -3.2L16 0z')), as('side4', p('M16 0L19.7 -3.4Q20 -3.6 20 -3V12.2Q20 12.6 19.7 12.9L16 16z')), box(0, 0, 16, 16, 0.5), as('facet', ...range(60).map((i) => see(box(0.6 + chance(i) * 14.4, 0.6 + chance(i + 70) * 14.4, 0.35 + chance(i + 140) * 0.35, 0.35 + chance(i + 210) * 0.35), 0.8))), as('dent', ...range(26).map((i) => see(box(0.6 + chance(i + 300) * 14.4, 0.6 + chance(i + 370) * 14.4, 0.4, 0.4), 0.35))),
   ] },
-  grape: { at: { length: ['x', 0, 100] }, shapes: [as('stem', ...tail([[97, 31, 2], [110, 28, 1.8], [122, 21, 2.6]])), f('0,31 5,16 20,5 42,0 64,2 84,11 97,23 100,31 97,40 84,51 64,60 42,62 20,57 5,46'), as('dark', see(ell(97.4, 31, 2.2, 3), 0.7))] },
+  // Across: 0–100 is the berry, the stalk comes on top.
+  grape: { at: { length: ['x', 0, 100] }, shapes: [
+    as('stem', ...tail([[98, 41, 3], [106, 40, 2.1], [115, 35, 1.9], [122, 27, 3.4]])), f('0,42 3,23.6 14,9 31,1.4 52,0 72,3.6 88.6,14 97.4,28 100,42 97.4,56 88.6,70 72,80.4 52,84 31,82.6 14,75 3,60.4'),
+    patch('pale', { ...f('16,20 34,8 58,6 80,15 90,30 78,36 60,28 40,27 24,37 14,34'), alpha: 0.16 }), as('stem', f('97.2,33 101,34 103,41 101,49 97.2,51 98.6,42')),
+  ] },
   // Blueberry seen on its crown.
   'blueberry-crown': { sym: true, shapes: [
     dot(0, 0, 60, false), as('crown3', ...near(f(range(10).map((i) => { const a = (i * Math.PI) / 5 - Math.PI / 2; const r = i % 2 ? 13.6 : 26; return `${(r * Math.cos(a)).toFixed(1)},${(r * 0.94 * Math.sin(a) - 9).toFixed(1)}!`; }).join(' ')), 3)), as('dark', dot(0, -9, 11, false)), as('crown3', ...near(dot(0, -9, 4, false), 1.6)),

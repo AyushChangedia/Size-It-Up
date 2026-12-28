@@ -1,11 +1,10 @@
 // Things that fill the picture on their own and therefore need their own detail: leaves with their veins, a cactus,
 // crystals, hail, a mushroom cloud, two proteins, a squirrel and figures that people carved or painted.
-import { as, body, box, c, chance, dot, ell, f, F, far, k, l, near, p, pk, R, range, see, tail, tube, vl } from './pen.mjs';
+import { as, body, box, c, chance, dot, ell, F, f, far, k, l, near, p, patch, pk, R, range, see, tail, tube, vl } from './pen.mjs';
 import { transform } from './path.mjs';
 
 const TURN = Math.PI * 2;
 const xy = (pts) => pts.map(([a, b, corner]) => `${a.toFixed(2)},${b.toFixed(2)}${corner ? '!' : ''}`).join(' ');
-const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 /** Painted lines that never leave the drawing. */
 const inked = (tone, ...lines) => as(tone, ...lines);
 const twins = (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, [-1, 0, 0, 1, 0, 0]) }))]; };

@@ -1,5 +1,5 @@
 // Cats, dogs and other animals with paws, in percent of the shoulder height (shoulder y = 0, ground y = 100), facing right.
-import { as, dot, ell, f, far, k, l, near, rings, stripes, tail, tube } from './pen.mjs';
+import { as, dot, ell, f, far, k, l, near, patch, rings, stripes, tail, tube } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
 
@@ -7,8 +7,6 @@ const SHOULDER = { shoulder: ['y', 0, 100] };
 /** Stretches pieces lengthwise. */
 const long = (s, ...shapes) => shapes.flat(4).map((q) => ({ ...q, segs: transform(q.segs, [s, 0, 0, 1, 0, 0]) }));
 const move = (x, y, ...shapes) => shapes.flat(4).map((q) => ({ ...q, segs: transform(q.segs, [1, 0, 0, 1, x, y]) }));
-/** Patches of another colour that only show on the animal. */
-const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 const ear = (pts) => near(f(pts), 1.3);
 const eye = (x, y, r, tone = 'eye') => [as('dark', dot(x, y, r * 1.5, false)), as(tone, dot(x, y, r, false)), as('dark', dot(x + r * 0.1, y, r * 0.5, false))];
 /** Gaps between the toes of a paw that ends at x. */

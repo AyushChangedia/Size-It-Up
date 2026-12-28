@@ -1,9 +1,8 @@
 // Koala, squid, shells, flatfish, puffin and kakapo.
-import { as, body, chance, dot, ell, f, k, l, near, range, see, tail } from './pen.mjs';
+import { as, body, chance, dot, ell, f, k, l, near, patch, range, see, tail } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
 
-const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 const sides = (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, [1, 0, 0, -1, 0, 0]) }))]; };
 const twins = (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, [-1, 0, 0, 1, 0, 0]) }))]; };
 /** The points of an outline drawn towards a fixed point: lines of growth, layers of a shell. */

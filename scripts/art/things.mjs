@@ -1,9 +1,18 @@
 // Household things, machines, prizes and spacecraft in their true proportions (mostly centimetres).
-import { as, body, c, dot, ell, f, k, l, p, pc, pk, pl, range, tube } from './pen.mjs';
+import { as, body, box, c, dot, ell, f, k, l, near, p, patch, pc, pk, pl, range, tube } from './pen.mjs';
 
 const wheel = (x, y, r, hub = 0.42) => [pk(`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`, r * 0.16), dot(x, y, r, false), dot(x, y, r * hub), dot(x, y, r * hub * 0.55, false)];
 const at = (cx, cy, r, a) => `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
 
+/** A circle of radius r drawn on a ball of radius 115 that points to the right by `lon` and up by `lat` degrees; r = 0 is a point. */
+const onBall = (lon, lat, r, n = r ? 20 : 1) => {
+  const [a, b, c] = [(lon * Math.PI) / 180, (lat * Math.PI) / 180, Math.asin(r / 115)];
+  return range(n).map((i) => {
+    const [u, v] = [Math.sin(c) * Math.cos((i / n) * 2 * Math.PI), Math.sin(c) * Math.sin((i / n) * 2 * Math.PI)];
+    const z = Math.cos(c) * Math.cos(b) - v * Math.sin(b);
+    return `${(115 + 115 * (z * Math.sin(a) + u * Math.cos(a))).toFixed(1)},${(115 - 115 * (Math.cos(c) * Math.sin(b) + v * Math.cos(b))).toFixed(1)}`;
+  }).join(' ');
+};
 /** Transverse flute, millimetres. */
 const flute = (len) => {
   const n = len > 500 ? 14 : 9;
@@ -157,7 +166,21 @@ export const things = {
   pituitary: { shapes: [f('4.4,0! 6.6,0! 6.4,2.8 7.6,4.4 10.6,5.6 12,8.2 11,11 8.2,12.6 4.4,12.6 1.2,11 0,8.2 1.2,5.6 4,4.4 4.8,2.8'), k('7.4,4 8.7,7 7.9,9.8 8.5,13', 0.5), k('2,8.6 2.8,7 4.4,6.4', 0.5)] },
   /** Millimetres: the fruit is measured, the stalk stands above it. */
   /** Centimetres: a ball of 230 with its hatch, windows and bolts. */
-  'landing-ball': { shapes: [dot(115, 115, 115, false), pk('M61 96a46 46 0 1 0 92 0a46 46 0 1 0 -92 0z', 4), ...range(12).map((i) => { const [x, y] = at(107, 96, 53, (i / 12) * 2 * Math.PI).split(',').map(Number); return dot(x, y, 2.2); }), dot(186, 124, 13), dot(186, 124, 7.5, false), dot(52, 172, 13), dot(52, 172, 7.5, false), k('18,146 66,206 140,214 206,172', 3)] },
+  // Vostok's landing module as it came down: a charred ball, the ejection hatch open, a second hatch seen at an angle.
+  'landing-ball': { shapes: [
+    dot(115, 115, 115, false), as('shade', ...[-52, -22, 12, 44].map((y) => k(range(13).map((i) => onBall(-86 + i * 14.3, y, 0)).join(' '), 1))),
+    ...[[-19, 7], [66, -4]].flatMap(([x, y]) => [patch('metal', f(onBall(x, y, 56))), as('dark', k(onBall(x, y, 56), 1, { closed: true })), patch('self', f(onBall(x, y, 50))), ...onBall(x, y, 53, 20).split(' ').map((v) => as('dark', dot(...v.split(',').map(Number), 1.3)))]),
+    patch('liner', f(onBall(-19, 7, 46))), patch('cushion', f(onBall(-22, 6, 43.6))), patch('dark', f(onBall(-20.6, 9, 41))), as('dark', k(onBall(66, -4, 46), 1.4, { closed: true })),
+    patch('metal', f(onBall(-34, -56, 13))), patch('glass', f(onBall(-34, -56, 8.6))), patch('metal', f(onBall(34, 54, 15))), as('dark', k(onBall(34, 54, 9), 1, { closed: true })),
+  ] },
+  // Kick scooter, in centimetres from the grips down to the ground; wheels of 20 cm.
+  'kick-scooter': { at: { height: ['y', 0, 95] }, shapes: [
+    ...[12, 86].flatMap((x) => [as('tyre', dot(x, 85, 10, false)), as('wheel', dot(x, 85, 8, false)), ...range(5).map((i) => dot(...at(x, 85, 4.9, i * 1.2566 + 0.3).split(',').map(Number), 1.5)), as('metal', dot(x, 85, 2.4, false)), as('dark', dot(x, 85, 0.9, false))]),
+    as('metal', pl('M0.6 80.4A12 12 0 0 1 20.6 76.4', 1.1), tube([[12, 85, 1.2], [20, 85.6, 1.3], [27, 86.4, 1.5]])),
+    as('deck', ...near(tube([[60, 87, 2], [68, 83.4, 2.3], [75, 71, 2.4], [81.4, 60, 2]]), 0.5), f('24,84.4! 64,84.4 67.4,85.6 64,89.6 28,89.6 24.6,87.6')), patch('griptape', box(26, 83.4, 36, 1.9)),
+    as('metal', tube([[83.4, 69, 1.7], [84.4, 76, 1.5], [86, 85, 1.3]]), tube([[72.8, 2.4, 1.3], [77.4, 32, 1.3]]), tube([[77, 29, 1.75], [81, 54, 1.75]]), ...near(tube([[80.2, 49, 2.3], [83.6, 70, 2.3]]), 0.4), tube([[64, 2, 1], [72.8, 2.6, 1.2], [82, 2, 1]])),
+    as('dark', box(75.2, 28.4, 4.4, 2.6, 0.8), tube([[79, 29.8, 0.6], [83, 31.4, 0.5]])), as('grip', ...[[59.6, 66.8], [79.2, 86.4]].map(([a, b]) => box(a, 0, b - a, 3.6, 1.7))),
+  ] },
   /** Centimetres: six rods of 30 cm around a ball of 16.5 cm; only the ball is measured. */
   'aerial-ball': { m: ['x', 0.5 - 8.25 / 62.3, 0.5 + 8.25 / 62.3], shapes: [...[45, 135, 225, 315].map((d) => { const a = (d * Math.PI) / 180; return l(`${at(0, 0, 7, a)}! ${at(0, 0, 38.25, a)}!`, 0.9); }), l(`${at(0, 0, 7, -0.25)}! ${at(0, 0, 21, -0.25)}!`, 0.9), l(`${at(0, 0, 7, Math.PI - 0.25)}! ${at(0, 0, 21, Math.PI - 0.25)}!`, 0.9), dot(0, 0, 8.25, false), pk('M-3.6 -2.4H1.2V2.4H-3.6Z', 0.5), k('-8.1,3.4 0,5 8.1,3.4', 0.5)] },
   /** A balloon satellite: thin metal film glued together from long strips. */

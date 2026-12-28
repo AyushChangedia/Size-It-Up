@@ -1,7 +1,7 @@
 // Original silhouettes for Vastly, drawn as smoothed outlines. Animals face right.
 // f = filled outline, F = filled outline with a separating gap behind it (for near limbs / body),
 // k = cut line, c = cut-out shape, l = drawn line.
-import { F, c, dot, ell, f, k, l, p, pc, pl } from './pen.mjs';
+import { as, body, c, dot, ell, F, f, k, l, p, patch, pc, pl } from './pen.mjs';
 
 const spots = (list, r) => list.map(([x, y, q]) => dot(x, y, q || r));
 
@@ -74,7 +74,12 @@ export const drawings = {
       dot(184, 11, 1.5), k('200,16.4 190,15.6 181,16.6', 1),
     ],
   },
-  vertebra: { m: ['y', 0, 1], shapes: [f('50,0 58,3 60,20 57,38 66,44 84,36 97,38 96,48 80,56 68,62 72,74 70,84 78,92 78,108 66,118 50,120 34,118 22,108 22,92 30,84 28,74 32,62 20,56 4,48 3,38 16,36 34,44 43,38 40,20 42,3'), ell(50, 66, 8, 9, true), k('28,97 50,91 72,97', 2.4)] },
+  // Argentinosaurus: a back vertebra from the front, in centimetres. Round body below, arch with its canal, struts, spine on top.
+  vertebra: { at: { height: ['y', 0, 159] }, shapes: [
+    body('0,0 7,0.4 12.6,3.4 13.6,10 11,20 9.6,32 10.4,42 15,49.6 25,50 38,45 50,39.6 58,37 64,39.6 64.6,46.4 60,53 50,57.6 39,63.6 28,70.6 20.4,78 16.6,86 16.4,93 19.6,98.6 26,104 30.6,113 32.4,124 32,135 28.6,146 21.6,154 11.4,158.4 0,159'),
+    as('shade', k('0,100.6 11,102.4 20,108.6 25.6,118 27,128.6 25,140 18.6,149 9.6,153.6 0,154.4 -9.6,153.6 -18.6,149 -25,140 -27,128.6 -25.6,118 -20,108.6 -11,102.4', 1.4, { closed: true })), ...[[20, 0.16], [14.6, 0.2], [9, 0.24]].map(([q, a]) => patch('shade', { ...ell(0, 128, q, q * 1.04), alpha: a })), as('dark', ell(0, 87.4, 5.4, 6.4)),
+    ...[-1, 1].flatMap((d) => [as('shade', k(`${d * 4},12 ${d * 4.6},34 ${d * 7},56 ${d * 13},72`, 1.5)), as('shade', k(`${d * 57},45.6 ${d * 40},53 ${d * 24},60 ${d * 13},72`, 1.5)), as('shade', k(`${d * 40},60 ${d * 27},69 ${d * 17},78 ${d * 12},90`, 1.3)), patch('self', ell(d * 12, 77, 5, 3.6))]),
+  ] },
   'long-neck': {
     shapes: [
       f('0,34 30,25 80,17 140,11 200,7 248,5 262,1 277,0 291,4 300,10 297,14 283,15.4 268,15 256,15 200,21 140,30 80,42 30,58 0,68!'),

@@ -1,6 +1,6 @@
 // More original drawings: people, more animals, landmarks and spacecraft.
 // Buildings are entered in real metres (half-width, height), so their proportions are true.
-import { F, R, T, arch, body, c, dome, dot, f, hl, k, mirror, p, pc, pk, pl, vl } from './pen.mjs';
+import { F, R, T, arch, body, dome, dot, f, hl, k, mirror, p, pc, pk, pl, vl } from './pen.mjs';
 
 const y = { sym: true };
 

@@ -1,12 +1,10 @@
 // Gates, statues and towers in metres, seen straight on; and an ear, a tooth, a thundercloud, a dinosaur and some instruments.
-import { as, box, chance, dot, ell, f, far, k, l, line, mirror, near, p, pc, pk, pl, range, see } from './pen.mjs';
+import { as, box, chance, dot, ell, f, far, k, l, line, mirror, near, p, patch, pc, pk, pl, range, see } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
 
 /** Narrow pointed window: middle x, foot y, width, height. */
 const lancet = (x, y, w, h) => p(`M${x - w / 2} ${y}V${y - h + w}Q${x - w / 2} ${y - h + w * 0.3} ${x} ${y - h}Q${x + w / 2} ${y - h + w * 0.3} ${x + w / 2} ${y - h + w}V${y}z`);
-
-const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 const twins = (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, [-1, 0, 0, 1, 0, 0]) }))]; };
 const body = (half) => f(mirror(half));
 /** Rectangle about the middle line: half width, from y to y. */

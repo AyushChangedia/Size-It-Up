@@ -4,8 +4,6 @@ import { F, c, dot, ell, f, k, l, p, range } from './pen.mjs';
 
 const x = (a, b) => ['x', a, b];
 const y = (a, b) => ['y', a, b];
-/** A bird's leg: hip, heel and toes. */
-const leg = (a, b, foot, w, toe = 14) => [l(`${a}! ${b}! ${foot}!`, w), l(`${foot}! ${foot.split(',').map((v, i) => +v + (i ? 0 : toe)).join(',')}!`, w * 0.9)];
 /** Bare leg of a big flightless bird: drumstick, shank and toes. */
 const strider = (hx, hy, ax, ay, fx, fy, t = 1) => [
   f(`${hx - 13 * t},${hy} ${hx + 13 * t},${hy - 3} ${hx + 11 * t},${hy + 16} ${ax + 5 * t},${ay - 12} ${ax + 3.4 * t},${ay} ${ax - 3.4 * t},${ay} ${ax - 5 * t},${ay - 14} ${hx - 12 * t},${hy + 18}`),

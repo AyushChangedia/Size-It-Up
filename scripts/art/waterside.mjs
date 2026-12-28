@@ -1,16 +1,12 @@
 // Frogs and toads, sea turtles, sawfish, elephant seal and oarfish.
-import { as, chance, dot, ell, f, k, l, limb, near, range, see, tail } from './pen.mjs';
+import { as, chance, dot, ell, f, k, l, limb, near, patch, range, see, tail } from './pen.mjs';
 import { transform } from './path.mjs';
 import { shade } from './upright.mjs';
 
-/** Patches of another colour that only show on the animal. */
-const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 /** Seen from above: everything once more on the other side of the middle line y = 0. */
 const sides = (...shapes) => { const all = shapes.flat(4); return [...all, ...all.map((q) => ({ ...q, segs: transform(q.segs, [1, 0, 0, -1, 0, 0]) }))]; };
 /** Closed outline from its upper half, given from left to right. */
 const both = (half) => { const q = half.split(' '); return [...q, ...[...q].reverse().filter((v) => !/,-?0!?$/.test(v)).map((v) => v.replace(/,-/, ','))].join(' '); };
-/** Moves the points of an outline away from the middle line by a factor. */
-const wide = (pts, w) => pts.split(' ').map((v) => { const [x, y] = v.split(','); return `${x},${(parseFloat(y) * w).toFixed(2)}${y.endsWith('!') ? '!' : ''}`; }).join(' ');
 
 /** Frog from above in percent of its length from rump (0) to snout (100), legs folded beside it.
  * w = width of the trunk, head = width of the head, thin = thickness of the legs, pad = size of the discs on fingers and toes. */

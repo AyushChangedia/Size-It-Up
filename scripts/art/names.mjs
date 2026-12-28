@@ -15,7 +15,6 @@ export const names = {
   weasel: 'far 1 2',
   badger: 'far 1 2',
   gibbon: 'trunk 0',
-  'tasmanian-devil': 'far 1 2, white 8',
   sloth: 'trunk 0 1 6, black 4 5',
   aardvark: 'far 1 2',
   mole: 'paw 0 2 3 5',

@@ -23,6 +23,8 @@ export const ell = (x, y, rx, ry, cut) => p(`M${x - rx} ${y}a${rx} ${ry} 0 1 0 $
 export const dot = (x, y, r, cut = true) => ell(x, y, r, r, cut);
 /** Names shapes, so that they get a colour and material of their own (TONES in src/art/look.ts): as('glass', …). Grooves stay grooves. */
 export const as = (tone, ...shapes) => shapes.flat(3).map((s) => (s.groove ? s : { ...s, tone }));
+/** The same, painted only where the drawing already is: markings on a coat, light on a surface. */
+export const patch = (tone, ...shapes) => as(tone, ...shapes.flat(3).map((q) => ({ ...q, kind: 'c' })));
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 
 /** Mirror a right-hand half outline ("x,y" from the centre line, top to bottom). */
