@@ -92,6 +92,17 @@ describe('the drawings', () => {
     expect(names.length).toBeGreaterThan(900);
   });
 
+  it('are never too thin to be seen on a phone, not even a thread', () => {
+    const thin = data.objects.flatMap((o) => {
+      const { w, h, s } = resolveArt(o.art, o.id);
+      const long = Math.max(w, h);
+      const strokes = s.map((one) => (one[0] === 's' ? (one[2] as number) : 0));
+      const solid = s.some((one) => one[0] !== 's' && one[0] !== 'k') ? Math.min(w, h) : Math.max(0, ...strokes);
+      return solid < long * 0.0049 ? [`${o.id}: ${((solid / long) * 100).toFixed(2)}%`] : [];
+    });
+    expect(thin).toEqual([]);
+  });
+
   it('come out the same every time', () => {
     // Craters, stars and leaves are scattered at random, but from the name of the object.
     for (const id of ['the-moon', 'milky-way', 'mount-everest', 'coronavirus', 'english-oak']) {

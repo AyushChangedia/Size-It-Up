@@ -160,6 +160,8 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { plain: 
   let balls: CanvasRenderingContext2D | undefined;
   const zones: { path: Path2D; color: string }[] = [];
   const code = (part: number) => `rgb(${part * 20},${(part * 97) % 251},0)`;
+  // A picture made of nothing but lines, a hair or a thread, keeps lines that can be seen when it is small.
+  const thinnest = art.s.every((s) => s[0] === 's') ? 1.7 / k : 0;
 
   for (const s of art.s) {
     const tone = toneOf(s);
@@ -197,7 +199,7 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { plain: 
       }
       case 's':
         paint.globalAlpha = s[3] ?? 1;
-        paint.lineWidth = map.lineWidth = s[2];
+        paint.lineWidth = map.lineWidth = Math.max(s[2], thinnest);
         paint.stroke(path!);
         map.stroke(path!);
         if (cuts && (s[3] ?? 1) > 0.5) { cuts.strokeStyle = '#000'; cuts.lineWidth = s[2]; cuts.stroke(path!); }

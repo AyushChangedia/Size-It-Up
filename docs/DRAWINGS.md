@@ -43,6 +43,9 @@ Silhouettes are written in `scripts/art/*.mjs` and collected into `src/art/glyph
 - Later shapes lie on top of earlier ones.
 - `at` names the measured stretches in the units of the drawing: axis, start, end. A stretch has to begin and end exactly
   where the drawing does. A stretch called `height`, `length`, `width` or `diameter` is used without being asked for.
+- What is measured along a curve, such as a tusk or a claw, gets the points of that curve:
+  `at: { length: ['along', [[0, 0], [30, 12], [48, 40]]] }`. The ruler then bends with it. List the points so that the
+  outside of the curve is on their left.
 - `sym: true` marks a drawing that is the same from the left and from the right.
 
 The most useful tools of `scripts/art/pen.mjs`. Points are written `"x,y x,y!"`; `!` makes a corner, the others are
@@ -61,14 +64,16 @@ passed in a smooth curve:
 | `tail(…)`, `limb(…)` | the same with one round end, with two |
 | `box`, `ell`, `dot`, `line`, `cut` | simple shapes |
 | `stripes`, `rings` | bands on a coat and around a leg, only where the animal is |
-| `locks(points, out)`, `curls(points, r)` | an outline that runs out into hair, or into small bulges of fleece |
+| `locks(points, out)`, `curls(points, r)` | an outline that runs out into hair, or into small bulges of fleece. `locks(points, out, true)` lets the hair hang |
+| `soft('shade', x, y, rx, ry, 0.4)` | a stain without a border: light, shade or colour on everything drawn there so far |
+| `brush('white', [[x, y, radius], …], 0.6)` | the same as a stroke of a brush. Wide strokes keep the file small |
 | `chance(i)` | stands in for chance: always the same number from 0 to 1 for the same `i` |
 | `mirror(half)`, `body(half)` | the left half from the right one |
 | `T`, `R`, `arch`, `dome`, `hl`, `vl` | parts of buildings, in metres from the ground up |
 | `p`, `pc`, `pk`, `pl` | fill, hole, groove and line from ordinary SVG path data |
 | `as('glass', …)` | gives pieces a name |
 | `patch('white', …)` | the same for markings: painted only where the drawing already is |
-| `see(shape, 0.5)` | makes a piece see-through |
+| `see(shape, 0.5)` | makes a piece see-through: the wings of a bee, the shell of a water flea |
 
 Then collect the drawings. Some come from icon sets, so these are needed once:
 
@@ -83,6 +88,33 @@ node scripts/art/extract-glyphs.mjs
 A new file in `scripts/art/` has to be added to the list in `extract-glyphs.mjs`. To take over an icon, add a line to
 `scripts/art/make-map.mjs`, run it, and then `extract-glyphs.mjs`. Check the licence of the set and name it in
 [CREDITS.md](../CREDITS.md).
+
+### Animals on a body plan
+
+Most animals are not drawn from nothing. A body plan knows where joints, folds and shadows are, and takes the proportions of
+the species:
+
+| Plan | File | For | In percent of |
+| --- | --- | --- | --- |
+| `hoofed`, `beast` | `hoofed.mjs` | horses, cattle, deer, antelopes, camels, pigs | shoulder height |
+| `pawed` with `CAT`, `DOG`, `BEAR` | `pawed.mjs` | cats, wild dogs, bears; stout animals in `stout.mjs`, monkeys (`gait: 'ape'`) in `climbers.mjs` | shoulder height |
+| `trunked` | `trunked.mjs` | elephants and mammoths | shoulder height |
+| `crouch`, `spiny` | `crouched.mjs` | mice, squirrels, rabbits, hedgehogs | head and body |
+| `biped`, `skull`, `teeth` | `saurians.mjs` | dinosaurs on two legs; those on four in `titans.mjs` | length |
+| `fly`, `wasp`, `griffin`, `jointed` | `flies.mjs` | flies, bees, wasps, dragonflies; any insect's leg | body, or wingspan |
+
+```js
+fox: pawed({ ...DOG, L: 112, D: 45, head: ['fox', 43, 12, 124, -103], legs: [0.88, 0.8, 27], tailed: (E) => […] }),
+```
+
+This says how long the trunk is from rump to chest (`L`) and how deep the chest (`D`), which face the animal has, how
+long that face is, how far it tilts and where it sits, how strong thigh and shank are and how high the heel stands. The
+comments at the top of each file explain the rest.
+
+What sets a species apart goes into the functions `behind`, `over`, `onto` and `front`: a mane, stripes, a tail. They
+get the finished frame `E` with the places of all joints; `coat(E)` turns "so far along, so far down" into a point on
+the trunk. `tufts` draws strokes of fur, `shingles` and `fringe` hair with an edge of tips, and `marks(tone, shapes)`
+puts hundreds of spots into a single shape, which keeps the file small.
 
 ### Names for pieces
 
@@ -106,8 +138,8 @@ only once; the game refuses to start otherwise. The function gets the values fro
 `w` and `h` are the box, `m` is the usual measured stretch and `ms` are the named ones, as fractions of the box. The shapes
 are described in `src/art/types.ts`. For vehicles and machines, `measured(length, height)` in `src/art/pen.ts` is a pen that
 works in real metres, with y running up from the ground. Anything random has to come from `seeded(id)`, so that an object
-looks the same every time. Two things only recipes use: the tone `self` paints a patch or a line in the drawing's own
-material, and `true` at the end of a `g` shape turns the soft glow behind everything into a soft stain on top.
+looks the same every time. The tone `self` paints a patch or a line in the drawing's own material. A `g` shape is a soft glow
+behind everything; with `true` at its end it is a soft stain on top.
 
 Recipes with a `style` draw many objects of one kind, each with its own proportions and markings:
 
@@ -142,7 +174,7 @@ fur #d5812c; belly cream; stripes black 0.03; eye: plain #0d0b0a; bottom 12 fur 
 | `flat`, `round`, `thick 0.1` | How far it bulges |
 | `turned y`, `turned x` | Round like a bottle (upright axis) or a pencil (lying). Handles are left out of it |
 | `run x`, `run y`, `run along` | Direction of fibres |
-| `seam 5`, `open` | Gaps up to 5% of the size close to a dark seam, or none does. Wire, lattice and strings need `open` |
+| `seam 5`, `open` | Gaps up to 5% of the size close to a dark seam (2% if nothing is said), or none does. Thin legs, spines and hair need `seam 0.3`; wire, lattice and strings need `open` |
 | `balls`, `globe` | Every disc is a ball of its own; a world seen from space |
 | `soft`, `hard`, `plain-regions` | Whether regions fade into each other; no regions at all |
 
