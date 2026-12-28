@@ -5,6 +5,7 @@ export default defineConfig({
   // Relative URLs: the build works from any folder or sub-path.
   base: './',
   plugins: [react()],
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
+  // The largest file is the collection itself, about 220 kB when compressed.
+  build: { target: 'es2022', chunkSizeWarningLimit: 1600 },
   test: { include: ['tests/unit/**/*.test.ts'], environment: 'node' },
 });

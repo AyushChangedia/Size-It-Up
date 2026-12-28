@@ -4,6 +4,7 @@
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
@@ -36,7 +37,8 @@ const SCREENS = {
   desktop: { viewport: { width: 1366, height: 768 } },
   phone: { viewport: { width: 390, height: 720 }, hasTouch: true, isMobile: true },
 };
-const queue = tests.filter((t) => !only || t.name.includes(only)).flatMap((t) => (t.on ?? ['desktop']).map((screen) => ({ ...t, screen })));
+// Those with real animations take longest, so they go first.
+const queue = tests.filter((t) => !only || t.name.includes(only)).flatMap((t) => (t.on ?? ['desktop']).map((screen) => ({ ...t, screen }))).sort((a, b) => Number(!!b.motion) - Number(!!a.motion));
 const failed = [];
 let count = 0;
 
@@ -63,7 +65,8 @@ async function work() {
     await context.close();
   }
 }
-await Promise.all(Array.from({ length: 4 }, work));
+// The tests mostly wait for animations, so more of them than processors can run side by side.
+await Promise.all(Array.from({ length: Math.max(3, 2 * availableParallelism()) }, work));
 await browser.close();
 await new Promise((done) => server.httpServer.close(done));
 console.log(failed.length ? `\n${failed.length} of ${count} failed: ${failed.join(', ')}` : `\nAll ${count} passed`);

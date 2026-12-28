@@ -7,7 +7,8 @@ const LINKS: [string, string, string][] = [
   ['Font Awesome Free', 'https://fontawesome.com', 'some silhouettes, CC BY 4.0'],
   ['Material Design Icons', 'https://pictogrammers.com', 'some silhouettes, Apache 2.0'],
   ['Health Icons', 'https://healthicons.org', 'some silhouettes, MIT'],
-  ['Temaki and Pinhead', 'https://github.com/rapideditor/temaki', 'some silhouettes, CC0'],
+  ['Pinhead', 'https://pinhead.ink', 'some silhouettes, CC0'],
+  ['Temaki', 'https://github.com/rapideditor/temaki', 'some silhouettes, CC0'],
   ['Natural Earth', 'https://www.naturalearthdata.com', 'outlines of countries, islands and lakes, public domain'],
   ['Mona Sans', 'https://github.com/github/mona-sans', 'typeface by GitHub, SIL Open Font License'],
 ];
@@ -24,7 +25,7 @@ export function Credits({ data, onClose }: { data?: Dataset; onClose: () => void
       <h3>Maps</h3>
       <p>Outlines are simplified. Some borders are disputed. India is shown with the borders it claims, everything else follows the map source, and the game takes no position.</p>
       <h3>Measurements</h3>
-      <p>{counts.total.toLocaleString('en-US')} objects carry a size, what was measured, and a source. Living things and natural features vary, so their sizes are typical or record values and marked “about”. Things without a size of their own appear only as trick questions.</p>
+      <p>{counts.total.toLocaleString('en-US')} objects carry a size, what was measured, and a source. The figures were compiled and reviewed for this game; the source says where one can be checked. Living things and natural features vary, so their sizes are typical or record values and marked “about”. Things without a size of their own appear only as trick questions.</p>
       <details>
         <summary>All {sources.length || ''} sources</summary>
         <ul className="source-list">

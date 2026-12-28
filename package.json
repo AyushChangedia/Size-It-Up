@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "npm run data && vitest run",
     "test:e2e": "node tests/e2e/run.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "drawings": "npm run data && node scripts/art/sheet.mjs"
   },
   "engines": {
     "node": ">=20.19"

@@ -117,6 +117,7 @@
 {"id":"kew","title":"Plants of the World Online","publisher":"Royal Botanic Gardens, Kew","url":"https://powo.science.kew.org/"},
 {"id":"wmo","title":"Weather and climate extremes archive","publisher":"World Meteorological Organization","url":"https://wmo.asu.edu/"},
 {"id":"alvarez","title":"A cartography of the van der Waals territories (2013)","publisher":"S. Alvarez, Dalton Transactions","url":"https://doi.org/10.1039/c3dt50599e"},
+{"id":"noblegas","title":"Van der Waals radii of noble gases (2014)","publisher":"J. Vogt and S. Alvarez, Inorganic Chemistry","url":"https://doi.org/10.1021/ic501364h"},
 {"id":"angeli","title":"Table of nuclear ground-state charge radii (2013)","publisher":"Angeli & Marinova, ADNDT","url":"https://doi.org/10.1016/j.adt.2011.12.006"},
 {"id":"codata","title":"Fundamental physical constants","publisher":"NIST CODATA","url":"https://physics.nist.gov/cuu/Constants/"},
 {"id":"crc","title":"Bond lengths and molecular data","publisher":"NIST CCCBDB","url":"https://cccbdb.nist.gov/"},
