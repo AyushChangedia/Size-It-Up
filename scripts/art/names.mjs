@@ -19,8 +19,6 @@ export const names = {
   narwhal: 'tusk 1, spots 5-15, far 3',
   dolphin: 'far 2',
   'sea-lion-stretched': 'far 2',
-  crocodile: 'far 0 1',
-  monitor: 'far 0 1',
   'chameleon-straight': 'trunk 5',
   tortoise: 'scute 0-5 7 8 10 11, shellrim 9',
   'turtle-shell': 'scute 1-7',

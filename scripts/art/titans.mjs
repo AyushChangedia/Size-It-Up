@@ -98,6 +98,8 @@ export const titans = {
   // ───────── long-necked giants ─────────
   diplodocus: giant({ hx: 55, sx: 71.5, H: 16.8, S: 14.2, D: 9.2, neck: [22, 24, -4, 0.3, 0.26], head: ['diplo', 2.7, 12, 0.05], tail: [0.66, 2, 0.5], over: spines(0.62) }),
   brontosaurus: giant({ hx: 50, sx: 70, H: 21, S: 18.2, D: 13.6, neck: [26, 26, -4, 0.36, 0.34], head: ['diplo', 3, 12, 0.05], tail: [0.64, 1.9, 0.48], legs: [1.06, 1.06] }),
+  // Mamenchisaurus: almost half of the animal is neck, held low and stiff.
+  mamenchisaurus: { ...giant({ hx: 37, sx: 51, H: 14, S: 14.8, D: 9.4, neck: [19.6, 15, 6, 0.3, 0.3], head: ['cama', 2.1, 10, 0.05], tail: [0.62, 1.6, 0.46] }), at: { length: ['x', 0, 100], neck: ['x', 52, 98.4] } },
   supersaurus: giant({ hx: 42, sx: 55.5, H: 16, S: 14, D: 9.6, neck: [25, 22, -2, 0.31, 0.26], head: ['diplo', 2.3, 10, 0.05], tail: [0.64, 1.9, 0.48], over: spines(0.5) }),
   argentinosaurus: giant({ hx: 45, sx: 66, H: 19.6, S: 21, D: 14, neck: [34, 40, 0, 0.33, 0.32], head: ['titano', 2.5, 14, 0.05], tail: [0.62, 1.25, 0.4], legs: [1.02, 1], arch: 0.06 }),
   patagotitan: giant({ hx: 46, sx: 65, H: 18.6, S: 19.8, D: 12.6, neck: [35, 42, 0, 0.31, 0.3], head: ['titano', 2.5, 14, 0.05], tail: [0.6, 1.3, 0.42], arch: 0.06 }),
