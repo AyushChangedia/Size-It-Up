@@ -38,6 +38,10 @@ import { deep } from './deep.mjs';
 import { insects } from './insects.mjs';
 import { bugs } from './bugs.mjs';
 import { armour } from './armour.mjs';
+import { slippery } from './slippery.mjs';
+import { saurians } from './saurians.mjs';
+import { titans } from './titans.mjs';
+import { pterosaurs } from './pterosaurs.mjs';
 import { shores } from './shores.mjs';
 import { pantry } from './pantry.mjs';
 import { closeups } from './closeups.mjs';
@@ -179,7 +183,7 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals, winged, music, goods, sights, growth, beasts, hunters, hounds, hides, deep, insects, bugs, armour, shores, pantry, worthies, primates, furry, waterside, skyscrapers, closeups].flatMap(Object.entries)) {
+for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals, winged, music, goods, sights, growth, beasts, hunters, hounds, hides, deep, insects, bugs, armour, slippery, saurians, titans, pterosaurs, shores, pantry, worthies, primates, furry, waterside, skyscrapers, closeups].flatMap(Object.entries)) {
   const g = normalise(dr.shapes.flat(4), dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;
@@ -199,6 +203,7 @@ for (const [id, text] of Object.entries(names)) {
   try { out[id] = namePieces(out[id], text); } catch (e) { problems.push(`${id}: ${e.message}`); }
 }
 const file = path.join(here, '../../src/art/glyphs.json');
+const broken = Object.keys(out).filter((name) => /NaN|undefined|Infinity/.test(JSON.stringify(out[name]))); if (broken.length) throw new Error(`Broken paths in ${broken.join(', ')}`);
 fs.writeFileSync(file, `{\n${Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n')}\n}\n`);
 console.log(`${Object.keys(out).length} glyphs, ${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
 if (problems.length) console.log('Problems:\n' + problems.join('\n'));
