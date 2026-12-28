@@ -2,14 +2,14 @@
 
 ## Drawings
 
-Nearly everything on the board was drawn for this game: 909 of the 969 silhouettes in `scripts/art/*.mjs`, and all the
+Nearly everything on the board was drawn for this game: 877 of the 936 silhouettes in `scripts/art/*.mjs`, and all the
 towers, bridges, planets, galaxies, molecules, ships, aircraft, cars and many more that the code in `src/art/builders/`
-draws. The other 60 silhouettes come from open icon collections. They were trimmed, sometimes turned or cut down to one
+draws. The other 59 silhouettes come from open icon collections. They were trimmed, sometimes turned or cut down to one
 part, measured for this game and given colours and materials.
 
 | Collection | Licence | Silhouettes |
 | --- | --- | ---: |
-| [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 33 |
+| [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 32 |
 | [Pinhead](https://pinhead.ink) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 21 |
 | [Health Icons](https://healthicons.org) | [MIT](https://github.com/resolvetosavelives/healthicons/blob/main/LICENSE) | 3 |
 | [Font Awesome Free](https://fontawesome.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2 |

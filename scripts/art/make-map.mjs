@@ -10,7 +10,6 @@ kangaroo G:kangaroo
 spider3 H:animal-spider
 tick H:animal-tick {"rot":90}
 starfish G:sea-star
-seagull G:seagull
 seahorse G:seahorse
 sloth G:sloth
 snail G:snail

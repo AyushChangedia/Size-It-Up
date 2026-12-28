@@ -11,7 +11,7 @@ export const spans = {
   goat: { shoulder: up(0.35) }, 'hot-dog': { bun: x(0.0427, 0.9573) }, kangaroo: { hb: x(0.24, 1), standing: y(0, 1) }, kidneys: { length: y(0, 0.81) },
   llama: { shoulder: up(0.37) }, lobster: { body: x(0, 0.63) }, mantis: { body: x(0, 1) }, millipede: { body: x(0, 0.95) },
   moose: { shoulder: up(0.22) }, narwhal: { body: x(0, 0.714) }, nose: { length: y(0, 0.76) }, paraceratherium: { shoulder: up(0.29) },
-  'patch-cable': { thickness: y(0.2436, 0.7564) }, peacock: { total: x(0, 1) }, quetzalcoatlus: { wingspan: x(0, 1) }, rhino: { shoulder: up(0.05) },
+  'patch-cable': { thickness: y(0.2436, 0.7564) }, quetzalcoatlus: { wingspan: x(0, 1) }, rhino: { shoulder: up(0.05) },
   sloth: { hb: x(0.07, 1) }, snail: { shell: x(0.04, 0.74) }, spider3: { legspan: x(0, 1), body: y(0.25, 0.88) },
   spinosaurus: { sail: y(0, 0.5) }, 'statue-of-liberty': { figure: y(0, 0.54), total: y(0, 1) }, 'stick-insect': { total: x(0, 1) }, stingray: { disc: x(0, 1) },
   tapir: { hb: x(0, 0.97) }, teacup: { height: y(0, 1) }, 'thin-vessel': { inner: y(0.1277, 0.8723) }, tick: { body: x(0, 0.86) }, tortoise: { shell: x(0, 0.76) },
