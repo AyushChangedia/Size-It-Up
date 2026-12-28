@@ -55,6 +55,8 @@ export const TONES: Record<string, string> = {
   strand2: '#4a86c8', pore: 'cell #e8dcc8', corona: 'cell #d8a25e', subunit: 'cell #5f8fc4', wall: 'cell #e0a898', redcell: 'cell #c3352f', deepwater: 'water #123c66', jet: 'cloud #e9eef0', stormcloud: 'cloud #5d666e',
   bond: 'plastic #9aa0a6', proton: 'atom #d5463c', neutron: 'atom #6f8fc4', 'light-chain': '#e0a040', strand: '#d8743a', spike: '#c8453c', nucleoid: '#e9dfa8',
   nucleus: 'cell #6a4a9a', nucleolus: 'cell #3f2a66', vacuole: 'cell #a9cfe0', cytoplasm: 'cell #cfe0a8', chloroplast: 'cell #4f8a34', organelle: 'cell #d8743a', fat: 'cell #efcf6a', dots: 'cell #3f7a2c', daughter: 'cell #5a9a3c',
+  up: 'atom #e8684a', down: 'atom #4f86d8', force: 'plastic #e8d27a', sodium: 'atom #9a66d8', chlorine: 'atom #4bc04b', edge: 'plastic #7d858c',
+  tails: 'plastic #e2c46a', plate: 'shell #eee9dc', veil: 'cell #a9c0e6', whip: 'cell #9fb4d8', eyespot: 'cell #d8402c', spark: 'lamp #7fd8ff', 'disc-stack': 'cell #2f6b28', fibre: 'hair #b9a67c', 'cell-plug': 'cell #8a6a48', embryo: 'cell #7a4a26',
   // space
   'red-spot': '#b0503a', halo: '#efe0c8', ring: 'sand #cdb893', ring2: 'sand #a99470', crack: '#7a4a36', ray: '#dcdad4', 'nucleus-ice': 'rock #cfd6da',
   'star-white': 'lamp #f4f1ea', 'star-blue': 'lamp #a9c6ff', 'star-gold': 'lamp #ffd98a', 'star-pink': 'lamp #ffb3b8', lane: 'mist #3a2418', shell: 'mist #e0704a', inner: 'mist #7fd0c8', disc: 'mist #d9d3ff', node: 'lamp #ffd98a',

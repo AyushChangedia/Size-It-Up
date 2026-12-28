@@ -129,7 +129,7 @@ export const marvels = {
   // One full turn: 3.4 nm long and 2 nm wide, ten and a half steps
   dna: (() => {
     const y = (t, d) => 10 + 8.6 * Math.cos(6.2832 * t + d); const at = (d) => range(41).map((i) => { const t = i / 40; return `${n(1.4 + t * 31.2)},${n(y(t, d))}`; }).join(' ');
-    return { m: ['x', 0, 1], shapes: [...range(10).flatMap((i) => { const t = (i + 0.6) / 10.5; const x = 1.4 + t * 31.2; const [a, b] = [y(t, 0), y(t, 2.4)]; const c = (a + b) / 2; return [as(['#d8453a', '#3f9f5a', '#e2b43a', '#4a86d8'][i % 4], line(x, a, x, c, 1.1)), as(['#3f9f5a', '#d8453a', '#4a86d8', '#e2b43a'][i % 4], line(x, b, x, c, 1.1))]; }), as('strand2', l(at(2.4), 2.8)), l(at(0), 2.8)] };
+    return { m: ['x', 0, 1], ms: { width: ['y', 0, 1] }, shapes: [...range(10).flatMap((i) => { const t = (i + 0.6) / 10.5; const x = 1.4 + t * 31.2; const [a, b] = [y(t, 0), y(t, 2.4)]; const c = (a + b) / 2; return [as(['#d8453a', '#3f9f5a', '#e2b43a', '#4a86d8'][i % 4], line(x, a, x, c, 1.1)), as(['#3f9f5a', '#d8453a', '#4a86d8', '#e2b43a'][i % 4], line(x, b, x, c, 1.1))]; }), as('strand2', l(at(2.4), 2.8)), l(at(0), 2.8)] };
   })(),
   'test-tube': {
     m: ['y', 0, 1],

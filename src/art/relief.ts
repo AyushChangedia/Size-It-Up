@@ -323,7 +323,7 @@ interface Form {
   v: Float32Array;
 }
 
-/** Inflates the outline on a coarse grid. The height solves ∇²h = −1 with h = 0 at the edge; its root makes a disc a perfect ball and a bar a tube. */
+/** Inflates the outline, see-through parts included, on a coarse grid. The height solves ∇²h = −1 with h = 0 at the edge; its root makes a disc a perfect ball and a bar a tube. */
 function inflate(mask: Float32Array, W: number, H: number, cells: number): Form {
   const f = Math.max(1, Math.max(W, H) / cells);
   const w = Math.ceil(W / f) + 3;
@@ -333,7 +333,7 @@ function inflate(mask: Float32Array, W: number, H: number, cells: number): Form 
   const area = new Float32Array(n);
   for (let y = 0; y < H; y++) {
     const row = (Math.floor(y / f) + 1) * w + 1;
-    for (let x = 0; x < W; x++) { const i = row + Math.floor(x / f); sum[i] += mask[y * W + x]; area[i]++; }
+    for (let x = 0; x < W; x++) { const i = row + Math.floor(x / f); sum[i] += Math.min(1, mask[y * W + x] * 4); area[i]++; }
   }
   const inside = new Uint8Array(n);
   for (let i = 0; i < n; i++) if (area[i] && sum[i] / area[i] > 0.45) inside[i] = 1;

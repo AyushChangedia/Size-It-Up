@@ -77,13 +77,13 @@ export const virus = ({ style = 'icosahedral', a = 0.3, spikes = 18, thick = 0.0
 };
 
 /** Bacteria and archaea: rod | coccus | spiral | vibrio | filament | square | cluster. */
-export const bacteria = ({ style = 'rod', a = 0.35, flagella = 0 }: P, id: string): Art => {
+export const bacteria = ({ style = 'rod', a = 0.35, flagella = 0, turns, thick = 0.25 }: P, id: string): Art => {
   const r = seeded(id);
   const W = 1000;
   const H = Math.max(30, a * W);
   const s: Shape[] = [];
   if (style === 'coccus') { s.push(['p', circle(500, 500, 500)], ['k', circle(500, 500, 430), 14], inlay(smooth([[330, 420], [520, 340], [680, 460], [620, 640], [420, 660]]), 'nucleoid', 0.6)); return { w: 1000, h: 1000, s, m: ['x', 0, 1] }; }
-  if (style === 'spiral') { s.push(['s', smooth(range(41).map((i): Pt => [H * 0.13 + ((W - H * 0.26) * i) / 40, H / 2 + H * 0.36 * Math.sin((i / 40) * Math.PI * 2 * Math.max(2, Math.round(W / H / 1.6)))]), false), H * 0.25]); return { w: W, h: H, s, m: ['x', 0, 1] }; }
+  if (style === 'spiral') { const c = turns ?? Math.max(2, Math.round(W / H / 1.6)); const q = H * thick; const n = Math.max(40, c * 12); s.push(['s', smooth(range(n + 1).map((i): Pt => [q / 2 + ((W - q) * i) / n, H / 2 + ((H - q) / 2) * 0.96 * Math.sin((i / n) * Math.PI * 2 * c)]), false), q]); return { w: W, h: H, s, m: ['x', 0, 1] }; }
   if (style === 'vibrio') { s.push(['s', `M${H * 0.23} ${H * 0.77}Q${W * 0.45} ${-H * 0.2} ${W - H * 0.23} ${H * 0.62}`, H * 0.46]); return { w: W, h: H, s, m: ['x', 0, 1] }; }
   if (style === 'filament') { const c = Math.max(5, Math.min(40, Math.round(W / (H * 1.1)))); range(c).forEach((i) => s.push(['p', rect((i * W) / c + 1.5, 0, W / c - 3, H, H * 0.3)])); return { w: W, h: H, s, m: ['x', 0, 1] }; }
   if (style === 'square') { s.push(['p', rect(0, 0, W, W, 30)], ...range(16).map((i): Shape => ['c', circle(150 + (i % 4) * 230 + r() * 40, 150 + Math.floor(i / 4) * 230 + r() * 40, 34 + r() * 26), 0.7, 'nucleoid'])); return { w: W, h: W, s, m: ['x', 0, 1] }; }
@@ -149,9 +149,15 @@ export const cell = ({ style = 'round', a = 1 }: P, id: string): Art => {
 };
 
 /** One wavelength of light, radio or sound. */
-export const wave = ({ a = 0.42 }: P): Art => {
+export const wave = ({ a = 0.42, style = 'light' }: P): Art => {
   const W = 1000;
   const H = a * W;
+  if (style === 'sound') {
+    // Sound is air that crowds together and thins out again: one wave reaches from crowd to crowd.
+    const xs = range(49).map((i) => { const t = i / 48; return W * (t + 0.118 * Math.sin(2 * Math.PI * t)); });
+    const s = xs.map((x, i): Shape => { const near = 0.5 + 0.5 * Math.cos((2 * Math.PI * i) / 48); return ['s', line(Math.min(W - 6, Math.max(6, x)), 8, Math.min(W - 6, Math.max(6, x)), H - 8), 5 + 6 * near, 0.45 + 0.55 * near]; });
+    return { w: W, h: H, m: ['x', 0, 1], s };
+  }
   const y = H / 2;
   const A = H / 2 - 16;
   // A ribbon of even thickness along the sine curve, cut off straight where one wave ends and the next begins

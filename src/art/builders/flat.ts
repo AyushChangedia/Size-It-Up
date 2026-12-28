@@ -31,7 +31,8 @@ export const disc = ({ t, style = 'coin', inner, hole, zones }: P, id = ''): Art
     s.push(['k', circle(500, 500, 430), 18]);
     for (const i of range(7)) s.push(['k', line(170 + i * 110, 210, 170 + i * 110, 790), 16], ['k', line(210, 170 + i * 110, 790, 170 + i * 110), 16]);
   } else if (style === 'mirror') {
-    s.push(inlay(circle(500, 500, 474), 'mirror'), ['k', circle(500, 500, 474), 5], inlay('M250 560L560 250L620 310L310 620z', 'white', 0.35), inlay('M420 700L700 420L725 445L445 725z', 'white', 0.35));
+    s.push(inlay(circle(500, 500, 474), 'mirror'), ['k', circle(500, 500, 474), 5]);
+    if (hole) s.push(['k', circle(500, 500, hole * 500), 6], inlay(circle(500, 500, hole * 500), '#14171a'));
   } else if (style === 'dartboard') {
     for (const i of range(20)) {
       const a = ((i - 0.5) / 20) * Math.PI * 2;
