@@ -840,7 +840,23 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
     if (work > 24000) { work = 0; yield; }
   }
   blend(out, w, edges);
+  expose(out);
   return out;
+}
+
+/** Black things would vanish on the dark stage, so they are exposed a little longer, the way a photographer does it. */
+function expose(px: Uint8ClampedArray): void {
+  const LEAST = 0.085;
+  const steps = new Uint32Array(1001);
+  let n = 0;
+  for (let o = 0; o < px.length; o += 4) if (px[o + 3] > 100) { steps[Math.floor((toLinear[px[o]] * 0.2126 + toLinear[px[o + 1]] * 0.7152 + toLinear[px[o + 2]] * 0.0722) * 1000)]++; n++; }
+  let at = 1000;
+  for (let left = n * 0.1; at > 0 && (left -= steps[at]) > 0;) at--;
+  const bright = (at + 0.5) / 1000;
+  if (!n || bright >= LEAST) return;
+  const gain = Math.min(2.2, (LEAST / bright) ** 0.75);
+  const lift = Uint8ClampedArray.from({ length: 256 }, (_, v) => toScreen[Math.min(FINE, Math.round(toLinear[v] * gain * FINE * 0.5))]);
+  for (let o = 0; o < px.length; o += 4) for (let c = 0; c < 3; c++) px[o + c] = lift[px[o + c]];
 }
 
 /** Mixes the pixels along an edge with their neighbours. */

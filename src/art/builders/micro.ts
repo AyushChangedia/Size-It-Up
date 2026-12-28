@@ -31,7 +31,7 @@ export const atom = ({ t = 'C', style = 'atom' }: P, id: string): Art => {
 };
 
 /** Molecules from atom lists: `at` = [x, y, radius][] in any unit, `el` = their elements "O H H" (or colours), `b` = bonds [i, j][]. */
-export const molecule = ({ at = [[0, 0, 1], [0.8, 0.5, 0.6], [-0.8, 0.5, 0.6]], el = 'C', b = [], style = 'fill' }: P): Art => {
+export const molecule = ({ at = [[0, 0, 1], [0.8, 0.5, 0.6], [-0.8, 0.5, 0.6]], el = 'C', b = [], style = 'fill', kin }: P): Art => {
   const kinds = (el as string).split(' ').map((e) => ELEMENTS[e] ?? e);
   const A = at as [number, number, number][];
   const x0 = Math.min(...A.map((p) => p[0] - p[2]));
@@ -44,9 +44,9 @@ export const molecule = ({ at = [[0, 0, 1], [0.8, 0.5, 0.6], [-0.8, 0.5, 0.6]], 
   const Y = (y: number) => (y - y0) * k;
   for (const [i, j] of b as Pt[]) s.push(['s', line(X(A[i][0]), Y(A[i][1]), X(A[j][0]), Y(A[j][1])), Math.min(A[i][2], A[j][2]) * k * 0.4, 1, 'bond']);
   A.forEach(([x, y, r], i) => { if (style === 'fill' && i) s.push(['k', circle(X(x), Y(y), r * k), Math.max(6, r * k * 0.05)]); s.push(on(circle(X(x), Y(y), r * k), kinds[i % kinds.length])); });
-  // "centres" measures from the middle of the leftmost atom to the middle of the rightmost one.
+  // `kin`: diameter of the ball the molecule behaves like when it meets others, around its middle; "centres" measures from the middle of the leftmost atom to the middle of the rightmost one.
   const cx = A.map((p) => (p[0] - x0) / (x1 - x0));
-  return { w: (x1 - x0) * k, h: (y1 - y0) * k, s, m: ['x', 0, 1], ms: { centres: ['x', Math.min(...cx), Math.max(...cx)] } };
+  return { w: (x1 - x0) * k, h: (y1 - y0) * k, s, m: kin ? ['x', 0.5 - kin / 2 / (x1 - x0), 0.5 + kin / 2 / (x1 - x0)] : ['x', 0, 1], ms: { centres: ['x', Math.min(...cx), Math.max(...cx)] } };
 };
 
 /** Molecular machines with a regular build: antibody | helix | ring | tube. */

@@ -45,7 +45,7 @@ export const mast = ({ style = 'guyed', w = 10, h = 300, rotor = 0, swept = fals
   const s: Shape[] = [];
   if (style === 'guyed') {
     const W = 640;
-    s.push(['s', line(W / 2, 0, W / 2, H), 9]);
+    s.push(['s', line(W / 2, 4.5, W / 2, H - 4.5), 9]);
     for (const [y, x] of [[0.1, 0], [0.4, 0.1], [0.7, 0.24]]) s.push(['s', `M${W * x} ${H}L${W / 2} ${H * y}L${W * (1 - x)} ${H}`, 3, 0.7]);
     range(40).forEach((i) => s.push(['k', line(W / 2 - 5, i * 25, W / 2 + 5, i * 25 + 14), 2]));
     return { w: W, h: H, s, m: ['y', 0, 1] };

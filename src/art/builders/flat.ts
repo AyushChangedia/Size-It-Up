@@ -15,7 +15,7 @@ const wedge = (cx: number, cy: number, r0: number, r1: number, a0: number, a1: n
 };
 
 /** Coins, plates, records, mirrors and other round flat things. */
-export const disc = ({ t, style = 'coin', inner, hole, zones }: P, id = ''): Art => {
+export const disc = ({ t, style = 'coin', inner, hole, zones, band = 0.036 }: P, id = ''): Art => {
   const s: Shape[] = [['p', circle(500, 500, 500)]];
   if (style === 'coin') {
     s.push(['k', circle(500, 500, 440), 16]);
@@ -52,7 +52,8 @@ export const disc = ({ t, style = 'coin', inner, hole, zones }: P, id = ''): Art
     s.push(inlay(edge(438, 13, 22), 'icing'), ['c', circle(500, 500, 150), 1]);
     range(34).forEach((i) => { const a = i * 2.4; const r = 225 + ((i * 53) % 180); const b = i * 1.9; const [x, y] = [500 + r * Math.cos(a), 500 + r * Math.sin(a)]; s.push(['k', line(x - 19 * Math.cos(b), y - 19 * Math.sin(b), x + 19 * Math.cos(b), y + 19 * Math.sin(b)), 15, ['yellow', 'white', 'turquoise', 'orange', 'purple'][i % 5]]); });
   } else if (style === 'hoop') {
-    s[0] = ['s', circle(500, 500, 482), 36];
+    // `band`: thickness as a share of the whole; with `inner` the opening is what counts.
+    return { w: 1000, h: 1000, s: [['s', circle(500, 500, 500 - band * 500), band * 1000]], m: inner ? ['x', band, 1 - band] : ['x', 0, 1] };
   } else if (style === 'lid') {
     s.push(['k', circle(500, 500, 462), 14], ...[420, 404, 388, 372].map((r): Shape => ['k', circle(500, 500, r), 5]), ['k', circle(500, 500, 190), 12, 'white'], ['k', circle(500, 500, 160), 5, 'white']);
   } else if (style === 'saw') {
@@ -117,7 +118,7 @@ const picture = (scene: string, x: number, y: number, w: number, h: number): Sha
 };
 
 /** Paper, cards, doors, signs, paintings: rectangles with true proportions (w × h in any unit). `scene` names what a picture shows. */
-export const flat = ({ w = 210, h = 297, style = 'paper', t, scene }: P, id = ''): Art => {
+export const flat = ({ w = 210, h = 297, style = 'paper', t, scene, rail = 0.15, inner, middle = h }: P, id = ''): Art => {
   const k = 1000 / Math.max(w, h);
   const W = w * k;
   const H = h * k;
@@ -224,17 +225,39 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t, scene }: P, id = ''
     body(m * 0.02);
     [0.3, 0.55, 0.78].forEach((y, i) => s.push(['k', `M${W * (0.06 + i * 0.1)} ${H * y}C${W * 0.4} ${H * (y - 0.12)} ${W * 0.6} ${H * (y + 0.12)} ${W * (0.94 - i * 0.07)} ${H * y}`, m * 0.02, 'shade']));
   } else if (style === 'billiard') {
+    // w × h with the rails, all in metres; `rail`: from the edge to the nose of the cushion. The cloth is set up for the first shot.
+    const [e, l, b] = [rail * k, W - 2 * rail * k, H - 2 * rail * k];
+    const at = (x: number, y: number): Pt => [e + x * k, H / 2 + y * k];
     body(m * 0.05);
-    s.push(inlay(rect(m * 0.08, m * 0.08, W - m * 0.16, H - m * 0.16), 'felt'), ['k', rect(m * 0.08, m * 0.08, W - m * 0.16, H - m * 0.16), m * 0.012], ...[[0.045, 0.08], [0.5, 0.05], [0.955, 0.08], [0.045, 0.92], [0.5, 0.95], [0.955, 0.92]].map(([x, y]): Shape => inlay(circle(W * x, H * y, m * 0.05), 'dark')));
+    s.push(['k', rect(e * 0.42, e * 0.42, W - e * 0.84, H - e * 0.84, e * 0.3), 3], inlay(rect(e * 0.5, e * 0.5, W - e, H - e, e * 0.25), 'felt', 0.8), inlay(rect(e, e, l, b), 'felt'), ['k', rect(e, e, l, b), 3]);
+    s.push(...[0, 0.5, 1].flatMap((x) => [0, 1].map((y): Shape => inlay(circle(e + l * x, e + b * y + (y ? 1 : -1) * (x === 0.5 ? e * 0.36 : 0), e * (x === 0.5 ? 0.42 : 0.52)), 'dark'))));
+    const ball = (x: number, y: number, r: number, tone: string): Shape => inlay(circle(...at(x, y), r * k), tone);
+    if (inner) {
+      const r = 0.02625;
+      s.push(['k', line(...at(0.737, -b / k / 2), ...at(0.737, b / k / 2)), 2, 'white'], ['k', `M${at(0.737, -0.292).join(' ')}A${0.292 * k} ${0.292 * k} 0 0 0 ${at(0.737, 0.292).join(' ')}`, 2, 'white']);
+      s.push(ball(0.737, -0.292, r, '#3f8f4a'), ball(0.737, 0, r, '#7a4a26'), ball(0.737, 0.292, r, '#e8c22c'), ball(l / k / 2, 0, r, '#2f62b8'), ball((l / k) * 0.75, 0, r, '#ee8fa6'), ball(l / k - 0.324, 0, r, '#17181a'), ball(0.6, 0.12, r, '#f4f1e6'));
+      range(5).forEach((n) => range(n + 1).forEach((i) => s.push(ball((l / k) * 0.75 + 0.058 + n * 0.0457, (i - n / 2) * 0.0528, r, '#b3222a'))));
+    } else {
+      const r = 0.0286;
+      const set = ['#e8b92c', '#2f62b8', '#c8322b', '#17181a', '#5b3a86', '#e07a2a', '#2f8f57', '#7a2a2a'];
+      s.push(ball((l / k) * 0.25, 0, r, '#f4f1e6'));
+      range(5).forEach((n) => range(n + 1).forEach((i) => s.push(ball((l / k) * 0.75 + n * 0.0497, (i - n / 2) * 0.0574, r, n === 2 && i === 1 ? '#17181a' : set[(n * 3 + i * 5) % 8]))));
+    }
+    return { w: W, h: H, s, m: inner ? ['x', rail / w, 1 - rail / w] : ['x', 0, 1] };
   } else if (style === 'trampoline') {
     const q = H * 0.09;
     const leg = (x: number): Shape => ['s', `M${W * x} ${q}V${H - q / 2}H${W * (x + 0.24)}V${q}`, q, 1, 'metal'];
     s.push(leg(0.05), leg(0.71), ['p', rect(0, 0, W, q * 2.1, q)], ['k', line(W * 0.05, q * 1.05, W * 0.95, q * 1.05), q * 0.4, 'dark']);
   } else if (style === 'net') {
-    const nx = Math.round((W / H) * 14);
-    range(nx + 1).forEach((i) => s.push(['s', line(((i * 0.996 + 0.002 * nx) * W) / nx, 0, ((i * 0.996 + 0.002 * nx) * W) / nx, H), m * 0.012, 0.8, 'mesh']));
-    range(14).forEach((i) => s.push(['s', line(0, H * (0.09 + i * 0.0695), W, H * (0.09 + i * 0.0695)), m * 0.012, 0.8, 'mesh']));
-    s.push(['p', rect(0, 0, W, H * 0.07)]);
+    // Held up at both posts, drawn down to `middle` by a strap: that is where it is measured.
+    const sag = 1 - middle / h;
+    const top = (x: number, y = 0) => H * (sag * (1 - Math.abs((2 * x) / W - 1) ** 1.3) * (1 - y) + y);
+    const across = (y: number) => range(25).map((i): Pt => [(W * i) / 24, top((W * i) / 24, y)]);
+    const [nx, ny] = [Math.round((w / h) * 14), 14];
+    range(nx + 1).forEach((i) => { const x = W * (0.004 + (0.992 * i) / nx); s.push(['s', line(x, top(x), x, H), m * 0.014, 0.8, 'mesh']); });
+    range(ny).forEach((i) => s.push(['s', smooth(across((i + 1) / (ny + 0.4)), false), m * 0.014, 0.8, 'mesh']));
+    s.push(on(poly([...across(0), ...across(0.075).reverse()]), 'white'), on(rect(W / 2 - 0.025 * k, top(W / 2), 0.05 * k, H - top(W / 2)), 'white'), ...[0, W - 0.08 * k].map((x) => on(rect(x, 0, 0.08 * k, H, 2), 'metal')));
+    return { w: W, h: H, s, m: ['y', sag, 1] };
   } else if (style === 'keyboard') {
     // Rows of keys over the lower part of a slab; the taller the slab, the more of it stays plain.
     body(m * 0.07);
@@ -538,9 +561,11 @@ export const court = ({ type = 'football', w, h }: P): Art => {
 
 /** Football-style goal, rugby posts, basketball backboard, hurdle: outlines in metres. */
 export const goal = ({ w = 7.32, h = 2.44, style = 'football' }: P): Art => {
-  const k = 1000 / Math.max(w, h);
-  const W = w * k;
-  const H = h * k;
+  // A football goal is measured inside its posts of 12 cm.
+  const post = style === 'football' ? 0.12 : 0;
+  const k = 1000 / Math.max(w + 2 * post, h + post);
+  const W = (w + 2 * post) * k;
+  const H = (h + post) * k;
   const s: Shape[] = [];
   const q = style === 'hurdle' || style === 'gate' ? W * 0.045 : Math.max(8, 0.12 * k);
   if (style === 'football') {
@@ -550,7 +575,7 @@ export const goal = ({ w = 7.32, h = 2.44, style = 'football' }: P): Art => {
   } else if (style === 'rugby') s.push(['s', `M${q / 2} ${q / 2}V${H - q / 2}M${W - q / 2} ${q / 2}V${H - q / 2}M${q / 2} ${H * 0.62}H${W - q / 2}`, q]);
   else if (style === 'hurdle') s.push(['s', `M${W * 0.06} ${H - q / 2}V${H * 0.1}M${W * 0.94} ${H - q / 2}V${H * 0.1}`, q], ['p', rect(0, 0, W, H * 0.12)], ['k', `${line(W * 0.3, 0, W * 0.3, H * 0.12)}${line(W * 0.6, 0, W * 0.6, H * 0.12)}`, q, 'dark']);
   else if (style === 'gate') s.push(['s', `M${q / 2} ${H - q / 2}V${q / 2}H${W - q / 2}V${H - q / 2}`, q], ...range(8).map((i): Shape => ['s', line(((i + 1) * W) / 9, q / 4, ((i + 1) * W) / 9, H - q / 4), q * 0.5]));
-  return { w: W, h: H, s };
+  return post ? { w: W, h: H, s, ms: { width: ['x', post / (w + 2 * post), 1 - post / (w + 2 * post)], height: ['y', post / (h + post), 1] } } : { w: W, h: H, s };
 };
 
 export const hexmirror = ({ rings = 2, hole = true, frac = 1, round = false }: P): Art => {

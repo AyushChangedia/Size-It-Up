@@ -111,7 +111,7 @@ export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string)
   else if (style === 'bubbles') {
     // The two bubbles above and below the Milky Way, 50,000 light-years high, with its disc 100,000 wide.
     for (const d of [-1, 1]) {
-      const lobe = `M500 250C450 ${250 + d * 60} 392 ${250 + d * 110} 395 ${250 + d * 170}C398 ${250 + d * 226} 440 ${250 + d * 250} 500 ${250 + d * 250}C560 ${250 + d * 250} 602 ${250 + d * 226} 605 ${250 + d * 170}C608 ${250 + d * 110} 550 ${250 + d * 60} 500 250z`;
+      const lobe = `M500 250C450 ${250 + d * 60} 392 ${250 + d * 110} 395 ${250 + d * 170}C398 ${250 + d * 226} 440 ${250 + d * 247.5} 500 ${250 + d * 247.5}C560 ${250 + d * 247.5} 602 ${250 + d * 226} 605 ${250 + d * 170}C608 ${250 + d * 110} 550 ${250 + d * 60} 500 250z`;
       s.push(['p', lobe, '', 0.62], ['s', lobe, 5, 0.5, 'hydrogen'], ['g', 500, 250 + d * 160, 90, [[0, 0.5], [1, 0]]], ['k', `M452 ${250 + d * 218}Q500 ${250 + d * 236} 548 ${250 + d * 218}`, 6, 'hydrogen']);
     }
     range(5).forEach((i) => s.push(['p', ellipse(500, 250, 500 * (1 - i * 0.13), 13 * (1 - i * 0.13)), '', 0.42, 'disc']));
@@ -139,7 +139,7 @@ export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string)
     const back = (x: number, y: number, z: number, al: number) => s.push(['g', x, y, z, [[0, al], [0.5, al * 0.6], [1, 0]], 'hydrogen']);
     back(cx, H * 0.4, Math.min(cx, H * 0.4), 0.75); back(W * 0.3, H * 0.62, W * 0.3, 0.6); back(W * 0.72, H * 0.6, W * 0.28, 0.6); back(cx, H * 0.7, H * 0.3, 0.5);
     s.push(...sprinkle(26, 0.9, 5));
-    s.push(['p', smooth(([[0.02, 1], [0.04, 0.9], [0.2, 0.86], [0.33, 0.76], [0.36, 0.6], [0.3, 0.46], [0.34, 0.3], [0.45, 0.14], [0.5, 0.02], [0.56, 0.006], [0.58, 0.09], [0.68, 0.16], [0.78, 0.29], [0.87, 0.37], [0.86, 0.46], [0.78, 0.49], [0.68, 0.45], [0.61, 0.47], [0.62, 0.6], [0.68, 0.74], [0.82, 0.84], [0.97, 0.9], [0.98, 1]] as Pt[]).map(([x, y]): Pt => [W * 0.025 + w * x, H * y]), true, 0.15)]);
+    s.push(['p', smooth(fit(([[0.02, 1], [0.04, 0.9], [0.2, 0.86], [0.33, 0.76], [0.36, 0.6], [0.3, 0.46], [0.34, 0.3], [0.45, 0.14], [0.5, 0.02], [0.56, 0.006], [0.58, 0.09], [0.68, 0.16], [0.78, 0.29], [0.87, 0.37], [0.86, 0.46], [0.78, 0.49], [0.68, 0.45], [0.61, 0.47], [0.62, 0.6], [0.68, 0.74], [0.82, 0.84], [0.97, 0.9], [0.98, 1]] as Pt[]), w, H, 0.15).map(([x, y]): Pt => [W * 0.025 + x, y]), true, 0.15)]);
     range(12).forEach(() => { const y = 0.2 + r() * 0.72; const x = 0.42 + r() * 0.2; s.push(['k', smooth([[W * x, H * y], [W * (x + 0.03), H * (y + 0.06)], [W * (x + bell(r) * 0.05), H * (y + 0.13)]], false), 9 + r() * 12, 'lane']); });
     s.push(['s', smooth([[W * 0.33, H * 0.44], [W * 0.37, H * 0.29], [W * 0.48, H * 0.13], [W * 0.54, H * 0.03]], false), 8, 0.55, 'hot']);
     return { w: W, h: H, s, m: ['y', 0, 1] };
@@ -210,7 +210,7 @@ export const cluster = ({ style = 'globular', n = 220 }: P, id: string): Art => 
   } else if (style === 'flows') {
     // Everything inside this outline falls towards one place, the Great Attractor.
     const heart: Pt = [440, 520];
-    const edge = fit(range(18).map((i): Pt => { const a = (i / 18) * TAU; const q = 0.7 + 0.3 * r(); return [q * Math.cos(a), q * Math.sin(a) * 0.92]; }), 1000, 860, 0.15).map(([x, y]): Pt => [x, y + 70]);
+    const edge = fit(range(18).map((i): Pt => { const a = (i / 18) * TAU; const q = 0.7 + 0.3 * r(); return [q * Math.cos(a), q * Math.sin(a) * 0.92]; }), 993, 853, 0.15).map(([x, y]): Pt => [x + 3.5, y + 73.5]);
     s.push(['p', smooth(edge, true, 0.15), '', 0.2, 'deepsky']);
     range(150).forEach((i) => {
       const t = r() * edge.length; const [p, q] = [edge[Math.floor(t)], edge[(Math.floor(t) + 1) % edge.length]]; const k = 0.9 - r() * 0.5;

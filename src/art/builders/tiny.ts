@@ -43,6 +43,9 @@ export const quarks = ({ q = 'uud' }: P): Art => {
   return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
 };
 
+/** Threads and tubes are known by their thickness, whatever stretch of them is shown. */
+const THICK: Art['ms'] = { width: ['y', 0, 1], diameter: ['y', 0, 1], height: ['y', 0, 1] };
+
 /** Atoms in rows: unit cells of crystals, the carbon ball C60 and a tube of carbon. */
 export const crystal = ({ style = 'salt', a = 0.28 }: P): Art => {
   if (style === 'tube') {
@@ -52,10 +55,10 @@ export const crystal = ({ style = 'salt', a = 0.28 }: P): Art => {
     const k = (H - 14) / (2 * R);
     const X = (z: number) => z * k;
     const Y = (c: number) => H / 2 - R * k * Math.cos(c / R);
-    const bond = (list: [number, number, number, number][]) => list.filter(([, z, , y]) => z > -1.3 && y > -1.3 && X(z) < W + 9 && X(y) < W + 9).map(([c, z, d, y]) => line(Math.min(W, Math.max(0, X(z))), Y(c), Math.min(W, Math.max(0, X(y))), Y(d))).join('');
+    const bond = (list: [number, number, number, number][]) => list.filter(([, z, , y]) => z > -1.3 && y > -1.3 && X(z) < W + 9 && X(y) < W + 9).map(([c, z, d, y]) => line(Math.min(W - 6.5, Math.max(6.5, X(z))), Y(c), Math.min(W - 6.5, Math.max(6.5, X(y))), Y(d))).join('');
     const rows = Math.ceil(W / (2.46 * k)) + 1;
     const mesh = (from: number, to: number) => bond(range(8).flatMap((i) => range(rows).flatMap((j): [number, number, number, number][] => { const [c, z] = [i * 4.26, j * 2.46]; return [[c, z, c + 1.42, z], [c + 1.42, z, c + 2.13, z + 1.23], [c + 1.42, z, c + 2.13, z - 1.23], [c + 2.13, z + 1.23, c + 3.55, z + 1.23], [c + 3.55, z + 1.23, c + 4.26, z], [c + 3.55, z + 1.23, c + 4.26, z + 2.46]]; })).filter(([c, , d]) => Math.min(c, d) >= from * R - 0.8 && Math.max(c, d) <= to * R + 0.8));
-    return { w: W, h: H, m: ['y', 0, 1], s: [['p', rect(0, 0, W, H, 6), '', 0.28], ['s', mesh(Math.PI, 2 * Math.PI), 7, 0.8, 'shade'], ['s', mesh(0, Math.PI), 13], ['s', `${line(3, 7, W - 3, 7)}${line(3, H - 7, W - 3, H - 7)}`, 14]] };
+    return { w: W, h: H, ms: THICK, s: [['p', rect(0, 0, W, H, 6), '', 0.28], ['s', mesh(Math.PI, 2 * Math.PI), 7, 0.8, 'shade'], ['s', mesh(0, Math.PI), 13], ['s', `${line(3, 7, W - 3, 7)}${line(3, H - 7, W - 3, H - 7)}`, 14]] };
   }
   if (style === 'c60') {
     const f = (1 + Math.sqrt(5)) / 2;
@@ -103,13 +106,13 @@ export const complex = ({ style = 'actin', a = 0.3 }: P): Art => {
     const step = (W - 2 * r) / 13;
     range(14).map((i) => ({ x: r + i * step, d: i % 2 ? 1 : -1, t: ((r + i * step) / W) * Math.PI * 1.15 + 0.35 })).sort((p, q) => p.d * Math.sin(p.t) - q.d * Math.sin(q.t)).forEach(({ x, d, t }) => { const c = circle(x, H / 2 + d * (H / 2 - r) * Math.cos(t), r); s.push(['k', c, r * 0.08], d > 0 ? ['p', c] : on(c, 'strand')); });
     s.push(['s', line(W * 0.3, 3, W * 0.3 + 1, 3), 6, 0.2], ['s', line(W * 0.7, H - 3, W * 0.7 + 1, H - 3), 6, 0.2]);
-    return { w: W, h: H, s, m: ['y', 0, 1] };
+    return { w: W, h: H, s, ms: THICK };
   }
   if (style === 'microtubule') {
     const c = Math.round(W / (H * 0.17));
     const u = W / c;
     [-3, 3, -2, 2, -1, 1, 0].forEach((j) => { const t = (j * 2 * Math.PI) / 13; const ry = H * 0.135 * Math.max(0.45, Math.cos(t) ** 0.7); const y = H / 2 + (H / 2 - H * 0.062) * Math.sin(t) * (Math.abs(j) === 3 ? 1.007 : 1); range(c).forEach((i) => { const b = ellipse((i + 0.5) * u, Math.min(H - ry, Math.max(ry, y)), u / 2, ry); s.push(['k', b, 5], (i + ((j + 9) >> 1)) % 2 ? ['p', b] : on(b, 'strand')); }); });
-    return { w: W, h: H, s, m: ['y', 0, 1] };
+    return { w: W, h: H, s, ms: THICK };
   }
   if (style === 'barrel') {
     // Eleven strands stand like the staves of a barrel around the part that glows
@@ -202,7 +205,7 @@ export const life = ({ style = 'amoeba', a = 0.5 }: P, id: string): Art => {
     const q = (x: number) => H * 0.17 * Math.sin(Math.PI * Math.min(1, x / 0.86)) ** 0.7 + 3;
     const xs = range(33).map((i) => i / 32);
     const wave = (x: number) => f(x) - q(x) - H * 0.13 * Math.max(0, Math.sin(x * 30)) - 6;
-    s.push(on(smooth([...xs.filter((x) => x < 0.88).map((x): Pt => [W * (0.02 + x * 0.98), wave(x)]), ...xs.filter((x) => x < 0.88).reverse().map((x): Pt => [W * (0.02 + x * 0.98), f(x)])], true, 0.15), 'veil', 0.85), ['p', smooth([...xs.map((x): Pt => [W * x, f(x) - q(x) * (x > 0.97 ? 0.2 : 1)]), ...[...xs].reverse().map((x): Pt => [W * x, f(x) + q(x) * (x > 0.97 ? 0.2 : 1)])], true, 0.15)], ['s', smooth(xs.map((x): Pt => [Math.min(W - 5, W * (0.02 + x * 0.98)), x < 0.87 ? wave(x) : f(x)]), false), 8, 1, 'whip']);
+    s.push(on(smooth([...xs.filter((x) => x < 0.88).map((x): Pt => [W * (0.02 + x * 0.98), wave(x)]), ...xs.filter((x) => x < 0.88).reverse().map((x): Pt => [W * (0.02 + x * 0.98), f(x)])], true, 0.15), 'veil', 0.85), ['p', smooth([...xs.map((x): Pt => [4 + (W - 8) * x, f(x) - q(x) * (x > 0.97 ? 0.2 : 1)]), ...[...xs].reverse().map((x): Pt => [4 + (W - 8) * x, f(x) + q(x) * (x > 0.97 ? 0.2 : 1)])], true, 0.15)], ['s', smooth(xs.map((x): Pt => [Math.min(W - 5, W * (0.02 + x * 0.98)), x < 0.87 ? wave(x) : f(x)]), false), 8, 1, 'whip']);
     s.push(inlay(ellipse(W * 0.46, f(0.46), 58, H * 0.12, 20), 'nucleus'), inlay(circle(W * 0.05, f(0.05), 9), 'nucleolus'), ...range(14).map((i): Shape => inlay(circle(W * (0.12 + i * 0.05), f(0.12 + i * 0.05) + (r() - 0.5) * H * 0.12, 6), 'shade', 0.6)));
   } else if (style === 'noctiluca') {
     s.push(['s', 'M560 930C700 1010 760 1130 640 1180S430 1150 470 1090', 40, 1, 'whip'], ['p', circle(500, 500, 500), '', 0.9]);
@@ -212,8 +215,8 @@ export const life = ({ style = 'amoeba', a = 0.5 }: P, id: string): Art => {
     s.push(['p', circle(500, 500, 470)]);
     // Round plates that overlap like shields; those at the rim are seen from the side.
     for (const [q, n, t0] of [[1.32, 9, 0.2], [0.72, 5, 0.5], [0, 1, 0]]) range(n).forEach((i) => {
-      const t = t0 + (i / n) * 6.283; const [x, y, c] = [500 + 440 * Math.sin(q) * Math.cos(t), 500 + 440 * Math.sin(q) * Math.sin(t), Math.max(0.34, Math.cos(q))]; const e = (k: number) => ellipse(x, y, 188 * k * c, 188 * k, (t * 180) / Math.PI);
-      const spin = (k: number, u: number): Pt => { const [p, o] = [188 * k * c * Math.cos(u), 188 * k * Math.sin(u)]; return [x + p * Math.cos(t) - o * Math.sin(t), y + p * Math.sin(t) + o * Math.cos(t)]; };
+      const t = t0 + (i / n) * 6.283; const [x, y, c] = [500 + 451 * Math.sin(q) * Math.cos(t), 500 + 451 * Math.sin(q) * Math.sin(t), Math.max(0.34, Math.cos(q))]; const e = (k: number) => ellipse(x, y, 192 * k * c, 192 * k, (t * 180) / Math.PI);
+      const spin = (k: number, u: number): Pt => { const [p, o] = [192 * k * c * Math.cos(u), 192 * k * Math.sin(u)]; return [x + p * Math.cos(t) - o * Math.sin(t), y + p * Math.sin(t) + o * Math.cos(t)]; };
       s.push(['k', e(1), 12, 'shade'], on(e(q > 1.2 ? 0.985 : 1), 'plate'), ...range(q > 1 ? 14 : 22).map((j): Shape => ['k', line(...spin(0.52, (j / (q > 1 ? 14 : 22)) * 6.283), ...spin(0.93, (j / (q > 1 ? 14 : 22)) * 6.283)), 5, 'shade']), inlay(e(0.46), 'shade', 0.75), inlay(e(0.3), 'plate'));
     });
   } else if (style === 'foram') {
@@ -237,7 +240,7 @@ export const life = ({ style = 'amoeba', a = 0.5 }: P, id: string): Art => {
   } else if (style === 'dumbbell') s.push(['p', blob([[0, 0.5], [0.05, 0.16], [0.2, 0], [0.36, 0.06], [0.5, 0.15], [0.64, 0.06], [0.8, 0], [0.95, 0.16], [1, 0.5], [0.95, 0.84], [0.8, 1], [0.64, 0.94], [0.5, 0.85], [0.36, 0.94], [0.2, 1], [0.05, 0.84]])], ...[0.3, 0.5, 0.7].map((y): Shape => ['k', smooth(P([[0.16, y], [0.5, 0.5 + (y - 0.5) * 0.7], [0.84, y]]), false), 20, 'shade']), inlay(ellipse(500, H / 2, 34, 48), 'shade'));
   else if (style === 'dust-seed') {
     const half = (x: number) => H * (0.12 + 0.38 * Math.sin(Math.PI * x) ** 1.4);
-    s.push(['p', smooth([...range(17).map((i): Pt => [(W * i) / 16, H / 2 - half(i / 16)]), ...range(17).map((i): Pt => [W - (W * i) / 16, H / 2 + half(1 - i / 16)])], true, 0.15)], inlay(ellipse(W * 0.5, H / 2, W * 0.17, H * 0.3), 'embryo'), ...[-0.7, -0.35, 0, 0.35, 0.7].map((q): Shape => ['k', smooth(range(17).map((i): Pt => [(W * (i + 0.2)) / 16.4, H / 2 + q * half(i / 16)]), false), 6, 'shade']), ...range(13).map((i): Shape => { const x = 0.08 + i * 0.07; return ['k', line(W * x, H / 2 - half(x) * 0.96, W * (x + 0.02), H / 2 + half(x) * 0.96), 5, 'shade']; }));
+    s.push(['p', smooth(fit([...range(17).map((i): Pt => [(W * i) / 16, H / 2 - half(i / 16)]), ...range(17).map((i): Pt => [W - (W * i) / 16, H / 2 + half(1 - i / 16)])], W, H, 0.15), true, 0.15)], inlay(ellipse(W * 0.5, H / 2, W * 0.17, H * 0.3), 'embryo'), ...[-0.7, -0.35, 0, 0.35, 0.7].map((q): Shape => ['k', smooth(range(17).map((i): Pt => [(W * (i + 0.2)) / 16.4, H / 2 + q * half(i / 16)]), false), 6, 'shade']), ...range(13).map((i): Shape => { const x = 0.08 + i * 0.07; return ['k', line(W * x, H / 2 - half(x) * 0.96, W * (x + 0.02), H / 2 + half(x) * 0.96), 5, 'shade']; }));
   } else if (style === 'pitho') s.push(['p', rect(0, 0, W, H, H * 0.5)], inlay(rect(H * 0.13, H * 0.13, W - H * 0.26, H * 0.74, H * 0.37), 'tint'), ['k', rect(H * 0.13, H * 0.13, W - H * 0.26, H * 0.74, H * 0.37), 9, 'shade'], inlay(rect(W - H * 0.52, H * 0.34, H * 0.4, H * 0.32, 14), 'cell-plug'), ...range(5).map((i): Shape => ['k', line(W - H * (0.46 - i * 0.07), H * 0.35, W - H * (0.46 - i * 0.07), H * 0.65), 7, 'shade']), ...range(40).map((): Shape => inlay(circle(W * (0.16 + r() * 0.56), H * (0.28 + r() * 0.44), 5 + r() * 8), 'shade', 0.45)));
   else if (style === 'flask') s.push(['p', blob([[0, 0.5], [0.05, 0.18], [0.2, 0], [0.4, 0.08], [0.56, 0.3], [0.7, 0.36], [0.82, 0.3], [0.93, 0.32], [1, 0.5], [0.93, 0.68], [0.82, 0.7], [0.7, 0.64], [0.56, 0.7], [0.4, 0.92], [0.2, 1], [0.05, 0.82]])], inlay(smooth(P([[0.1, 0.44], [0.24, 0.26], [0.4, 0.4], [0.34, 0.66], [0.18, 0.7]])), 'nucleoid', 0.6), ...range(30).map((): Shape => inlay(circle(W * (0.08 + r() * 0.36), H * (0.24 + r() * 0.52), 6), 'shade', 0.5)));
   return { w: W, h: H, s, m };
