@@ -1,6 +1,5 @@
 {
 "camel": ["game-icons","camel"],
-"kangaroo": ["game-icons","kangaroo"],
 "spider3": ["healthicons","animal-spider"],
 "tick": ["healthicons","animal-tick",{"rot":90}],
 "starfish": ["game-icons","sea-star"],
