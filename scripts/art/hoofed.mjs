@@ -17,7 +17,7 @@ const FACES = {
   goat: { top: '-0.03,-0.11 0.02,-0.21 0.12,-0.235 0.26,-0.215 0.4,-0.185 0.56,-0.158 0.72,-0.135 0.86,-0.122 0.95,-0.09 1,-0.02 0.985,0.04 0.95,0.07!', low: '0.92,0.118 0.86,0.136 0.76,0.13 0.6,0.148 0.44,0.188 0.28,0.226 0.14,0.226 0.0,0.16', eye: [0.33, -0.1, 0.034], nose: [0.955, -0.035, 0.018, 0.014], mouth: '0.95,0.07 0.86,0.07 0.76,0.05', ear: [0.1, -0.11, 0.42, 0.085, 172] },
 };
 /** A leaf-shaped ear from u, v of the head frame: length, half its width, direction in degrees (0: towards the nose, -90: up). */
-const leaf = (q, s, [u, v, len, w, a], tone) => {
+export const leaf = (q, s, [u, v, len, w, a], tone) => {
   const [x, y] = q(u, v); const z = place(x, y, len * s, a); const b = w / len;
   return [as(tone, ...near(f(moved(z, `-0.1,${num(-b * 0.5)} 0.14,${num(-b * 0.95)} 0.44,${num(-b * 1.1)} 0.76,${num(-b * 0.7)} 1,0! 0.8,${num(b * 0.55)} 0.5,${num(b)} 0.2,${num(b * 0.95)} -0.1,${num(b * 0.6)}`)), 0.45)), patch('earskin', f(moved(z, `0.12,${num(-b * 0.25)} 0.42,${num(-b * 0.6)} 0.72,${num(-b * 0.3)} 0.88,0.0 0.7,${num(b * 0.34)} 0.42,${num(b * 0.62)} 0.14,${num(b * 0.5)}`)))];
 };
@@ -45,7 +45,7 @@ const legs = ({ L, R, D, thigh, shank, hock }) => {
   };
 };
 /** The lower part of a leg in another colour, from the joint i down, with a soft upper edge. */
-const sock = (tone, { J }, i = 6) => { const P = J.slice(i).map(([x, y, r]) => [x, y, r * 1.1 + 0.3]); const [x, y, r] = P[0]; return [patch(tone, tube([...P, [P.at(-1)[0] + 1, -1, P.at(-1)[2] * 1.2]])), soft(tone, x, y, r * 1.5, r * 2.2, 1)]; };
+export const sock = (tone, { J }, i = 6) => { const P = J.slice(i).map(([x, y, r]) => [x, y, r * 1.1 + 0.3]); const [x, y, r] = P[0]; return [patch(tone, tube([...P, [P.at(-1)[0] + 1, -1, P.at(-1)[2] * 1.2]])), soft(tone, x, y, r * 1.5, r * 2.2, 1)]; };
 /** Bands around a leg, from the joint i down. */
 const banded = ({ J }, i, n, w, tone = 'black') => { const P = J.slice(i); return as(tone, ...range(n).map((j) => { const t = ((j + 0.5) / n) * (P.length - 1); const m = Math.min(P.length - 2, Math.floor(t)); const at = (c) => P[m][c] + (P[m + 1][c] - P[m][c]) * (t - m); const [x, y, r] = [at(0), at(1), at(2)]; return { ...k(`${num(x - r - 0.4)},${num(y - 0.8)} ${num(x)},${num(y + 0.8)} ${num(x + r + 0.4)},${num(y - 0.8)}`, w) }; })); };
 
@@ -53,24 +53,27 @@ const banded = ({ J }, i, n, w, tone = 'black') => { const P = J.slice(i); retur
  * L: rump to chest; R, B: height of rump and loin; hump: how far the withers rise above it; D: depth of the chest; belly: how much of
  * it is left at the flank; head: [kind, length, tilt (nose down), x, y] of the back of the head; crest, dip: bulge of the neck above
  * and below; legs: [thickness above, below, height of the hock]; step: how far the far legs stand off. What is added gets the frame E:
- * behind everything, on the trunk (over), on trunk and legs (front), on the head (onto), on each leg (feet).
+ * behind everything, on the trunk (over), on trunk and legs (front), on the head (onto), on each leg (feet). Which heads, legs and
+ * feet it stands on is given first: hoofed animals here, those with paws in pawed.mjs.
  */
-const hoofed = ({ L = 104, R = 100, B = 95, back, D = 44, belly = 0.86, head: [kind, s, a, hx, hy], crest = 0, dip = 0, legs: [thigh = 1, shank = 1, hock = 32] = [], cloven = true, step = [12, -11], chest = 0, brisket = 0, tailed = () => [], behind = () => [], over = () => [], front = () => [], onto = () => [], feet = () => [], look = {}, at = {} }) => {
-  const H = face(kind, hx, hy, s, a, look); const poll = H.q(0.02, -0.17); const throat = H.q(0.13, 0.2); const W = [0.74 * L, -100];
+export const beast = ({ face, legs, foot }) => ({ L = 104, R = 100, B = 95, back, D = 44, belly = 0.86, head: [kind, s, a, hx, hy], crest = 0, dip = 0, legs: [thigh = 1, shank = 1, hock = 32] = [], step = [12, -11], chest = 0, breast = 0.48, brisket = 0, tailed = () => [], behind = () => [], over = () => [], front = () => [], onto = () => [], feet = () => [], look = {}, at = {}, ...more }) => {
+  const H = face(kind, hx, hy, s, a, look); const poll = H.poll ?? H.q(0.02, -0.17); const throat = H.throat ?? H.q(0.13, 0.2); const W = [0.74 * L, -100];
   const mix = ([x, y], [u, v], t, out = 0) => { const n = Math.hypot(u - x, v - y); return [x + (u - x) * t + ((v - y) / n) * out, y + (v - y) * t - ((u - x) / n) * out]; };
-  const C = [L + chest, -(100 - 0.48 * D)]; const y = (v) => -(100 - D * v);
+  const C = [L + chest, -(100 - breast * D)]; const y = (v) => -(100 - D * v);
   const top = [[1.4, -(R - 13)], [0.05 * L, -(R - 4.4)], ...(back ?? [[0.17, R], [0.4, B], [0.6, B * 0.6 + 40]]).map(([u, v]) => [u * L, -v]), W, mix(W, poll, 0.3, crest * 0.7), mix(W, poll, 0.65, crest), poll];
-  const under = [throat, mix(throat, C, 0.45, dip), mix(throat, C, 0.8, dip * 0.4 - brisket * 0.6), C, [0.978 * L + chest, y(0.74 + brisket * 0.02)], [0.91 * L + chest * 0.4, y(0.95 + brisket * 0.012)], [0.8 * L, y(1.02)], [0.56 * L, y(1 - (1 - belly) * 0.4)], [0.36 * L, y(belly)], [0.2 * L, y(belly - 0.1)], [0.09 * L, y(belly - 0.24)], [2.6, -(R - 30)]];
-  const g = legs({ L, R, D, thigh, shank, hock }); const N = [g.hind(0), g.fore(0)]; const O = [g.hind(step[0]), g.fore(step[1])];
+  const under = [throat, mix(throat, C, 0.45, dip), mix(throat, C, 0.8, dip * 0.4 - brisket * 0.6), C, [0.978 * L + chest, y(breast + 0.26 + brisket * 0.02)], [0.91 * L + chest * 0.4, y(0.95 + brisket * 0.012)], [0.8 * L, y(1.02)], [0.56 * L, y(1 - (1 - belly) * 0.4)], [0.36 * L, y(belly)], [0.2 * L, y(belly - 0.1)], [0.09 * L, y(belly - 0.24)], [2.6, -(R - 30)]];
+  const g = legs({ L, R, D, thigh, shank, hock, ...more }); const N = [g.hind(0), g.fore(0)]; const O = [g.hind(step[0]), g.fore(step[1])];
   const E = { L, R, B, D, H, S: H.S, q: H.q, s, a, W, C, poll, throat, top, under, mix, y, near: N, far: O, thigh, shank, hock };
-  return { at: { shoulder: ['y', -100, 0], ...at }, shapes: [
-    behind(E), O.map((o, i) => [far(o.shape), feet(o, i + 2, E), hoof(o.x, shank, cloven)]), tailed(E), H.behind,
+  return { at: { shoulder: ['y', -100, 0], ...(typeof at === 'function' ? at(E) : at) }, shapes: [
+    behind(E), O.map((o, i) => [far(o.shape), feet(o, i + 2, E), foot(o, shank, more, i + 2)]), tailed(E), H.behind,
     f([...top, ...under].map(([u, v], i) => `${num(u)},${num(v)}${i ? '' : '!'}`).join(' ')), over(E),
     soft('shade', 0.33 * L, y(belly * 0.72), 0.075 * L, 0.36 * D, 0.42), soft('shade', 0.7 * L, y(0.82), 0.08 * L, 0.3 * D, 0.42), soft('shade', throat[0] - s * 0.1, throat[1] + s * 0.12, s * 0.24, s * 0.26, 0.4), soft('shade', 0.55 * L, y(1), 0.34 * L, 0.2 * D, 0.35),
-    ...N.flatMap((n, i) => [...near(n.shape, 0.5), n.cover, feet(n, i, E), hoof(n.x, shank, cloven)]),
+    ...N.flatMap((n, i) => [...near(n.shape, 0.5), n.cover, feet(n, i, E), foot(n, shank, more, i)]),
     soft('tint', 0.13 * L, -(R - 15), 0.12 * L, 0.24 * D, 0.22), soft('tint', 0.8 * L, -(100 - 0.36 * D), 0.08 * L, 0.26 * D, 0.18), soft('shade', N[0].J[4][0] - 1, -(hock + 10), 5 * shank, 6, 0.3), front(E), H.front, onto(E),
   ].flat(Infinity) };
 };
+
+const hoofed = beast({ face, legs, foot: (leg, w, { cloven = true }) => hoof(leg.x, w, cloven) });
 
 /** Long hair along the crest of the neck, falling to the near side, with strands. */
 const mane = (fall, { from = 0, to = 1, lock = 2.2, forelock = true } = {}) => ({ top, q }) => {
