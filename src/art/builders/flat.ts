@@ -1,6 +1,7 @@
 import { circle, ellipse, fit, line, ngon, poly, rect, seeded, smooth, type Pt } from '../path';
 import type { Art, Shape } from '../types';
 import { seams } from './balls';
+import { scene as painted } from './scenes';
 
 type P = Record<string, any>;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -115,7 +116,7 @@ const picture = (scene: string, x: number, y: number, w: number, h: number): Sha
 };
 
 /** Paper, cards, doors, signs, paintings: rectangles with true proportions (w × h in any unit). `scene` names what a picture shows. */
-export const flat = ({ w = 210, h = 297, style = 'paper', t, scene }: P): Art => {
+export const flat = ({ w = 210, h = 297, style = 'paper', t, scene }: P, id = ''): Art => {
   const k = 1000 / Math.max(w, h);
   const W = w * k;
   const H = h * k;
@@ -156,8 +157,11 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t, scene }: P): Art =>
     body(m * 0.01);
     range(4).forEach((i) => s.push(['c', rect(W * (0.07 + (i % 2) * 0.45), H * (0.06 + Math.floor(i / 2) * 0.46), W * 0.41, H * 0.42), 1, 'glass']));
   } else if (style === 'portrait' || style === 'landscape') {
-    body(m * 0.01);
-    s.push(...picture(scene ?? style, m * 0.05, m * 0.05, W - m * 0.1, H - m * 0.1), ['k', rect(m * 0.05, m * 0.05, W - m * 0.1, H - m * 0.1), m * 0.012]);
+    // The published size is that of the painting without its frame, so only a sliver of gilding shows around it.
+    const e = m * 0.018;
+    const paint = painted(scene ?? id, e, e, W - 2 * e, H - 2 * e);
+    body(m * 0.006);
+    s.push(...(paint.length ? paint : picture(style, e, e, W - 2 * e, H - 2 * e)), ['k', rect(e, e, W - 2 * e, H - 2 * e), m * 0.006]);
   } else if (style === 'container') {
     body();
     const c = Math.round(W / (m * 0.14));
@@ -417,6 +421,7 @@ export const rod = ({ a = 0.05, style = 'plain' }: P, id: string): Art => {
   else if (style === 'board') s.push(['p', smooth([[0, H * 0.36], [W * 0.05, H * 0.12], [W * 0.35, 0], [W * 0.75, H * 0.1], [W * 0.95, H * 0.34], [W, H / 2], [W * 0.95, H * 0.66], [W * 0.75, H * 0.9], [W * 0.35, H], [W * 0.05, H * 0.88], [0, H * 0.64]], true, 0.12)], ['k', line(W * 0.01, H / 2, W * 0.985, H / 2), H * 0.025, 'wood']);
   else if (style === 'cue') s.push(['p', poly([[0, 0], [W, H * 0.3], [W, H * 0.7], [0, H]])], ['k', line(W * 0.35, 0, W * 0.35, H), W * 0.004], ['k', line(W * 0.985, 0, W * 0.985, H), W * 0.003]);
   else if (style === 'baguette') s.push(['p', smooth([[0, H / 2], [W * 0.04, H * 0.12], [W * 0.3, 0], [W * 0.7, 0], [W * 0.96, H * 0.12], [W, H / 2], [W * 0.96, H * 0.9], [W * 0.7, H], [W * 0.3, H], [W * 0.04, H * 0.9]])], ...range(6).map((i): Shape => ['k', line(W * (0.13 + i * 0.14), H * 0.72, W * (0.2 + i * 0.14), H * 0.24), H * 0.07]));
+  else if (style === 'hotdog') s.push(['p', rect(W * 0.004, H * 0.08, W * 0.992, H * 0.84, H * 0.42)], ['p', rect(0, H * 0.27, W, H * 0.46, H * 0.23), '', 1, 'sausage'], ['k', smooth(range(61).map((i): Pt => [W * (0.012 + i * 0.01627), H * (0.5 + (i % 2 ? 0.11 : -0.11))]), false), H * 0.1, 'mustard']);
   else if (style === 'film') { const c = Math.round(W / (H * 0.62)); s.push(['p', rect(0, 0, W, H)], ...range(c).flatMap((i): Shape[] => [0.09, 0.79].map((y) => ['c', rect(((i + 0.3) * W) / c, H * y, (W / c) * 0.4, H * 0.12), 1])), ...range(Math.floor(c / 2)).map((i): Shape => ['c', rect(((i * 2 + 0.25) * W) / c, H * 0.29, (W / c) * 1.5, H * 0.42), 1, 'photo'])); }
   // The two strands of DNA wound around each other; only its length can be to scale.
   else if (style === 'helix') { const turns = 30; const w = H * 0.15; const y = (t: number, d: number) => H / 2 + d * (H / 2 - w / 2) * Math.sin(t * turns * 6.2832); s.push(...range(turns * 6).map((i): Shape => { const t = (i + 0.5) / (turns * 6); return ['s', line(t * W, y(t, 1), t * W, y(t, -1)), 1.6, 1, i % 2 ? 'yellow' : 'green']; }), ...[1, -1].map((d): Shape => ['s', smooth(range(turns * 10 + 1).map((i): Pt => { const t = i / (turns * 10); return [w / 2 + t * (W - w), y(t, d)]; }), false), w, 1, d > 0 ? 'strand' : 'strand2'])); }

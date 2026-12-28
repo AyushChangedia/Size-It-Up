@@ -27,6 +27,19 @@ export const course = ({ style = 'river' }: P, id: string): Art => {
   else if (style === 'road') { const d = way(15); s.push(['s', d, 30]); range(28).forEach((i) => { const x = (i + 0.3) * (W / 28); s.push(['k', line(x, mid(x), x + 16, mid(x + 16)), 3.4, 'line']); }); for (const e of [-12, 12]) s.push(['k', smooth(range(41).map((i): Pt => [i * 25, mid(i * 25) + e]), false), 1.6, 'line']); }
   else if (style === 'canal') s.push(['p', rect(0, H * 0.3, W, H * 0.4)], ...range(12).map((i): Shape => ['k', `M${40 + i * 80} ${H * 0.5}q12 -9 24 0t24 0`, 4, 'tint']), ...[0.3, 0.7].map((y): Shape => ['k', line(0, H * y, W, H * y), 14, 'bank']));
   else if (style === 'wall') range(26).forEach((i) => { const x = i * (W / 26); const y = mid(x); s.push(['p', rect(x, y, W / 26 + 1, 26)], ['p', rect(x, y - 9, (W / 26) * 0.55, 10)]); if (i % 6 === 2) s.push(['p', rect(x - 4, y - 28, W / 26 + 8, 54)]); });
+  else if (style === 'fence') s.push(['p', smooth([...range(27).map((i): Pt => [(i * W) / 26, mid((i * W) / 26) + 8]), ...range(27).map((i): Pt => { const x = W - (i * W) / 26; return [x, mid(x) + 17]; })], true, 0.1), '', 1, 'ground'], ...[-26, -14, -2].map((d): Shape => ['s', smooth(range(41).map((i): Pt => [2 + i * 24.9, mid(2 + i * 24.9) + d]), false), 2]), ...range(26).map((i): Shape => { const x = 6 + i * 39.5; return ['s', line(x, mid(x) - 34, x, mid(x) + 10), 6, 1, 'mast']; }));
+  else if (style === 'jam') {
+    const e = (d: number) => smooth(range(41).map((i): Pt => [i * 25, mid(i * 25) + d]), false);
+    s.push(['s', way(21), 42], ['k', e(0), 2, 'line'], ['k', e(-18), 1.4, 'line'], ['k', e(18), 1.4, 'line']);
+    // Bumper to bumper on both lanes, a lorry now and then
+    [-9, 9].forEach((d, lane) => { let x = 8 + lane * 5; while (x < W - 26) { const w = r() < 0.2 ? 24 : 12; const lean = (Math.atan2(mid(x + w) - mid(x), w) * 180) / Math.PI; s.push(inlay(ellipse(x + w / 2, mid(x + w / 2) + d, w / 2, 5, lean), ['white', 'red', 'car', 'silver', 'dark'][Math.floor(r() * 5)])); x += w + 3 + r() * 3; } });
+  } else if (style === 'chain') range(66).forEach((i) => { const x = 8 + i * 15.13; const y = mid(x); const tone = ['yellow', 'green', 'red', 'blue', 'white', 'shirt'][i % 6]; s.push(['p', circle(x, y - 17, 5), '', 1, 'skin'], ['s', line(x, y - 7, x, y + 16), 9, 1, tone]); if (i) s.push(['s', `M${x - 15.13 + 3} ${mid(x - 15.13) - 6}Q${x - 7.6} ${y + 6} ${x - 3} ${y - 6}`, 2.6, 1, 'skin']); });
+  else if (style === 'dam') {
+    // A long heap of branches and mud with still water behind it
+    const top = range(41).map((i): Pt => [(i * W) / 40, mid((i * W) / 40) - 10 - r() * 9]);
+    const foot = range(41).map((i): Pt => { const x = W - (i * W) / 40; return [x, mid(x) + 12 + r() * 9]; });
+    s.push(['p', smooth([...top.map(([x, y]): Pt => [x, y - 22]), ...[...top].reverse()], true, 0.1), '', 1, 'water'], ['p', poly([...top, ...foot])], ...range(120).map((i): Shape => { const x = 14 + (i * (W - 28)) / 120; const y = mid(x) + (r() - 0.5) * 18; const t = (r() - 0.5) * 1.8; return ['s', line(x - 11 * Math.cos(t), y - 11 * Math.sin(t), x + 11 * Math.cos(t), y + 11 * Math.sin(t)), 3, 1, i % 3 ? 'mast' : 'trunk']; }));
+  } else if (style === 'trail') range(150).forEach((i) => { const x = 7 + (i * (W - 14)) / 149; const y = mid(x) + (r() - 0.5) * 22; const lean = (r() - 0.5) * 50; s.push(['p', ellipse(x, y, 5.5, 2.6, lean)], ['p', circle(Math.min(W - 3, x + 6), y + 6 * Math.sin((lean * Math.PI) / 180), 2.2)]); });
   else if (style === 'range') { const pts: Pt[] = [[0, H]]; range(19).forEach((i) => pts.push([((i + 0.5) * W) / 19, i % 2 ? H * (0.55 + r() * 0.2) : H * r() * 0.35])); pts.push([W, H]); s.push(['p', poly(pts)]); pts.slice(1, -1).forEach(([x, y], i) => { if (i % 2 === 0) s.push(inlay(poly([[x, y - 4], [x + 15, y + 27], [x + 4, y + 21], [x - 6, y + 31], [x - 15, y + 25]]), 'cap')); }); return { w: W, h: H, s, m: ['x', 0, 1] }; }
   else if (style === 'reef') range(60).forEach((i) => { const x = (i + 0.5) * (W / 60); s.push(['p', ellipse(x, mid(x) + (r() - 0.5) * 34, 6 + r() * 9, 4 + r() * 7, r() * 90), '', 1, ['coral', 'coral2', 'coral3'][i % 3]]); });
   else if (style === 'lightning') return { w: W, h: H * 2, m: ['x', 0, 1], s: [['s', `M4 ${H}${range(16).map((i) => `L${((i + 1) * (W - 8)) / 16 + 4} ${H + (i % 2 ? 1 : -1) * (14 + r() * 48)}`).join('')}`, 16], ...range(8).map((i): Shape => { const x = 100 + i * 110; const d = i % 2 ? 1 : -1; return ['s', `M${x} ${H}l34 ${d * 40}l-14 ${d * 22}l46 ${d * 34}`, 7, 0.8]; })] };
@@ -42,6 +55,17 @@ export const course = ({ style = 'river' }: P, id: string): Art => {
     const scarp = (y: number): Pt[] => range(27).map((i) => [(i * W) / 26, y + 7 * Math.sin(i * 0.8 + y) + (r() - 0.5) * 9]);
     s.push(['p', poly([...edge(8, 1), ...edge(H - 8, -1).reverse()])], inlay(poly([...scarp(H * 0.33), ...scarp(H * 0.68).reverse()]), 'floor'), ['k', smooth(scarp(H * 0.33), false), 6, 'shade'], ['k', smooth(scarp(H * 0.68), false), 6, 'shade'], ...range(9).map((i): Shape => inlay(ellipse(70 + i * 106, H * (0.46 + 0.08 * (i % 2)), 26 + r() * 22, 6 + r() * 4, (r() - 0.5) * 12), 'water')));
   } else s.push(['s', way(8), 16]);
+  return { w: W, h: H, s, m: ['x', 0, 1] };
+};
+
+/** A cloud of insects: thousands of dots, thickest in the middle. */
+export const swarm = ({ a = 0.2, n = 900 }: P, id: string): Art => {
+  const r = seeded(id);
+  const W = 1000;
+  const H = a * W;
+  const s: Shape[] = [['p', ellipse(W / 2, H / 2, W / 2, H / 2), '', 0.13]];
+  range(n).forEach((i) => { const t = r() * 6.2832; const q = Math.sqrt(r()) * 0.985; const b = 2.2 + r() * 2.8; s.push(['p', ellipse(W / 2 + (W / 2 - 6) * q * Math.cos(t), H / 2 + (H / 2 - 4) * q * Math.sin(t), b * 1.7, b * 0.7, (r() - 0.5) * 60), '', 1, i % 3 ? '' : 'shade']); });
+  s.push(['p', ellipse(5, H / 2, 5, 2.4)], ['p', ellipse(W - 5, H / 2, 5, 2.4)]);
   return { w: W, h: H, s, m: ['x', 0, 1] };
 };
 

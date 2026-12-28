@@ -3,7 +3,6 @@
 import fs from 'node:fs';
 const G = 'game-icons', P = 'pinhead', T = 'temaki', F = 'fa7-solid', M = 'mdi', H = 'healthicons';
 const L = `
-mermaid G:mermaid
 horse-rider G:mounted-knight
 seated-king G:throne-king
 seated-figure G:throne-king {"sub":[-1,-2,-3]}
@@ -15,12 +14,9 @@ bee G:bee
 bison P:bison
 boar G:boar
 camel G:camel
-canada-goose G:canadian-goose
-capybara G:capybara
 caterpillar G:caterpillar
 chicken G:chicken
 rooster G:rooster
-cow G:cow
 cow2 H:animal-cow {"flip":true}
 donkey H:animal-donkey {"flip":true}
 pig G:pig
@@ -30,7 +26,6 @@ deer P:deer-with-antlers
 doe G:deer
 dimetrodon G:dimetrodon
 diplodocus G:diplodocus
-dodo G:dodo
 
 dove G:dove
 dragonfly G:dragonfly {"rot":-45}
@@ -53,16 +48,13 @@ hedgehog G:hedgehog
 heron G:heron
 hummingbird G:hummingbird
 ibis G:ibis
-jellyfish G:jellyfish
 kangaroo G:kangaroo
 kiwi G:kiwi-bird
 koala G:koala
-ladybug G:ladybug {"rot":90}
 spider G:long-legged-spider
 spider2 G:spider-alt
 spider3 H:animal-spider
 maggot G:maggot
-mammoth G:mammoth
 
 mite G:mite
 tick H:animal-tick {"rot":90}
@@ -71,10 +63,7 @@ octopus G:octopus
 ostrich G:ostrich
 owl G:owl
 parasaurolophus G:parasaurolophus
-penguin G:penguin
 
-polar-bear G:polar-bear
-pufferfish G:porcupinefish
 pterodactyl G:pterodactylus
 rabbit G:rabbit
 rat G:rat
@@ -86,7 +75,6 @@ scarab G:scarab-beetle {"rot":90}
 scorpion G:scorpion
 starfish G:sea-star
 sea-turtle G:sea-turtle
-sea-urchin G:sea-urchin
 seagull G:seagull
 seahorse G:seahorse
 sheep G:sheep
@@ -101,14 +89,11 @@ tapir G:tapir
 tortoise G:tortoise
 turtle G:turtle {"rot":90}
 toucan G:toucan
-trilobite G:trilobite {"rot":90}
 tropical-fish G:tropical-fish
 clownfish G:clownfish
 anglerfish G:angler-fish
 raptor G:velociraptor
 vulture G:vulture
-ammonite G:ammonite
-nautilus G:nautilus-shell
 archaeopteryx G:archaeopteryx-fossil
 cicada G:cigale
 cat G:feline
@@ -126,9 +111,7 @@ cat-sitting P:cat-sitting
 parrot P:parrot
 mosquito H:mosquito
 shark M:shark
-hippo F:hippo
 otter F:otter
-locust F:locust
 mouse H:animal-rat {"flip":true}
 
 spoon P:spoon {"rot":45}
@@ -374,13 +357,11 @@ robot-arm M:robot-industrial
 drone H:drone
 typewriter M:typewriter
 calculator M:calculator
-hard-drive M:harddisk
 radio-telescope G:radar-dish
 telescope G:telescope
 microscope G:microscope
 flask G:erlenmeyer
 round-flask G:round-bottom-flask
-test-tube M:test-tube
 syringe G:syringe {"rot":90}
 thermometer G:medical-thermometer {"rot":45}
 magnet G:magnet {"rot":45}
@@ -388,12 +369,10 @@ stethoscope G:stethoscope
 capsule G:pill {"rot":45}
 observatory G:observatory
 apollo-capsule G:apollo-capsule
-lunar-module G:lunar-module
 rover G:mars-curiosity
 space-suit G:space-suit
 satellite F:satellite {"rot":45}
 
-space-shuttle G:space-shuttle
 teddy M:teddy-bear
 kite G:kite {"rot":-45}
 rubber-duck G:plastic-duck
@@ -440,7 +419,6 @@ lantern G:old-lantern
 compass G:compass
 globe G:globe
 hourglass G:hourglass
-bell P:bell
 whistle G:whistle
 gong G:gong
 feather G:feather {"rot":45}
@@ -457,7 +435,6 @@ wheelchair F:wheelchair
 hand P:hand
 footprint M:foot-print {"rot":-20}
 fingerprint H:fingerprint
-snowman F:snowman
 gingerbread G:gingerbread-man
 kidneys P:kidneys
 liver P:liver
@@ -471,7 +448,6 @@ trex-skull G:t-rex-skull
 sperm H:sperm {"rot":45}
 egg-cell H:egg-cell
 blood-cells H:blood-cells
-dna H:dna
 virus H:virus
 bacteria H:bacteria
 cell H:cell-nuclei
@@ -530,7 +506,6 @@ helicopter G:helicopter
 biplane G:airplane
 hot-air-balloon G:air-balloon
 zeppelin G:zeppelin
-hang-glider P:person-piloting-hang-glider
 parachute G:parachute
 canoe P:canoe
 sailboat P:sailboat
@@ -554,16 +529,11 @@ church G:church
 mosque H:mosque
 cathedral-dome F:landmark-dome
 capitol P:classical-building-with-dome-and-flag
-torii P:torii
-moai G:moai
 statue P:classical-statue
 sphinx G:egyptian-sphinx
-obelisk P:obelisk-on-plinth
 tv-tower G:tv-tower
 radio-mast G:radio-tower
-water-tower G:water-tower
 cooling-tower P:cooling-tower
-pylon P:lattice-power-tower
 control-tower T:tower
 crane-tower G:crane
 port-crane P:crane
