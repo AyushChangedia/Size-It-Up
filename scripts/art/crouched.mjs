@@ -16,7 +16,7 @@ const cup = ([x, y, h, w, a]) => {
   const z = place(x, y, h, a); const b = w / h; const draw = (rows) => f(moved(z, rows.map(([u, v]) => `${num(u)},${num(v * b)}`).join(' ')));
   return { whole: draw([[-0.1, -0.5], [0.14, -0.9], [0.48, -1.06], [0.82, -0.76], [1, 0], [0.86, 0.72], [0.52, 1.02], [0.18, 0.84], [-0.1, 0.46]]), hollow: draw([[0.06, -0.24], [0.34, -0.7], [0.66, -0.62], [0.88, 0.04], [0.76, 0.6], [0.48, 0.84], [0.2, 0.66], [0.04, 0.24]]), z, b };
 };
-const roundEar = (ear, tone = 'ear') => { const { whole, hollow, z, b } = cup(ear); const [, , h, w] = ear; return [as(tone, ...near(whole, 0.35)), patch('earskin', hollow), soft('shade', ...z(0.2, 0.1 * b), h * 0.26, w * 0.5, 0.42), soft('gleam', ...z(0.72, -0.3 * b), h * 0.16, w * 0.3, 0.16), tufts('hairlight', range(7).map((i) => z(0.1 + 0.07 * i, b * (-0.5 - 0.05 * (i % 3)))), w * 0.5, -h * 0.05, 0.16, 0.5)]; };
+export const roundEar = (ear, tone = 'ear') => { const { whole, hollow, z, b } = cup(ear); const [, , h, w] = ear; return [as(tone, ...near(whole, 0.35)), patch('earskin', hollow), soft('shade', ...z(0.2, 0.1 * b), h * 0.26, w * 0.5, 0.42), soft('gleam', ...z(0.72, -0.3 * b), h * 0.16, w * 0.3, 0.16), tufts('hairlight', range(7).map((i) => z(0.1 + 0.07 * i, b * (-0.5 - 0.05 * (i % 3)))), w * 0.5, -h * 0.05, 0.16, 0.5)]; };
 const longEar = (ear, tone = 'ear') => leaf(here, 1, ear, tone);
 
 /** A foot flat on the ground from heel to toe, h high, with toes and small claws. */
@@ -26,14 +26,14 @@ const sole = (x0, x1, h, tone = 'paw', claw = 0.9) => {
 };
 /** Whiskers spread from the upper lip, `len` long, at the angles given (0: forwards, 90: down). */
 const feelers = ([x, y], len, angles, w = 0.16) => as('whisker', ...angles.map((a, i) => { const z = place(x - 1.2 * (i % 3), y + 0.5 * ((i * 2) % 3), len * (0.8 + 0.4 * chance(i + len)), a); return see(l(moved(z, `0,0 0.5,${num(-0.05)} 1,${num(0.04)}`), w), 0.75); }));
-const FEELERS = [-24, -10, 4, 18, 32, 158, 172, 186];
+export const FEELERS = [-24, -10, 4, 18, 32, 158, 172, 186];
 
 /**
  * top: from the rump over back and forehead to the nose; low: from there under chin and belly back to the rump; arc: front edge of the
  * thigh from the loin to the knee; hind: [heel, toe, height] of its foot; arm: tube from the shoulder to the wrist; hand: like hind;
  * step: how far the far feet stand off; ears: [near, far] as [x, y, length, half width, direction]; eye: [x, y, radius].
  */
-const crouch = ({ top, low, arc, hind, arm, hand, step = [7, 7], ears, ear = roundEar, eye: [ex, ey, er], ring, iris, nose, mouth, belly = 0.7, coatline = 3.3, pale = [], tailed = () => [], over = () => [], front = () => [], onto = () => [], hairs = 120, lay = [-3.6, 1.5], feel = [], at = { hb: ['x', 0, 100] }, tone = 'paw' }) => {
+export const crouch = ({ top, low, arc, hind, arm, hand, step = [7, 7], ears, ear = roundEar, eye: [ex, ey, er], ring, iris, nose, mouth, belly = 0.7, coatline = 3.3, pale = [], tailed = () => [], over = () => [], front = () => [], onto = () => [], hairs = 120, lay = [-3.6, 1.5], feel = [], at = { hb: ['x', 0, 100] }, tone = 'paw' }) => {
   const E = { top: list(top), under: list(low) }; const xy = coat(E); const edge = list(arc); const [sx, sy, sr] = arm[0];
   const strokes = (one, seed) => tufts(one, range(hairs).map((i) => xy(8 + 82 * chance(i + seed), 0.06 + 0.8 * chance(i + seed + 300))), ...lay, 0.15, 0.5);
   return { at, shapes: [

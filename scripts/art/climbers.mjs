@@ -1,0 +1,64 @@
+// Monkeys and lemurs on the body plan of the animals with paws (pawed.mjs), in percent of their shoulder height, facing right; hands and
+// feet flat on the ground, long limbs, short faces with the eyes in front.
+import { as, brush, chance, dot, ell, f, k, locks, near, patch, range, soft, tail, tube } from './pen.mjs';
+import { shade } from './upright.mjs';
+import { moved, num } from './saurians.mjs';
+import { coat, sock } from './hoofed.mjs';
+import { FEELERS, crouch, roundEar } from './crouched.mjs';
+import { BEAR, marks, pawed, shaggy, tailbands, tufts } from './pawed.mjs';
+
+/** Heads in profile, in shares of their length, as in pawed.mjs. */
+const FACES = {
+  // a long ridged snout under a heavy brow
+  mandrill: { top: '-0.08,-0.06 -0.04,-0.32 0.08,-0.47 0.22,-0.5 0.34,-0.45 0.42,-0.37 0.5,-0.32 0.64,-0.27 0.8,-0.235 0.92,-0.2 0.985,-0.12 1,0.0 0.985,0.08!', low: '0.985,0.17 0.92,0.235 0.78,0.25 0.62,0.27 0.46,0.32 0.28,0.36 0.1,0.34 -0.06,0.2', eye: [0.4, -0.24, 0.03], nose: '0.9,-0.2 0.97,-0.15 1.01,-0.04 0.99,0.03 0.95,0.02 0.91,-0.07', hole: [0.972, -0.05], mouth: '0.985,0.09 0.9,0.125 0.76,0.13 0.6,0.14', pads: [], brow: 0, ear: [0.1, -0.17, 0.1, -96], poll: [-0.02, -0.3], throat: [0.14, 0.34] },
+  // round skull, short muzzle
+  capuchin: { top: '-0.1,-0.04 -0.08,-0.32 0.04,-0.5 0.24,-0.58 0.46,-0.55 0.62,-0.44 0.7,-0.32 0.74,-0.22 0.82,-0.15 0.92,-0.1 0.985,-0.03 1,0.08 0.98,0.14!', low: '0.985,0.22 0.93,0.29 0.8,0.32 0.64,0.36 0.46,0.4 0.26,0.4 0.06,0.32 -0.08,0.14', eye: [0.68, -0.17, 0.058], nose: '0.87,-0.1 0.93,-0.075 0.975,-0.015 0.95,0.03 0.9,0.02 0.86,-0.035', hole: [0.925, -0.01], mouth: '0.985,0.145 0.9,0.17 0.8,0.17 0.7,0.19', pads: [], brow: 0, ear: [0.24, -0.09, 0.13, -98], poll: [-0.06, -0.3], throat: [0.14, 0.38] },
+  // the snout of a fox under large eyes
+  lemur: { top: '-0.08,-0.05 -0.05,-0.3 0.06,-0.43 0.22,-0.47 0.38,-0.42 0.5,-0.32 0.6,-0.215 0.72,-0.15 0.85,-0.115 0.94,-0.1 0.99,-0.06 1,0.0 0.985,0.035!', low: '0.95,0.09 0.87,0.115 0.75,0.135 0.6,0.19 0.44,0.27 0.26,0.32 0.08,0.29 -0.06,0.16', eye: [0.52, -0.17, 0.07], nose: '0.93,-0.105 0.985,-0.07 1.012,-0.01 0.985,0.03 0.95,0.005 0.925,-0.05', hole: [0.978, -0.03], mouth: '0.975,0.04 0.87,0.06 0.76,0.062 0.66,0.08', pads: [], brow: 0, ear: [0.12, -0.36, 0.34, 0.15, -92], poll: [-0.04, -0.27], throat: [0.14, 0.3] },
+};
+/** A patch of colour on the head, clipped to it. */
+const onHead = (E, tone, points) => patch(tone, f(moved(E.q, points)));
+/** Everything about the eye again, over patches of colour that covered it. */
+const gaze = (E, [u, v, r], pupil = 0.55, tone = 'hazel') => [as('dark', dot(...E.q(u, v), r * E.s * 1.24, false)), as(tone, dot(...E.q(u, v), r * E.s, false)), as('dark', dot(...E.q(u + r * 0.12, v), r * E.s * pupil, false)), as('gleam', dot(...E.q(u - r * 0.24, v - r * 0.34), r * E.s * 0.22, false))];
+/** Long thin legs that stand on palms and soles. */
+const APE = { ...BEAR, gait: 'ape', claws: 0 };
+
+export const climbers = {
+  // Mandrill, an old male: red ridge between ribbed blue cheeks, golden beard, stump of a tail, a behind in blue, violet and red.
+  mandrill: pawed({ ...APE, L: 104, R: 88, back: [[0.17, 90], [0.4, 94], [0.6, 99]], B: 92, D: 48, belly: 0.8, head: [FACES.mandrill, 50, 28, 101, -108], crest: 8, dip: 2, chest: 2, legs: [0.86, 0.9, 9], toe: [22, 6.6], sole: [29, 7], paws: 'paw', step: [16, -15], at: ({ q }) => ({ hb: ['x', -1, q(1, 0)[0]] }),
+    tailed: () => tail([[4, -80, 4], [-3, -84, 4.2], [-6, -91, 3.4], [-6.4, -97, 1.6]]),
+    over: (E) => { const at = coat(E); return [brush('fair', [[0.34 * E.L, -53, 6], [0.5 * E.L, -53, 7], [0.76 * E.L, -53, 7]], 0.8), brush('saddle', [[8, -84, 7], [30, -90, 8], [60, -95, 9], [84, -103, 9]], 0.3), tufts('hairlight', range(70).map((i) => at(6 + 88 * chance(i), 0.05 + 0.7 * chance(i + 90))), -4, 2.2, 0.3, 0.45)]; },
+    front: (E) => [patch('rump', f('-4,-80 3,-83 9,-76 10,-64 6,-55 -4,-52')), patch('rump2', f('-4,-73 2,-74 4.6,-67 2.6,-60 -4,-59')), shaggy(E, 70),
+      ...near(f(locks([[0.02, -0.42], [-0.18, -0.3], [-0.34, -0.06], [-0.42, 0.22], [-0.36, 0.52], [-0.14, 0.72], [0.12, 0.7], [0.3, 0.5], [0.3, 0.2], [0.16, -0.1]].map((o) => E.q(...o).map((v) => v.toFixed(1)).join(',')).join(' '), 1.6)), 0.4), tufts('hairline', range(60).map((i) => E.q(-0.3 + 0.56 * chance(i + 7), -0.24 + 0.84 * chance(i + 200))), -4.4, 5.4, 0.3, 0.5), tufts('hairlight', range(50).map((i) => E.q(-0.3 + 0.5 * chance(i + 17), -0.24 + 0.84 * chance(i + 300))), -4, 5, 0.3, 0.5)],
+    onto: (E) => [as('gold', ...near(f(locks([[0.2, 0.24], [0.4, 0.27], [0.6, 0.24], [0.72, 0.25], [0.68, 0.4], [0.54, 0.52], [0.38, 0.56], [0.22, 0.44]].map((o) => E.q(...o).map((v) => v.toFixed(1)).join(',')).join(' '), 1.6)), 0.4)), E.S('fair', [0.3, 0.14, 0.17, 0.14], 0.9), E.S('fair', [0.26, 0.2, 0.14, 0.12], 0.8), E.S('saddle', [0.4, -0.25, 0.14, 0.1], 0.75),
+      onHead(E, 'blue', '0.47,-0.22 0.58,-0.215 0.7,-0.18 0.84,-0.14 0.9,-0.06 0.88,0.04 0.76,0.09 0.6,0.07 0.48,-0.02 0.45,-0.12'), ...range(5).map((i) => shade(k(moved(E.q, `${num(0.49 + 0.015 * i)},${num(-0.17 + 0.046 * i)} ${num(0.64 + 0.02 * i)},${num(-0.155 + 0.043 * i)} ${num(0.8 + 0.012 * i)},${num(-0.11 + 0.034 * i)}`), 0.55))), ...range(5).map((i) => as('tint', k(moved(E.q, `${num(0.5 + 0.015 * i)},${num(-0.15 + 0.046 * i)} ${num(0.64 + 0.02 * i)},${num(-0.135 + 0.043 * i)} ${num(0.79 + 0.012 * i)},${num(-0.092 + 0.034 * i)}`), 0.4))),
+      onHead(E, 'red', '0.44,-0.42 0.54,-0.36 0.72,-0.32 0.9,-0.28 1.04,-0.16 1.05,0.07 0.96,0.07 0.92,-0.04 0.9,-0.13 0.78,-0.185 0.62,-0.225 0.5,-0.245 0.45,-0.3'), onHead(E, 'red', '1.04,0.06 0.94,0.085 0.82,0.1 0.7,0.11 0.7,0.17 0.84,0.17 0.95,0.155 1.04,0.14'), as('lipline', k(moved(E.q, FACES.mandrill.mouth), 0.6)), as('dark', ell(...E.q(0.972, -0.05), 0.8, 1.3)), E.S('shade', [0.42, -0.34, 0.1, 0.05], 0.5), gaze(E, FACES.mandrill.eye)] }),
+  // Pygmy marmoset, crouching: tiny face in a mane that hides the ears, claws on hands and feet, a ringed tail longer than the body.
+  marmoset: crouch({
+    top: '0.8,-16 1.4,-26 6,-36 14,-43 26,-47 39,-46.6 50,-44.6 58,-45.6 64,-52 71,-58.4 79,-60.6 87,-58 93,-51.4 96.4,-44 98.6,-38 100,-33', low: '99.4,-28.6 96.6,-24.6! 91,-21.4 85,-18 79,-14 72,-10 64,-8 52,-7.4 41,-8 35,-5.4 26,-3.8 14,-4.2 4,-8.6',
+    arc: '24,-39 35,-33 41,-24 41,-14 35,-6.4', hind: [17, 40, 5], arm: [[66, -27, 7], [70, -17, 4.8], [72, -9, 3.2], [73.4, -2.8, 2.6]], hand: [71, 84, 3.4], ears: [], eye: [90.4, -40.6, 2.8], ring: 0, iris: 0.62, nose: '96.4,-35.4 99,-34.4 100.4,-32 99.2,-30 97,-31.4', mouth: '99,-27.4 96,-26.2 92.6,-27', belly: 0.5, hairs: 220, lay: [-5, 2.4], feel: [[95, -29], 8, FEELERS, 0.16],
+    tailed: () => { const T = [[6, -22, 4], [-8, -14, 5], [-28, -8, 5.4], [-54, -7, 5.4], [-80, -10, 5.2], [-104, -20, 4.8], [-120, -36, 4.2], [-124, -52, 2]]; return [tail(T), marks('saddle', tailbands(T, 0.06, 0.96, 16, 1.7, 9))]; },
+    over: () => marks('saddle', range(11).flatMap((i) => { const x = 12 + i * 5; return [tube([[x + 2.4, -48, 0.9], [x + 0.6, -36, 1.2], [x - 2.6, -24, 0.4]])]; })),
+    onto: () => [as('mane', ...near(f(locks('84,-60 74,-62 66,-56 61,-47 59.6,-36 63,-26 70,-19 78,-17 85,-19.6 88.6,-25 85.6,-32 85.4,-41 86.6,-49 90,-55', 2.6)), 0.4)), tufts('hairline', range(60).map((i) => [63 + 20 * chance(i + 7), -56 + 34 * chance(i + 70)]), -5, 3.4, 0.24, 0.6), tufts('hairlight', range(50).map((i) => [64 + 20 * chance(i + 17), -57 + 34 * chance(i + 170)]), -5, 3.4, 0.22, 0.55), soft('fair', 92, -46.6, 3.4, 2, 0.8), soft('fair', 93.4, -31, 3.4, 3, 0.7),
+      as('claw', ...[80, 82.4, 84.4].map((x) => tube([[x - 1, -1.8, 0.7], [x + 1, -1.2, 0.5], [x + 2.2, -0.2, 0.12]])))],
+  }),
+  // Madame Berthe's mouse lemur on a branch: round eyes, a white stripe between them, hands that grip.
+  'mouse-lemur': crouch({
+    top: '0.8,-15 1.8,-25 6,-35 14,-42 26,-45.6 38,-45 49,-42 57,-41 63,-45 70,-50.4 78,-52 85,-49.4 90.6,-43.6 95,-37.4 98.4,-33.4 100,-30.4', low: '99.6,-27.6 97.4,-25! 92,-21.4 86,-18.4 80,-14.6 73,-10.4 65,-7.8 53,-6.6 42,-7 35,-5 26,-3.8 14,-4.2 4,-8.6',
+    arc: '23,-37 34,-31 40,-22 40,-13 34,-6', hind: [16, 38, 5], arm: [[67, -24, 6], [71, -15, 4], [72.6, -8, 2.8], [73.6, -2.6, 2.3]], hand: [70, 82, 3.6], ears: [[69, -48, 15.4, 6.6, -112], [74, -49.6, 14.4, 5.4, -88]], eye: [87.4, -37.4, 5], ring: 0, iris: 0.46, nose: '96.6,-33 99.2,-32 100.4,-29.8 99.2,-27.8 97,-29', mouth: '99,-25.8 96,-24.4 92,-25.2', belly: 0.95, hairs: 200, lay: [-4, 1.8], feel: [[95, -28], 15, FEELERS, 0.14],
+    tailed: () => [as('trunk', ...near(f('-60,1 -20,-0.6 20,0.4 60,-0.8 92,0.4 118,-1 119,9 92,10.6 60,9.4 20,10.8 -20,9.6 -60,10.8'), 0.6), ...near(tail([[96, 3, 3.4], [108, -9, 2.8], [120, -17, 2]]), 0.5)), tail([[7, -22, 3.8], [-6, -20, 4.4], [-22, -14, 4.6], [-40, -4, 4.4], [-54, 12, 4], [-62, 32, 3.8], [-62, 54, 3.4], [-56, 70, 1.6]])],
+    over: () => brush('saddle', [[8, -40, 3], [30, -45, 3], [52, -42, 3]], 0.6), front: () => soft('fair', 90, -23, 8, 4, 0.9),
+    onto: () => [soft('saddle', 87, -37.6, 7.4, 6.8, 0.9), patch('fair', f('91.4,-48 93.4,-42 95.8,-35.6 99,-32.6 96.4,-29 93.6,-31.8 92.4,-37.8 89.6,-44')), as('dark', dot(87.4, -37.4, 5.2, false)), as('hazel', dot(87.4, -37.4, 4.5, false)), as('dark', dot(88, -37.4, 2.3, false)), as('gleam', dot(86, -39.2, 1.1, false)), patch('nose', f('96.6,-33 99.2,-32 100.4,-29.8 99.2,-27.8 97,-29')), roundEar([69, -48, 15.4, 6.6, -112])],
+  }),
+  // Tufted capuchin: dark cap, limbs and tail, pale face and shoulders, tail carried in a curl.
+  capuchin: pawed({ ...APE, L: 112, R: 101, back: [[0.17, 105], [0.4, 105], [0.62, 101]], B: 105, D: 40, belly: 0.82, head: [FACES.capuchin, 50, 4, 118, -108], crest: 3, dip: 3, legs: [0.74, 0.82, 9], toe: [28, 6.2], sole: [36, 6.4], paws: 'black', step: [18, -17], at: ({ q }) => ({ hb: ['x', -1, q(1, 0.04)[0]] }), look: { pupil: 0.6 },
+    behind: () => as('black', tail([[7, -86, 5.4], [-10, -98, 6.2], [-32, -96, 6.4], [-52, -78, 6.2], [-62, -54, 5.8], [-56, -32, 5.2], [-38, -24, 4.6], [-26, -36, 4], [-32, -48, 3]])), feet: (n, i) => [sock('black', n, i % 2 ? 3 : 4), brush('black', n.J.slice(i % 2 ? 2 : 3, 5).map(([x, y, r]) => [x, y, r]), 0.6)],
+    over: (E) => { const at = coat(E); return [brush('fair', [[0.86 * E.L, -84, 14], [E.C[0] - 2, -82, 12], [0.8 * E.L, -66, 9]], 0.7), brush('saddle', [[6, -92, 6], [36, -97, 7], [72, -95, 6]], 0.6), tufts('hairlight', range(60).map((i) => at(6 + 100 * chance(i), 0.1 + 0.7 * chance(i + 90))), -4, 2, 0.3, 0.45)]; }, front: (E) => shaggy(E, 60),
+    onto: (E) => [onHead(E, 'face', '0.5,-0.36 0.6,-0.4 0.72,-0.34 0.8,-0.2 1.05,-0.12 1.05,0.36 0.7,0.42 0.52,0.36 0.44,0.2 0.48,-0.05 0.44,-0.2'), onHead(E, 'black', '0.16,-0.66 0.6,-0.6 0.66,-0.42 0.52,-0.35 0.46,-0.24 0.44,-0.08 0.5,0.12 0.52,0.34 0.42,0.42 0.32,0.3 0.3,0.0 0.16,-0.12 -0.12,-0.1 -0.14,-0.5'), as('black', f(locks(moved(E.q, '0.08,-0.52 0.2,-0.66 0.34,-0.72 0.46,-0.7 0.5,-0.56 0.36,-0.5'), 1.5))),
+      E.S('muzzle', [0.88, 0.1, 0.13, 0.17], 0.8), E.S('shade', [0.74, -0.26, 0.09, 0.05], 0.45), E.S('shade', [0.66, 0.02, 0.08, 0.05], 0.25), as('nose', f(moved(E.q, FACES.capuchin.nose))), as('dark', ell(...E.q(0.935, -0.008), 0.7, 0.9)), as('lipline', k(moved(E.q, FACES.capuchin.mouth), 0.7)), gaze(E, FACES.capuchin.eye, 0.6), E.H.ear()] }),
+  // Ring-tailed lemur, stretched out from the nose to the tip of a tail with thirteen black rings.
+  lemur: pawed({ ...APE, L: 108, R: 110, back: [[0.17, 113], [0.4, 110], [0.62, 102]], B: 110, D: 40, belly: 0.82, head: [FACES.lemur, 42, 12, 118, -112], crest: 2, dip: 1, legs: [0.8, 0.74, 9], toe: [28, 6], sole: [38, 6.2], paws: 'paw', step: [17, -16], at: ({ q }) => ({ total: ['x', -216, q(1, 0)[0]], hb: ['x', -1, q(1, 0)[0]] }), look: { pupil: 0.42 },
+    behind: () => { const T = [[7, -92, 5.6], [-12, -88, 7], [-44, -78, 8.6], [-84, -70, 9.2], [-126, -70, 9.2], [-166, -76, 8.8], [-196, -84, 7.6], [-214, -89, 3]]; return [as('fair', ...tail(T)), marks('black', tailbands(T, 0.1, 0.94, 13, 4.1, 13)), patch('black', dot(-212, -88.6, 8, false))]; },
+    over: (E) => { const at = coat(E); return [brush('fair', [[0.32 * E.L, -63, 6], [0.55 * E.L, -62, 7], [0.86 * E.L, -60, 8], [E.C[0] - 1, -72, 8]], 0.95), brush('sorrel', [[16, -104, 7], [50, -102, 7], [80, -98, 7]], 0.35), tufts('hairlight', range(60).map((i) => at(6 + 92 * chance(i), 0.1 + 0.6 * chance(i + 90))), -4, 2, 0.3, 0.45)]; }, front: (E) => shaggy(E, 60),
+    onto: (E) => [onHead(E, 'fair', '0.38,-0.44 0.52,-0.36 0.62,-0.24 0.76,-0.18 0.8,0.0 0.76,0.16 0.6,0.24 0.4,0.32 0.2,0.36 0.12,0.2 0.24,0.02 0.3,-0.16 0.3,-0.32'), onHead(E, 'black', '0.42,-0.24 0.5,-0.29 0.6,-0.25 0.64,-0.16 0.6,-0.07 0.5,-0.06 0.42,-0.13'), onHead(E, 'black', '0.8,-0.16 0.9,-0.16 1.05,-0.1 1.05,0.08 0.9,0.13 0.8,0.13 0.77,0.0'), as('lipline', k(moved(E.q, FACES.lemur.mouth), 0.5)), gaze(E, FACES.lemur.eye, 0.42), E.H.ear()] }),
+};

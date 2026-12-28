@@ -71,6 +71,11 @@ const LEGS = {
     hind: [[R - 11, 0.6, 27 * thigh, 0.1], [R - 26, -0.7, 30 * thigh, 0.18], [e + 9, 0.016 * L, 29 * thigh, 0.3], [z(e + 9, h + 2, 0.33), 0.06 * L, 21.6 * thigh, 0.46], [z(e + 9, h + 2, 0.6), 0.094 * L, 13.6 * thigh, 0.66], [z(e + 9, h + 2, 0.82), 0.07 * L, 9.6 * shank, 0.86], [h + 2, 0.022 * L, 9.4 * shank, 0.94], [h - 4, 0.026 * L, 7.4 * shank, 1], [h * 0.5, 0.044 * L, 6.6 * shank, 1], [5.4, 0.052 * L, 7.6 * shank, 1]],
     fore: [[e + 18, 0.735 * L, 20 * thigh, 0.1], [e + 3, 0.75 * L, 16.4 * thigh, 0.24], [z(e + 3, w, 0.35), 0.772 * L, 12 * thigh, 0.44], [z(e + 3, w, 0.72), 0.786 * L, 9.6 * shank, 0.74], [w, 0.79 * L, 8.8 * shank, 0.92], [w * 0.58, 0.796 * L, 7.4 * shank, 1], [5.4, 0.8 * L, 7.8 * shank, 1]],
   }),
+  // long and slender on palms and soles, knee and elbow a little bent
+  ape: ({ L, R, e, thigh, shank, z }) => ({
+    hind: [[R - 12, 0.6, 34 * thigh, 0.1], [R - 28, -0.6, 37 * thigh, 0.18], [e + 10, 0.02 * L, 34 * thigh, 0.3], [z(e + 10, 8, 0.32), 0.068 * L, 25 * thigh, 0.48], [z(e + 10, 8, 0.56), 0.1 * L, 17.6 * thigh, 0.68], [z(e + 10, 8, 0.8), 0.062 * L, 15 * shank, 0.86], [8, 0.022 * L, 12.4 * shank, 1], [4, 0.014 * L, 12.4 * shank, 1]],
+    fore: [[e + 22, 0.71 * L, 27 * thigh, 0.1], [e + 5, 0.72 * L, 21 * thigh, 0.24], [z(e + 5, 10, 0.34), 0.725 * L, 15.4 * thigh, 0.44], [z(e + 5, 10, 0.68), 0.756 * L, 13 * shank, 0.74], [11, 0.79 * L, 10.6 * shank, 0.94], [4, 0.794 * L, 10.8 * shank, 1]],
+  }),
   // on the whole sole, the heel close to the ground
   bear: ({ L, R, e, thigh, shank, z }) => ({
     hind: [[R - 14, 0.4, 38 * thigh, 0.1], [R - 32, -1, 42 * thigh, 0.18], [e + 8, 0.004 * L, 41 * thigh, 0.3], [z(e + 8, 8, 0.3), 0.036 * L, 34 * thigh, 0.46], [z(e + 8, 8, 0.58), 0.062 * L, 25 * thigh, 0.66], [z(e + 8, 8, 0.82), 0.056 * L, 20 * shank, 0.86], [9, 0.04 * L, 19 * shank, 1], [5, 0.036 * L, 19 * shank, 1]],
@@ -90,7 +95,7 @@ const paw = ({ x, w }, thick, { toe = [17, 8.4], sole = toe, claws, claw = 'claw
   const [W, H] = (i % 2 ? toe : sole).map((v) => v * thick);
   const part = f(`${num(x - 0.5)},${num(-H * 0.7)} ${num(x - 1)},${num(-H * 0.3)} ${num(x + 0.4)},-0.2 ${num(x + W * 0.5)},0 ${num(x + W * 0.93)},-0.2 ${num(x + W)},${num(-H * 0.32)} ${num(x + W * 0.93)},${num(-H * 0.7)} ${num(x + W * 0.76)},${num(-H * 0.94)} ${num(x + w * 0.96)},${num(-H * 1.12)} ${num(x + w * 0.5)},${num(-H * 1.2)}`);
   const front = 1 - (0.48 * toe[0] * thick) / W; const at = (t) => x + W * (front + (1 - front) * t);
-  return [paws ? as(paws, part) : i > 1 ? far(part) : part, soft('shade', x + W * 0.5, -0.4, W * 0.5, H * 0.24, 0.45), shade(...[0.02, 0.38, 0.69].map((t, j) => k(`${num(at(t - 0.1))},${num(-H * (0.74 - j * 0.05))} ${num(at(t + 0.03))},${num(-H * 0.42)} ${num(at(t - 0.01))},-0.4`, 0.55 * thick))), claws ? as(claw, ...[0.2, 0.55, 0.84, 1.0].map((t) => { const [c, z] = [at(t), claws * (0.86 + 0.14 * t)]; return near(f(`${num(c - z * 0.16)},${num(-H * 0.36)} ${num(c + z * 0.3)},${num(-H * 0.36)} ${num(c + z * 0.72)},${num(-H * 0.2)} ${num(c + z)},-0.1! ${num(c + z * 0.5)},${num(-H * 0.1)} ${num(c + z * 0.06)},${num(-H * 0.16)}`), 0.25); })) : []];
+  return [paws ? as(paws, part) : i > 1 ? far(part) : part, paws && i > 1 ? soft('shade', x + W * 0.5, -H * 0.6, W * 0.56, H * 0.7, 0.55) : [], soft('shade', x + W * 0.5, -0.4, W * 0.5, H * 0.24, 0.45), shade(...[0.02, 0.38, 0.69].map((t, j) => k(`${num(at(t - 0.1))},${num(-H * (0.74 - j * 0.05))} ${num(at(t + 0.03))},${num(-H * 0.42)} ${num(at(t - 0.01))},-0.4`, 0.55 * thick))), claws ? as(claw, ...[0.2, 0.55, 0.84, 1.0].map((t) => { const [c, z] = [at(t), claws * (0.86 + 0.14 * t)]; return near(f(`${num(c - z * 0.16)},${num(-H * 0.36)} ${num(c + z * 0.3)},${num(-H * 0.36)} ${num(c + z * 0.72)},${num(-H * 0.2)} ${num(c + z)},-0.1! ${num(c + z * 0.5)},${num(-H * 0.1)} ${num(c + z * 0.06)},${num(-H * 0.16)}`), 0.25); })) : []];
 };
 export const pawed = beast({ face: muzzle, legs: limbs, foot: paw });
 /** Head and body from the rump to the nose; with the tip of the tail also the whole length. */

@@ -1,6 +1,6 @@
 // Small and middle-sized mammals from the side, facing right, with their feet on y = 0. Most are drawn in percent of head
 // and body (rump x = 0, nose x = 100), those measured at the shoulder in percent of that height.
-import { as, dot, ell, f, far, k, l, limb, near, patch, range, see, tube } from './pen.mjs';
+import { as, dot, ell, f, k, l, limb, near, range, see } from './pen.mjs';
 import { shade } from './upright.mjs';
 
 /** Eye with a dark rim, an iris, a pupil and a glint. */
@@ -24,13 +24,6 @@ export const furry = {
   // Crested porcupine: banded quills over the back, a mane of long pale bristles, black below.
   // Hippopotamus: a barrel with the belly close to the ground and a head a quarter as long as the body.
   // Lystrosaurus in percent of its length: beak and two tusks, short tail, legs held out to the side.
-  lystrosaurus: { at: { length: ['x', 0, 100] }, shapes: [
-    far(f('28,-14 40,-15 43,-8 41,-3.6 45,-1.4 44.4,0! 31,0! 30.6,-6'), f('68,-16 78,-17 80,-9 78,-4 82.6,-1.4 82,0! 70,0! 69.6,-7')),
-    f('0,-13.6 7,-19 17,-25.6 30,-30 45,-31.4 59,-30.6 70,-31 78,-27 78,-17 68,-11 54,-8.4 40,-8 26,-9.4 14,-11.4 4,-12'), patch('pale', f('8,-13 26,-13 44,-12 60,-12.6 74,-16 72,-4 8,-4')),
-    ...near(f('18,-18 28,-24 38,-20 40,-11 35.4,-5 39,-2 40.4,-0.8 40,0! 24,0! 25,-5 21,-10.6')), ...near(f('57,-19 66,-24 74.4,-18.6 75,-10 71.4,-4.6 76,-2 77.6,-0.8 77,0! 62,0! 62.6,-5 59,-11')), as('claw', ...[40, 37.4, 34.8, 77, 74.4, 71.6].map((x) => tube([[x - 1.8, -1.5, 0.8], [x + 0.4, -1.2, 0.6], [x + 1.8, -0.1, 0.2]]))),
-    ...near(f('70,-26 73,-34 80,-39 88,-39.4 94.6,-35.6 98.6,-29 100,-21 98.6,-14 95,-11 91.4,-13 88,-16 82,-16.6 75,-17.4'), 1), patch('beak', f('103,-26 97,-25.6 93,-20 90,-15.6 92,-9 103,-9')),
-    f('78,-17.6 86,-17 91,-14 95,-11.6 94.4,-9.4 88,-9.6 81,-11.6 76,-15'), shade(k('97,-13 91.6,-14.6 86,-16.6 80,-17', 0.6)), as('tusk', ...near(tube([[89.6, -18, 1.7], [89.4, -11.6, 1.35], [90.6, -5.4, 0.3]]), 0.5)), ...eye(87, -32.6, 1.7, 0.55, 1.4), as('dark', ell(95, -29.4, 1, 0.8)), shade(k('80,-36 77,-30 78,-23', 0.7), see(k('74,-30 72,-22 74,-14', 0.8), 0.5)),
-  ] },
   // Lar gibbon from the front, hanging from a branch: crown y = 0, rump y = 100.
   gibbon: { at: { hb: ['y', 0, 100] }, shapes: [
     as('trunk', f('-108,-84 -60,-88 0,-86 60,-89 108,-86 109,-72 62,-73 0,-71 -58,-73 -108,-70')),

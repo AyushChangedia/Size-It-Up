@@ -31,9 +31,7 @@ export const names = {
   'conch-shell': 'lip 1',
   'barrel-sponge': 'dark 1',
   'horn-beetle': 'black 1 2 5-8',
-  'wasp-top': 'wings 3 4 11 12, black 21-24',
   'termite-queen': 'spots 9-14',
-  'fly-top': 'wings 3 10, fly-eye 18 19',
   'river-web': 'trunk 0 3, leaf 1 4, ground 2 5, water 6',
   'caterpillar-straight': 'black 5-28',
   // buildings, statues and bridges
@@ -185,7 +183,6 @@ export const names = {
   paraceratherium: 'far 0 1',
   'irish-elk': 'far 0 1, antler 2 3',
   'deer-antler': 'skull 2',
-  'ground-sloth': 'far 0 1, claws 7-10',
   glyptodon: 'armour 8, shade 9-51',
   'terror-bird': 'far 0, leg 1 2 6 7',
   megalodon: 'tooth 10',
