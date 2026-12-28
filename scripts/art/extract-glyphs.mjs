@@ -12,6 +12,8 @@ import { landmarks } from './landmarks.mjs';
 import { things } from './things.mjs';
 import { creatures } from './creatures.mjs';
 import { places } from './places.mjs';
+import { products } from './products.mjs';
+import { aircraft } from './aircraft.mjs';
 import { spans } from './spans.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -142,10 +144,11 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of [drawings, landmarks, things, creatures, places].flatMap(Object.entries)) {
+for (const [id, dr] of [drawings, landmarks, things, products, aircraft, creatures, places].flatMap(Object.entries)) {
   const g = normalise(dr.shapes, dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;
+  if (dr.ms) rec.ms = dr.ms;
   if (dr.sym) rec.y = 1;
   if (out[id]) problems.push(`${id}: defined twice`);
   out[id] = rec;

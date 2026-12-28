@@ -279,7 +279,7 @@ export const tests = [
       for (let i = 1; i <= 5; i++) {
         const { reference, target } = await round(page);
         const [a, b] = [byName.get(reference), byName.get(target)];
-        assert(Math.max(a.meters / b.meters, b.meters / a.meters) >= 1e5, `${reference} and ${target} are far apart`);
+        assert(Math.abs(Math.log10(a.meters / b.meters)) > 5 - 1e-9, `${reference} and ${target} are far apart`);
         const s = await shapes(page);
         assert(s.chalk.n > 150 && s.volt.n > 150, `${reference} and ${target} both stay visible: ${s.chalk.n}, ${s.volt.n}`);
         if (i < 3) await shot(`05-extreme-${i}`);

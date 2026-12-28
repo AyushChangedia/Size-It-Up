@@ -1,4 +1,4 @@
-import { circle, ellipse, line, poly, rect, seeded, smooth, type Pt } from '../path';
+import { circle, ellipse, fit, line, poly, rect, seeded, smooth, type Pt } from '../path';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -12,20 +12,22 @@ export const course = ({ style = 'river' }: P, id: string): Art => {
   const p = r() * 6;
   const q = 1 + r() * 0.6;
   const mid = (x: number) => H / 2 + 30 * Math.sin((x / W) * 9 * q + p) + 12 * Math.sin((x / W) * 23 + p * 2);
+  // The course as a line whose rounded pen ends exactly at both sides, `q` = half its width
+  const way = (q: number) => smooth(range(21).map((i): Pt => { const x = q + (i * (W - 2 * q)) / 20; return [x, mid(x)]; }), false);
   const s: Shape[] = [];
   if (style === 'river') {
     const up: Pt[] = range(31).map((i) => { const t = i / 30; return [t * W, mid(t * W) - (2 + 13 * t)]; });
     const dn: Pt[] = range(31).map((i) => { const t = 1 - i / 30; return [t * W, mid(t * W) + (2 + 13 * t)]; });
     s.push(['p', smooth([...up, ...dn], true, 0.15)]);
-    for (const [t, d] of [[0.2, -1], [0.38, 1], [0.55, -1], [0.72, 1]] as Pt[]) { const x = t * W; s.push(['s', `M${x} ${mid(x)}q${-30} ${d * 20} ${-62} ${d * (26 + r() * 14)}t-38 ${d * 14}`, 5 + t * 4]); }
-  } else if (style === 'rail') { const d = smooth(range(21).map((i): Pt => [(i * W) / 20, mid((i * W) / 20)]), false); s.push(['s', d, 22], ['k', d, 9]); range(60).forEach((i) => { const x = (i + 0.5) * (W / 60); s.push(['s', line(x, mid(x) - 17, x, mid(x) + 17), 4]); }); }
-  else if (style === 'road') { const d = smooth(range(21).map((i): Pt => [(i * W) / 20, mid((i * W) / 20)]), false); s.push(['s', d, 30]); range(28).forEach((i) => { const x = (i + 0.3) * (W / 28); s.push(['k', line(x, mid(x), x + 16, mid(x + 16)), 5]); }); }
+    for (const t of [0.2, 0.38, 0.55, 0.72]) { const x = t * W; const d = mid(x) > H / 2 ? -1 : 1; s.push(['s', `M${x} ${mid(x)}q${-30} ${d * 20} ${-62} ${d * (26 + r() * 14)}t-38 ${d * 14}`, 5 + t * 4]); }
+  } else if (style === 'rail') { const d = way(11); s.push(['s', d, 22], ['k', d, 9]); range(60).forEach((i) => { const x = (i + 0.5) * (W / 60); s.push(['s', line(x, mid(x) - 17, x, mid(x) + 17), 4]); }); }
+  else if (style === 'road') { const d = way(15); s.push(['s', d, 30]); range(28).forEach((i) => { const x = (i + 0.3) * (W / 28); s.push(['k', line(x, mid(x), x + 16, mid(x + 16)), 5]); }); }
   else if (style === 'canal') s.push(['p', rect(0, H * 0.3, W, H * 0.4)], ...range(12).map((i): Shape => ['k', `M${40 + i * 80} ${H * 0.5}q12 -9 24 0t24 0`, 5]));
   else if (style === 'wall') range(26).forEach((i) => { const x = i * (W / 26); const y = mid(x); s.push(['p', rect(x, y, W / 26 + 1, 26)], ['p', rect(x, y - 9, (W / 26) * 0.55, 10)]); if (i % 6 === 2) s.push(['p', rect(x - 4, y - 28, W / 26 + 8, 54)]); });
   else if (style === 'range') { const pts: Pt[] = [[0, H]]; range(19).forEach((i) => pts.push([((i + 0.5) * W) / 19, i % 2 ? H * (0.55 + r() * 0.2) : H * r() * 0.35])); pts.push([W, H]); s.push(['p', poly(pts)]); pts.slice(1, -1).forEach(([x, y], i) => { if (i % 2 === 0) s.push(['c', poly([[x, y], [x + 15, y + 27], [x + 4, y + 21], [x - 6, y + 31], [x - 15, y + 25]]), 0.65]); }); return { w: W, h: H, s, m: ['x', 0, 1] }; }
   else if (style === 'reef') range(60).forEach((i) => { const x = (i + 0.5) * (W / 60); s.push(['p', ellipse(x, mid(x) + (r() - 0.5) * 34, 6 + r() * 9, 4 + r() * 7, r() * 90)]); });
   else if (style === 'lightning') return { w: W, h: H * 2, m: ['x', 0, 1], s: [['s', `M4 ${H}${range(16).map((i) => `L${((i + 1) * (W - 8)) / 16 + 4} ${H + (i % 2 ? 1 : -1) * (14 + r() * 48)}`).join('')}`, 16], ...range(8).map((i): Shape => { const x = 100 + i * 110; const d = i % 2 ? 1 : -1; return ['s', `M${x} ${H}l34 ${d * 40}l-14 ${d * 22}l46 ${d * 34}`, 7, 0.8]; })] };
-  else s.push(['s', smooth(range(21).map((i): Pt => [(i * W) / 20, mid((i * W) / 20)]), false), 16]);
+  else s.push(['s', way(8), 16]);
   return { w: W, h: H, s, m: ['x', 0, 1] };
 };
 
@@ -57,7 +59,7 @@ export const cave = ({ a = 0.4 }: P, id: string): Art => {
   const r = seeded(id);
   const W = 1000;
   const H = a * W;
-  const s: Shape[] = [['p', smooth([[0, H * 0.5], [W * 0.1, H * 0.12], [W * 0.35, 0], [W * 0.7, H * 0.04], [W * 0.93, H * 0.2], [W, H * 0.55], [W * 0.92, H * 0.92], [W * 0.5, H], [W * 0.08, H * 0.94]])]];
+  const s: Shape[] = [['p', smooth(fit([[0, H * 0.5], [W * 0.1, H * 0.12], [W * 0.35, 0], [W * 0.7, H * 0.04], [W * 0.93, H * 0.2], [W, H * 0.55], [W * 0.92, H * 0.92], [W * 0.5, H], [W * 0.08, H * 0.94]], W, H))]];
   s.push(['c', smooth([[W * 0.05, H * 0.55], [W * 0.14, H * 0.26], [W * 0.38, H * 0.15], [W * 0.68, H * 0.18], [W * 0.88, H * 0.32], [W * 0.95, H * 0.58], [W * 0.86, H * 0.8], [W * 0.5, H * 0.86], [W * 0.14, H * 0.8]]), 1]);
   range(11).forEach((i) => { const x = W * (0.16 + i * 0.068); const l = H * (0.12 + r() * 0.24); s.push(['p', poly([[x - 12, H * 0.16], [x + 12, H * 0.16], [x, H * 0.18 + l]])]); if (i % 2) s.push(['p', poly([[x + 18, H * 0.86], [x + 46, H * 0.86], [x + 32, H * 0.86 - l * 0.7]])]); });
   return { w: W, h: H, s, m: ['x', 0, 1] };
@@ -80,12 +82,27 @@ export const storm = (_: P, id: string): Art => {
   return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
 };
 
-export const tornado = (_: P, id: string): Art => {
+export const tornado = ({ style = 'funnel' }: P, id: string): Art => {
   const r = seeded(id);
-  const W = 700;
   const s: Shape[] = [];
-  range(13).forEach((i) => { const t = i / 12; const w = W * (0.98 * (1 - t) ** 1.5 + 0.07); const x = W / 2 + Math.sin(t * 4.5) * 46 + (r() - 0.5) * 8; s.push(['p', ellipse(Math.max(w / 2, Math.min(W - w / 2, x)), 40 + t * 920, w / 2, 44 - t * 14), '', 0.92], ['k', ellipse(Math.max(w / 2, Math.min(W - w / 2, x)), 40 + t * 920, w / 2, 44 - t * 14), 7]); });
-  return { w: W, h: 1000, s, ms: { width: ['x', 0, 1], height: ['y', 0, 1] } };
+  // Seen from the side, from the ground to the base of the cloud, metres. The width at the ground is measured.
+  const [foot, top, h, n] = style === 'wedge' ? [4200, 6400, 1500, 7] : [75, 330, 420, 12];
+  const lean = style === 'wedge' ? 0 : foot * 0.9;
+  const cloud = h * (style === 'wedge' ? 0.34 : 0.2);
+  const W = top * 1.36;
+  const k = 1000 / Math.max(W, h + cloud);
+  const mid = (t: number) => W / 2 + lean * (0.5 - t) + (style === 'wedge' ? 0 : Math.sin(t * 5) * foot * 0.3);
+  const half = (t: number) => (foot + (top - foot) * (1 - t) ** 2.4) / 2;
+  const pt = (x: number, y: number): Pt => [x * k, y * k];
+  const side = (d: number): Pt[] => range(15).map((i) => { const t = i / 14; return pt(mid(t) + d * half(t), cloud + t * h); });
+  s.push(['p', `${poly([...side(-1), ...side(1).reverse()])}`]);
+  s.push(['p', smooth(fit(range(18).map((i): Pt => { const a = (i / 18) * 6.283; const q = 1 + 0.1 * Math.sin(i * 2.3) + r() * 0.12; return [q * Math.cos(a), q * Math.sin(a)]; }), W * k, cloud * 1.5 * k))]);
+  // Turning bands on the funnel
+  range(n).forEach((i) => { const t = (i + 1.2) / (n + 0.6); const q = half(t) * 0.98; const y = cloud + t * h; s.push(['k', `M${pt(mid(t) - q, y).join(' ')}Q${pt(mid(t), y + h * 0.045).join(' ')} ${pt(mid(t) + q, y - h * 0.012).join(' ')}`, h * k * 0.008]); });
+  // Dust thrown up around the foot
+  for (const d of [-1, 1]) range(5).forEach((i) => { const q = foot * (style === 'wedge' ? 0.02 : 0.09) * (1.6 - i * 0.24); s.push(['p', circle(...pt(mid(1) + d * (foot / 2 + q + i * foot * (style === 'wedge' ? 0.035 : 0.13)), cloud + h - q - r() * q), q * k), '', 0.55]); });
+  const x0 = (mid(1) - foot / 2) / W;
+  return { w: W * k, h: (cloud + h) * k, s, ms: { width: ['x', x0, x0 + foot / W], height: ['y', 0, 1] } };
 };
 
 /** Snakes and other very long bodies: `a` = thickness ÷ length. */
@@ -108,17 +125,23 @@ export const leaf = ({ a = 0.35, style = 'leaf' }: P): Art => {
   const y = H / 2;
   const s: Shape[] = [];
   if (style === 'pad') { s.push(['p', circle(500, 500, 500)], ['c', poly([[500, 500], [960, 440], [960, 560]]), 1], ...range(14).map((i): Shape => { const t = 0.35 + (i / 13) * 5.6; return ['k', line(500, 500, 500 + 440 * Math.cos(t), 500 + 440 * Math.sin(t)), 8]; }), ['k', circle(500, 500, 468), 10]); return { w: 1000, h: 1000, s, m: ['x', 0, 1] }; }
-  s.push(['p', `M0 ${y}H${W * 0.12}Q${W * 0.3} ${-H * 0.06} ${W * 0.62} ${H * 0.04}Q${W * 0.88} ${H * 0.16} ${W} ${y}Q${W * 0.88} ${H * 0.84} ${W * 0.62} ${H * 0.96}Q${W * 0.3} ${H * 1.06} ${W * 0.12} ${y}z`], ['s', line(0, y, W * 0.16, y), Math.max(5, H * 0.05)], ['k', line(W * 0.13, y, W * 0.96, y), Math.max(4, H * 0.03)]);
+  s.push(['p', `M0 ${y}H${W * 0.12}Q${W * 0.3} ${-H * 0.06} ${W * 0.62} ${H * 0.04}Q${W * 0.88} ${H * 0.16} ${W} ${y}Q${W * 0.88} ${H * 0.84} ${W * 0.62} ${H * 0.96}Q${W * 0.3} ${H * 1.06} ${W * 0.12} ${y}z`], ['s', line(Math.max(5, H * 0.05) / 2, y, W * 0.16, y), Math.max(5, H * 0.05)], ['k', line(W * 0.13, y, W * 0.96, y), Math.max(4, H * 0.03)]);
   range(style === 'feather' ? 26 : 8).forEach((i, _, q) => { const x = W * (0.18 + (0.72 * i) / q.length); const l = style === 'feather' ? 0.05 : 0.1; s.push(['k', `${line(x, y, x + W * l, H * 0.08)}${line(x, y, x + W * l, H * 0.92)}`, style === 'feather' ? 3 : Math.max(4, H * 0.02)]); });
   return { w: W, h: H, s, m: ['x', 0, 1] };
 };
 
 /** Flowers from above. */
 export const flower = ({ petals = 5, core = 0.3 }: P): Art => {
-  const s: Shape[] = range(petals).map((i): Shape => { const t = (i / petals) * 360; const u = (t * Math.PI) / 180; const w = Math.min(230, 1250 / petals); return ['p', ellipse(500 + 270 * Math.cos(u), 500 + 270 * Math.sin(u), 230, w, t)]; });
-  s.push(...range(petals).map((i): Shape => { const u = ((i + 0.5) / petals) * 6.283; return ['k', line(500 + 180 * Math.cos(u), 500 + 180 * Math.sin(u), 500 + 330 * Math.cos(u), 500 + 330 * Math.sin(u)), 12]; }));
-  s.push(['c', circle(500, 500, 500 * core + 20), 1], ['p', circle(500, 500, 500 * core)], ['c', circle(500, 500, 500 * core * 0.45), 0.7]);
-  return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
+  const wide = Math.min(230, 1250 / petals);
+  const angle = (i: number) => (i / petals) * 2 * Math.PI;
+  // An odd number of petals is less wide than its circle, so the box is taken from the petals themselves.
+  const reach = (f: (a: number) => number, g: (a: number) => number) => Math.max(...range(petals).map((i) => 270 * f(angle(i)) + Math.hypot(230 * f(angle(i)), wide * g(angle(i)))));
+  const cx = reach((a) => -Math.cos(a), Math.sin);
+  const cy = reach((a) => -Math.sin(a), Math.cos);
+  const s: Shape[] = range(petals).map((i): Shape => ['p', ellipse(cx + 270 * Math.cos(angle(i)), cy + 270 * Math.sin(angle(i)), 230, wide, (i / petals) * 360)]);
+  s.push(...range(petals).map((i): Shape => { const u = angle(i + 0.5); return ['k', line(cx + 180 * Math.cos(u), cy + 180 * Math.sin(u), cx + 330 * Math.cos(u), cy + 330 * Math.sin(u)), 12]; }));
+  s.push(['c', circle(cx, cy, 500 * core + 20), 1], ['p', circle(cx, cy, 500 * core)], ['c', circle(cx, cy, 500 * core * 0.45), 0.7]);
+  return { w: cx + 500, h: cy + reach(Math.sin, Math.cos), s, m: ['x', 0, 1] };
 };
 
 /**

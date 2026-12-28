@@ -1,4 +1,4 @@
-import { circle, ellipse, line, ngon, poly, rect, seeded, smooth, type Pt } from '../path';
+import { circle, ellipse, fit, line, ngon, poly, rect, seeded, smooth, type Pt } from '../path';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -6,7 +6,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const n2 = (v: number) => Math.round(v * 10) / 10;
 
 /** Coins, plates, records, mirrors and other round flat things. */
-export const disc = ({ t, style = 'coin', inner, hole }: P): Art => {
+export const disc = ({ t, style = 'coin', inner, hole }: P, id = ''): Art => {
   const s: Shape[] = [['p', circle(500, 500, 500)]];
   if (style === 'coin') {
     s.push(['k', circle(500, 500, 440), 16]);
@@ -47,8 +47,19 @@ export const disc = ({ t, style = 'coin', inner, hole }: P): Art => {
   } else if (style === 'iris') {
     for (const i of range(28)) { const a = (i / 28) * Math.PI * 2; const r = i % 2 ? 430 : 360; s.push(['k', line(500 + Math.cos(a) * 225, 500 + Math.sin(a) * 225, 500 + Math.cos(a) * r, 500 + Math.sin(a) * r), 11]); }
     s.push(['c', circle(500, 500, 180), 1]);
-  } else if (style === 'patch') {
-    s.push(['k', circle(500, 500, 420), 12]);
+  } else if (style === 'patch' || style === 'log') {
+    // An uneven edge that still touches both sides of the box: a pond or a colony from above, or a trunk cut across.
+    const log = style === 'log';
+    const n = log ? 26 : 16;
+    const r = seeded(id);
+    const edge = range(n).map((i): Pt => { const a = (i / n) * Math.PI * 2; const q = 0.86 + r() * 0.14; return [500 + Math.cos(a) * q * 500, 500 + Math.sin(a) * q * 500]; });
+    const rim = fit(edge, 1000, 1000);
+    const ring = (k: number) => smooth(rim.map(([x, y]): Pt => [500 + (x - 500) * k, 500 + (y - 500) * k]), true);
+    s[0] = ['p', ring(1)];
+    if (log) {
+      s.push(...[0.89, 0.75, 0.62, 0.5, 0.38, 0.27, 0.16].map((k, i): Shape => ['k', ring(k), i ? 9 : 20]));
+      for (const [a, from, to] of [[0.5, 0, 0.66], [2.4, 0, 0.45], [4.3, 0, 0.58], [1.5, 0.7, 0.98], [3.4, 0.6, 0.98], [5.4, 0.72, 0.98]]) s.push(['k', line(500 + 500 * Math.cos(a) * from, 500 + 500 * Math.sin(a) * from, 500 + 500 * Math.cos(a) * to, 500 + 500 * Math.sin(a) * to), 13]);
+    } else s.push(['k', ring(0.84), 14], ['k', ring(0.62), 14], ['c', ring(0.34), 1]);
   }
   if (hole) s.push(['c', circle(500, 500, hole * 500), 1]);
   if (t) s.push(['t', String(t), 500, 500 + (t.length > 3 ? 95 : 130), t.length > 4 ? 230 : t.length > 2 ? 300 : 380, 'cut']);
@@ -126,7 +137,7 @@ export const flat = ({ w = 210, h = 297, style = 'paper', t }: P): Art => {
     const c = 8;
     const o = m * 0.05;
     const q = (W - 2 * o) / c;
-    range(64).forEach((i) => { const x = i % 8; const y = Math.floor(i / 8); if ((x + y) % 2) s.push(['c', rect(o + x * q, o + y * q, q, q), 0.85]); });
+    range(c * Math.floor((H - 2 * o) / q + 0.01)).forEach((i) => { const x = i % c; const y = Math.floor(i / c); if ((x + y) % 2) s.push(['c', rect(o + x * q, o + y * q, q, q), 0.85]); });
   } else if (style === 'cube3') {
     body(m * 0.05);
     range(9).forEach((i) => s.push(['k', rect(W * (0.04 + (i % 3) * 0.31), H * (0.04 + Math.floor(i / 3) * 0.31), W * 0.3, H * 0.3, m * 0.04), m * 0.03]));
@@ -366,6 +377,7 @@ export const rod = ({ a = 0.05, style = 'plain' }: P, id: string): Art => {
   else if (style === 'board') s.push(['p', smooth([[0, H * 0.36], [W * 0.05, H * 0.12], [W * 0.35, 0], [W * 0.75, H * 0.1], [W * 0.95, H * 0.34], [W, H / 2], [W * 0.95, H * 0.66], [W * 0.75, H * 0.9], [W * 0.35, H], [W * 0.05, H * 0.88], [0, H * 0.64]], true, 0.12)], ['k', line(W * 0.01, H / 2, W * 0.985, H / 2), H * 0.035]);
   else if (style === 'cue') s.push(['p', poly([[0, 0], [W, H * 0.3], [W, H * 0.7], [0, H]])], ['k', line(W * 0.35, 0, W * 0.35, H), W * 0.004], ['k', line(W * 0.985, 0, W * 0.985, H), W * 0.003]);
   else if (style === 'baguette') s.push(['p', smooth([[0, H / 2], [W * 0.04, H * 0.12], [W * 0.3, 0], [W * 0.7, 0], [W * 0.96, H * 0.12], [W, H / 2], [W * 0.96, H * 0.9], [W * 0.7, H], [W * 0.3, H], [W * 0.04, H * 0.9]])], ...range(6).map((i): Shape => ['k', line(W * (0.13 + i * 0.14), H * 0.72, W * (0.2 + i * 0.14), H * 0.24), H * 0.07]));
+  else if (style === 'film') { const c = Math.round(W / (H * 0.62)); s.push(['p', rect(0, 0, W, H)], ...range(c).flatMap((i): Shape[] => [0.09, 0.79].map((y) => ['c', rect(((i + 0.3) * W) / c, H * y, (W / c) * 0.4, H * 0.12), 1])), ...range(Math.floor(c / 2)).map((i): Shape => ['c', rect(((i * 2 + 0.25) * W) / c, H * 0.29, (W / c) * 1.5, H * 0.42), 0.55])); }
   else if (style === 'fibre') { const r = seeded(id); const pts: Pt[] = range(9).map((i) => [(i / 8) * W, H * (0.3 + r() * 0.4)]); s.push(['s', smooth(pts, false), H * 0.35]); }
   else s.push(['p', rect(0, 0, W, H)]);
   return { w: W, h: H, s };
@@ -410,7 +422,7 @@ export const vessel = ({ w = 75, h = 300, style = 'wine', label = true }: P): Ar
   const half = PROFILES[style] ?? PROFILES.wine;
   const right = half.map(([x, y]): Pt => [W / 2 + (x * W) / 2, y * H]);
   const left = [...half].reverse().map(([x, y]): Pt => [W / 2 - (x * W) / 2, y * H]);
-  const s: Shape[] = [['p', style === 'tumbler' ? poly([...right, ...left]) : smooth([...right, ...left], true, 0.1)]];
+  const s: Shape[] = [['p', style === 'tumbler' ? poly([...right, ...left]) : smooth(fit([...right, ...left], W, H, 0.1), true, 0.1)]];
   if (label && style !== 'tumbler' && style !== 'amphora') s.push(['c', rect(W * 0.12, H * 0.58, W * 0.76, H * 0.26, W * 0.03), 1], ['p', rect(W * 0.2, H * 0.62, W * 0.6, H * 0.018)], ['p', rect(W * 0.2, H * 0.68, W * 0.4, H * 0.018)]);
   if (style === 'tumbler') s.push(['c', poly([[W * 0.09, H * 0.05], [W * 0.91, H * 0.05], [W * 0.84, H * 0.93], [W * 0.16, H * 0.93]]), 0.7]);
   return { w: W, h: H, s };
@@ -465,19 +477,19 @@ export const goal = ({ w = 7.32, h = 2.44, style = 'football' }: P): Art => {
   if (style === 'football') {
     range(Math.round(W / 42)).forEach((i, _, a) => s.push(['s', line(((i + 0.5) * W) / a.length, q, ((i + 0.5) * W) / a.length, H), 3, 0.5]));
     range(Math.round(H / 42)).forEach((i, _, a) => s.push(['s', line(0, ((i + 0.5) * H) / a.length, W, ((i + 0.5) * H) / a.length), 3, 0.5]));
-    s.push(['s', `M${q / 2} ${H}V${q / 2}H${W - q / 2}V${H}`, q]);
-  } else if (style === 'rugby') s.push(['s', `M${q / 2} 0V${H}M${W - q / 2} 0V${H}M0 ${H * 0.62}H${W}`, q]);
-  else if (style === 'hurdle') s.push(['s', `M${W * 0.06} ${H}V${H * 0.1}M${W * 0.94} ${H}V${H * 0.1}`, q], ['p', rect(0, 0, W, H * 0.12)], ['k', `${line(W * 0.3, 0, W * 0.3, H * 0.12)}${line(W * 0.6, 0, W * 0.6, H * 0.12)}`, q]);
-  else if (style === 'gate') s.push(['s', `M${q / 2} ${H}V${q / 2}H${W - q / 2}V${H}`, q], ...range(8).map((i): Shape => ['s', line(((i + 1) * W) / 9, 0, ((i + 1) * W) / 9, H), q * 0.5]));
+    s.push(['s', `M${q / 2} ${H - q / 2}V${q / 2}H${W - q / 2}V${H - q / 2}`, q]);
+  } else if (style === 'rugby') s.push(['s', `M${q / 2} ${q / 2}V${H - q / 2}M${W - q / 2} ${q / 2}V${H - q / 2}M${q / 2} ${H * 0.62}H${W - q / 2}`, q]);
+  else if (style === 'hurdle') s.push(['s', `M${W * 0.06} ${H - q / 2}V${H * 0.1}M${W * 0.94} ${H - q / 2}V${H * 0.1}`, q], ['p', rect(0, 0, W, H * 0.12)], ['k', `${line(W * 0.3, 0, W * 0.3, H * 0.12)}${line(W * 0.6, 0, W * 0.6, H * 0.12)}`, q]);
+  else if (style === 'gate') s.push(['s', `M${q / 2} ${H - q / 2}V${q / 2}H${W - q / 2}V${H - q / 2}`, q], ...range(8).map((i): Shape => ['s', line(((i + 1) * W) / 9, q / 4, ((i + 1) * W) / 9, H - q / 4), q * 0.5]));
   return { w: W, h: H, s };
 };
 
 export const hexmirror = ({ rings = 2, hole = true, frac = 1, round = false }: P): Art => {
   const s: Shape[] = [];
-  const r = 1000 / ((2 * rings + 1) * Math.sqrt(3)) / frac;
+  const r = 1000 / (round ? 2 * rings * Math.sqrt(3) + 1.68 : (2 * rings + 1) * Math.sqrt(3)) / frac;
   const pts: Pt[] = [];
   for (let a = -rings; a <= rings; a++) for (let b = -rings; b <= rings; b++) if (Math.abs(a + b) <= rings) pts.push([Math.sqrt(3) * r * (a + b / 2), 1.5 * r * b]);
-  const H = (3 * rings + 2) * r;
+  const H = (3 * rings + (round ? 1.68 : 2)) * r;
   for (const [x, y] of pts) if (!hole || Math.hypot(x, y) > r * 0.5) s.push(['p', round ? circle(500 + x, H / 2 + y, r * 0.84) : ngon(500 + x, H / 2 + y, r * 0.97, 6, 30)]);
   return { w: 1000, h: H, s };
 };

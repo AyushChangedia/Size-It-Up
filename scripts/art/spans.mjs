@@ -37,4 +37,5 @@ export const spans = {
   peacock: { total: x(0, 1) }, bicycle: { length: x(0, 1) }, frog: { body: y(0, 1) }, scorpion: { body: x(0, 1) },
   // Drawn upright, so their length runs from top to bottom.
   ...Object.fromEntries('shuttlecock dart boxing-glove bowling-pin table-tennis-bat fish-hook corkscrew hammer sledgehammer pickaxe monkey-wrench katana paperclip bic-lighter saxophone tuba screw bow plunger spade slipper light-bulb shark-tooth trex-tooth seahorse test-tube egg pear tooth hand stapes tongue coco-de-mer baby dna quartz-point'.split(' ').map((id) => [id, { length: y(0, 1) }])),
+  'patch-cable': { thickness: y(0.2436, 0.7564) }, 'thin-vessel': { inner: y(0.1277, 0.8723) },
 };

@@ -1,5 +1,5 @@
 // Household things, machines, prizes and spacecraft in their true proportions (mostly centimetres).
-import { F, body, c, dot, ell, f, k, l, p, pc, pk, pl, range } from './pen.mjs';
+import { F, body, c, dot, ell, f, k, l, p, pc, pk, pl, range, tube } from './pen.mjs';
 
 const wheel = (x, y, r, hub = 0.42) => [pk(`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`, r * 0.16), dot(x, y, r, false), dot(x, y, r * hub), dot(x, y, r * hub * 0.55, false)];
 const at = (cx, cy, r, a) => `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
@@ -91,4 +91,92 @@ export const things = {
   'royal-crown': { m: ['y', 0, 1], shapes: [f('-54,122! -58,92 -48,66 -24,56 0,64 24,56 48,66 58,92 54,122!'), pk('M-60 122C-76 78 -46 44 -20 46Q-6 47 0 54Q6 47 20 46C46 44 76 78 60 122', 14), pl('M-60 122C-76 78 -46 44 -20 46Q-6 47 0 54Q6 47 20 46C46 44 76 78 60 122', 9), pk('M0 54V120', 12), pl('M0 54V120', 7.4), dot(0, 39, 12, false), k('-13,39 13,39', 2.4), p('M-3 0H3L4 8L12 7V15L4 14L3.4 26H-3.4L-4 14L-12 15V7L-4 8Z'), ...[-60, 0, 60].flatMap((x) => [pk(`M${x - 3} 88L${x - 9} 84H${x + 9}L${x + 3} 88L${x + 4} 97L${x + 13} 94V110L${x + 4} 107L${x + 3} 122H${x - 3}L${x - 4} 107L${x - 13} 110V94L${x - 4} 97Z`, 3), p(`M${x - 3} 88L${x - 9} 84H${x + 9}L${x + 3} 88L${x + 4} 97L${x + 13} 94V110L${x + 4} 107L${x + 3} 122H${x - 3}L${x - 4} 107L${x - 13} 110V94L${x - 4} 97Z`)]), ...[-30, 30].map((x) => f(`${x},94! ${x + 5},104 ${x + 13},104 ${x + 12},113 ${x + 5},112 ${x + 4},122! ${x - 4},122! ${x - 5},112 ${x - 12},113 ${x - 13},104 ${x - 5},104`)), p('M-70 124H70V146H-70Z'), ...[-54, -36, -18, 0, 18, 36, 54].map((x, i) => (i % 2 ? dot(x, 135, 4.6) : pc(`M${x - 6} 130H${x + 6}V140H${x - 6}Z`))), p('M-74 149H74Q78 157 74 165H-74Q-78 157 -74 149Z'), ...[-60, -42, -24, -6, 12, 30, 48, 64].map((x) => k(`${x},154 ${x + 1},160`, 2.6))] },
   /** Centimetres: a front one and a half metres wide with three floors. */
   'narrow-house': { shapes: [p('M0 0H152V900H0Z'), pc('M44 72H108V212H44Z'), pc('M44 372H108V512H44Z'), pc('M38 684H114V900H38Z'), p('M44 690H108V900H44Z'), dot(97, 800, 5), k('76,72! 76,212!', 7), k('76,372! 76,512!', 7), k('0,300! 152,300!', 8), k('0,612! 152,612!', 8)] },
+  // ───────── small things seen up close, and what used to be a plain box, ball or stick ─────────
+  /** Three steps, 18 cm high and 28 cm deep; the lowest one is measured. */
+  'stair-steps': { m: ['y', 2 / 3, 1], shapes: [p('M2 54V39H0V36H30V21H28V18H58V3H56V0H86V54Z'), k('2,41.6! 30,41.6!', 0.9), k('30,23.6! 58,23.6!', 0.9), k('58,5.6! 86,5.6!', 0.9)] },
+  /** Millimetres. */
+  'glass-slide': { shapes: [p('M1 0H74L75 1V24L74 25H1L0 24V1Z'), k('19,0! 19,25!', 0.9), k('4,8! 14.5,8!', 1.1), k('4,12.5! 11.5,12.5!', 1.1), k('4,17! 14.5,17!', 1.1), pk('M36 2.4H58V22.6H36Z', 0.7), c('40,12 43,7 48,8 53,7 55,13 51,18 45,17'), dot(45, 11.5, 1.5, false), dot(50, 13, 1.9, false), dot(47, 14.8, 0.9, false)] },
+  'usb-a': { m: ['x', 1.9 / 15.8, 13.9 / 15.8], shapes: [p('M1.9 0H13.9V19H1.9Z'), pc('M3.7 7H6.3V9.6H3.7Z'), pc('M9.5 7H12.1V9.6H9.5Z'), p('M0 21.4Q0 19.6 1.8 19.6H14Q15.8 19.6 15.8 21.4V40Q15.8 43 12.6 43.6L11 44.2V50H9.9V64H5.9V50H4.8V44.2L3.2 43.6Q0 43 0 40Z'), k('0,19.3! 15.8,19.3!', 0.6), ...[45.6, 47.4, 49.2].map((y) => k(`4,${y}! 11.8,${y}!`, 0.6)), k('5.2,26! 10.6,26!', 0.9), k('5.2,29! 10.6,29!', 0.9)] },
+  'usb-c': { m: ['x', 1.875 / 12, 10.125 / 12], shapes: [p('M1.875 6.7V1.1Q1.875 0 3 0H9Q10.125 0 10.125 1.1V6.7Z'), k('3.4,1.5! 8.6,1.5!', 0.45), p('M0 9Q0 7.2 1.8 7.2H10.2Q12 7.2 12 9V25Q12 28 9.4 28.6L8.3 29V34H7.8V46H4.2V34H3.7V29L2.6 28.6Q0 28 0 25Z'), k('0,6.95! 12,6.95!', 0.5), ...[30.2, 31.7, 33.2].map((y) => k(`3,${y}! 9,${y}!`, 0.5)), k('4,13! 8,13!', 0.8), k('4,15.6! 8,15.6!', 0.8)] },
+  /** Metres: the eight panels at the Orangerie, 6 to 17 m long and 2 m high. */
+  'water-lilies': (() => {
+    let x = 0;
+    return { shapes: [6, 12.75, 8.5, 12.75, 8.5, 12.75, 12.75, 17].flatMap((w, i) => {
+      const at = x;
+      x += w;
+      return [p(`M${at} 0H${at + w}V2H${at}Z`), ...(i ? [k(`${at},-0.1! ${at},2.1!`, 0.42)] : []), ...range(Math.floor(w / 1.45)).map((n) => ell(at + 0.95 + n * 1.45, [0.62, 1.42, 1][(n + i) % 3], 0.44, 0.13, true))];
+    }) };
+  })(),
+  /** Metres: embroidery with a border above and below and a tree between two scenes. */
+  'long-frieze': { shapes: [p('M0 0H68.4V0.5H0Z'), ...range(33).map((i) => k(`${2 + i * 2.013},0.05! ${2 + i * 2.013},0.45!`, 0.1))] },
+  /** Centimetres: two house walls and the gap between them. */
+  'narrow-lane': { m: ['x', 60 / 151, 91 / 151], shapes: [0, 91].flatMap((x) => [p(`M${x} 0H${x + 60}V230H${x}Z`), ...range(9).map((i) => k(`${x - 1},${23 * (i + 1)}! ${x + 61},${23 * (i + 1)}!`, 2.2)), ...range(10).flatMap((i) => (i % 2 ? [20, 40] : [10, 30, 50]).map((q) => k(`${x + q},${23 * i}! ${x + q},${23 * (i + 1)}!`, 2.2)))]) },
+  /** A cube full of people. */
+  'people-cube': { shapes: [p('M0 0H100V100H0Z'), ...range(20).flatMap((i) => { const x = 14 + (i % 5) * 18; const y = 9.6 + Math.floor(i / 5) * 23.4; return [dot(x, y, 4), pc(`M${x - 6.4} ${y + 16}V${y + 11.4}Q${x - 6.4} ${y + 5.6} ${x} ${y + 5.6}Q${x + 6.4} ${y + 5.6} ${x + 6.4} ${y + 11.4}V${y + 16}Z`)]; })] },
+  /** Centimetres. */
+  'bow-rake': { m: ['y', 0, 1], shapes: [p('M18.6 1.4Q18.6 0 20 0Q21.4 0 21.4 1.4V130H18.6Z'), p('M17.6 122H22.4L21.6 141H18.4Z'), l('19,128 11,132 5,141', 1.3), l('21,128 29,132 35,141', 1.3), p('M0 140H40V143H0Z'), ...range(14).map((i) => p(`M${0.2 + i * 2.95} 142H${1.45 + i * 2.95}L${1.1 + i * 2.95} 150H${0.55 + i * 2.95}Z`))] },
+  alphorn: { shapes: [tube([[0, 37, 1.4], [80, 38, 2.2], [180, 39, 3.4], [260, 39.4, 4.6], [296, 37, 5.8], [318, 27, 7.8], [331, 12, 10.6], [338, -2, 14]]), dot(0.5, 37, 2.1, false), k('10,33! 10,41!', 0.9), k('120,33! 120,44!', 1), k('124,33! 124,44!', 1), k('262,32! 262,46!', 1.1), k('267,32! 267,46!', 1.1)] },
+  vuvuzela: { shapes: [f('0,-2! 1.6,-2! 2.8,-1.15 6,-1.1 30,-1.9 48,-2.8 57,-3.9 62,-5.2 65,-6.4! 65,6.4! 62,5.2 57,3.9 48,2.8 30,1.9 6,1.1 2.8,1.15 1.6,2! 0,2!'), k('5.4,-3! 5.4,3!', 0.5), k('62.4,-7! 62.4,7!', 0.5), k('9,-0.2 30,-0.7 48,-1.4 56,-2', 0.5)] },
+  didgeridoo: { shapes: [f('0,-2.6! 1.6,-2.8 2.4,-2.2 30,-2.3 62,-3 95,-3.4 118,-4.3 130,-5.4! 130,5! 117,4.4 92,3.8 60,2.8 30,2.6 2.4,2.2 1.6,2.8 0,2.6!'), ...[14, 17, 46, 50, 54, 84, 88, 108, 112].map((x) => k(`${x},-6! ${x},6!`, 0.7)), ...range(6).map((i) => dot(22 + i * 4, 0.1, 0.75)), ...range(6).map((i) => dot(60 + i * 4, 0.1, 0.95)), k('91,-1.6 96,1.4 101,-1.8 105,1.6', 0.8)] },
+  /** Millimetres. The metal pin is measured. */
+  'jack-plug': { m: ['x', 2.25 / 8, 5.75 / 8], shapes: [f('4,0! 4.9,0.5 5.7,2 5.1,3.5! 5.75,3.9! 5.75,15! 2.25,15! 2.25,3.9! 2.9,3.5! 2.3,2 3.1,0.5'), k('2,4.4! 6,4.4!', 0.55), k('2,7.4! 6,7.4!', 0.55), p('M0.9 14.6H7.1V16H0.9Z'), k('0,16.1! 8,16.1!', 0.5), p('M1.2 16.4H6.8Q8 16.4 8 17.8V33Q8 35 6.4 35.4L5.6 41H2.4L1.6 35.4Q0 35 0 33V17.8Q0 16.4 1.2 16.4Z'), ...[20, 22.4, 24.8, 27.2].map((y) => k(`1.4,${y}! 6.6,${y}!`, 0.7)), p('M2.9 40.6H5.1V50H2.9Z')] },
+  /** The fan of a large jet engine: sixteen broad blades around a painted spinner. */
+  'jet-fan': { shapes: [dot(50, 50, 50, false), ...range(16).map((i) => { const a = (i / 16) * 2 * Math.PI; return k(`${at(50, 50, 13.5, a)} ${at(50, 50, 24, a + 0.1)} ${at(50, 50, 36, a + 0.13)} ${at(50, 50, 48.6, a + 0.3)}`, 1.5); }), pk('M37 50a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z', 1.4), k(range(16).map((i) => at(50, 50, 1.2 + i * 0.58, i * 0.5)).join(' '), 2)] },
+  /** Millimetres: chips on a silicon disc with its notch. */
+  'chip-wafer': { shapes: [dot(150, 150, 150, false), ...range(11).flatMap((i) => { const q = 150 + (i - 5) * 25; const h = Math.sqrt(141 * 141 - (q - 150) ** 2); return [k(`${q},${150 - h}! ${q},${150 + h}!`, 2.6), k(`${150 - h},${q}! ${150 + h},${q}!`, 2.6)]; }), dot(150, 300, 5)] },
+  /** Millimetres: a drawing pin that waits on its head for a bare foot. */
+  'thumb-tack': { shapes: [f('5,0! 5.5,1.7! 5.5,8.6! 4.5,8.6! 4.5,1.7!'), p('M0 8.4H10Q9 10.8 5 10.9Q1 10.8 0 8.4Z'), k('0.8,8.9! 9.2,8.9!', 0.28)] },
+  /** Centimetres: a long hanging cone, its rows of scales overlapping from the stalk down. */
+  'long-cone': (() => {
+    const half = (y) => 5.9 * Math.min(1, 0.5 + y / 13) * Math.sqrt(Math.max(0, 1 - ((y - 9) / 31.5) ** 2 * (y > 9 ? 1 : 0)));
+    const scale = (x, y, w, h) => `M${x - w} ${y}Q${x - w} ${y + h * 0.75} ${x} ${y + h}Q${x + w} ${y + h * 0.75} ${x + w} ${y}Q${x} ${y - h * 0.5} ${x - w} ${y}Z`;
+    return { m: ['y', 0, 1], shapes: [p('M5.4 0H6.6V3H5.4Z'), ...range(19).reverse().flatMap((j) => {
+      const y = 1.6 + j * 1.86;
+      const w = Math.max(1.1, half(y));
+      const n = j % 2 ? 4 : 3;
+      return range(n).flatMap((i) => { const q = scale(6 + (n === 1 ? 0 : (i / (n - 1) - 0.5) * 2) * w * 0.7, y, Math.max(0.85, w * 0.42), 3.4); return [pk(q, 0.42), p(q)]; });
+    })] };
+  })(),
+  /** Metres: the hall is a ball of 157 m that is cut off where it meets the ground, 112 m below its top. */
+  'las-vegas-sphere': { shapes: [p('M7.5 112A78.5 78.5 0 1 1 149.5 112Z'), ...[26, 56].map((q) => k(`${78.5 - q * 0.62},${8 + q * 0.1} ${78.5 - q},56 ${78.5 - q},78.5 ${78.5 - q * 0.93},111`, 1.5)), ...[26, 56].map((q) => k(`${78.5 + q * 0.62},${8 + q * 0.1} ${78.5 + q},56 ${78.5 + q},78.5 ${78.5 + q * 0.93},111`, 1.5)), k('78.5,4! 78.5,111!', 1.5), ...[24, 46, 68, 90].map((y) => { const h = Math.sqrt(75.5 ** 2 - (y - 78.5) ** 2); return k(`${78.5 - h},${y - 1} 78.5,${y + 5} ${78.5 + h},${y - 1}`, 1.5); })] },
+  /** Metres: six-sided columns, the tallest 12 m. */
+  'basalt-columns': { m: ['y', 0, 1], shapes: range(9).flatMap((i) => { const top = [3.2, 1.9, 2.4, 0.8, 0, 0.5, 1.6, 2.7, 4.1][i]; const x = i * 0.46; return [p(`M${x} ${top + 0.12}L${x + 0.11} ${top}H${x + 0.35}L${x + 0.46} ${top + 0.12}V12H${x}Z`), k(`${x},${top + 0.05}! ${x},12!`, 0.055), k(`${x + 0.1},${top + 0.2}! ${x + 0.1},12!`, 0.03), ...range(12).map((j) => top + 0.85 + j * 0.93 + ((i * 5) % 7) * 0.09).filter((y) => y < 11.8).map((y) => k(`${x},${y}! ${x + 0.46},${y}!`, 0.05))]; }) },
+  /** Metres: a pillar as tall as a house, perhaps a fungus. */
+  'giant-pillar': { m: ['y', 0, 1], shapes: [f('0.1,8! 0.02,7.4 0.12,5.6 0.08,3.6 0.17,1.8 0.24,0.6 0.36,0.08 0.52,0 0.7,0.09 0.82,0.7 0.86,2 0.94,3.9 0.9,5.8 1,7.4 0.95,8!'), k('0.3,1.2 0.24,3 0.3,5 0.25,7.6', 0.05), k('0.5,0.7 0.52,2.6 0.46,4.6 0.52,6.8', 0.05), k('0.7,1.4 0.72,3.4 0.68,5.4 0.76,7.6', 0.05)] },
+  /** Millimetres. The black opening is measured, not the coloured ring around it. */
+  'wide-pupil': { m: ['x', 2.4 / 11.8, 9.4 / 11.8], shapes: [dot(5.9, 5.9, 5.9, false), ...range(40).map((i) => { const a = (i / 40) * 2 * Math.PI; return l(`${at(5.9, 5.9, 3.95, a)}! ${at(5.9, 5.9, i % 2 ? 5.4 : 4.9, a)}!`, 0.13); }).map((q) => ({ ...q, kind: 'k' })), dot(5.9, 5.9, 3.5)] },
+  navel: { shapes: [dot(50, 50, 50, false), pk('M14 50a36 33 0 1 0 72 0a36 33 0 1 0 -72 0z', 5), k(range(26).map((i) => at(50, 51, 3 + i * 0.86, i * 0.5)).join(' '), 5.4)] },
+  /** Tenths of a millimetre: a bump with its raised hair. */
+  goosebump: { shapes: [f('0,28! 5,26.6 10,22 13,18.6 15,18 17,18.6 20,22 25,26.6 30,28! 30,33! 0,33!'), l('15,20 16,10 21,0', 1.1)] },
+  freckle: { shapes: [f('8,40 14,18 34,10 52,2 74,10 92,26 100,50 88,72 70,86 44,94 20,82 0,62'), dot(36, 34, 5), dot(66, 30, 3.6), dot(74, 56, 5), dot(46, 62, 3.8), dot(26, 60, 3), dot(54, 46, 2.6)] },
+  /** Millimetres, seen from the front with its stalk. */
+  pituitary: { shapes: [f('4.4,0! 6.6,0! 6.4,2.8 7.6,4.4 10.6,5.6 12,8.2 11,11 8.2,12.6 4.4,12.6 1.2,11 0,8.2 1.2,5.6 4,4.4 4.8,2.8'), k('7.4,4 8.7,7 7.9,9.8 8.5,13', 0.5), k('2,8.6 2.8,7 4.4,6.4', 0.5)] },
+  /** Millimetres: the fruit is measured, the stalk stands above it. */
+  'cherry-with-stalk': { shapes: [f('12,33 15,31.6 20,32 23.6,37 24,43 21.4,49.6 16,53.6 12,54 8,53.6 2.6,49.6 0,43 0.4,37 4,32 9,31.6'), l('12,33 13,22 16,10 21,1', 1.3), dot(21, 1.4, 1.3, false), k('7,31.8 12,34.4 17,31.8', 0.9), k('4.4,42 5,37.6 8,35.4', 1.2)] },
+  'blueberry-crown': { shapes: [dot(50, 50, 50, false), pc(`M${range(10).map((i) => at(50, 40, i % 2 ? 13 : 25, (i / 10) * 2 * Math.PI - Math.PI / 2).replace(',', ' ')).join('L')}Z`), dot(50, 40, 7, false), k('16,66 28,82 46,90', 3)] },
+  /** Centimetres: a ball of 230 with its hatch, windows and bolts. */
+  'landing-ball': { shapes: [dot(115, 115, 115, false), pk('M61 96a46 46 0 1 0 92 0a46 46 0 1 0 -92 0z', 4), ...range(12).map((i) => { const [x, y] = at(107, 96, 53, (i / 12) * 2 * Math.PI).split(',').map(Number); return dot(x, y, 2.2); }), dot(186, 124, 13), dot(186, 124, 7.5, false), dot(52, 172, 13), dot(52, 172, 7.5, false), k('18,146 66,206 140,214 206,172', 3)] },
+  /** Centimetres: six rods of 30 cm around a ball of 16.5 cm; only the ball is measured. */
+  'aerial-ball': { m: ['x', 0.5 - 8.25 / 62.3, 0.5 + 8.25 / 62.3], shapes: [...[45, 135, 225, 315].map((d) => { const a = (d * Math.PI) / 180; return l(`${at(0, 0, 7, a)}! ${at(0, 0, 38.25, a)}!`, 0.9); }), l(`${at(0, 0, 7, -0.25)}! ${at(0, 0, 21, -0.25)}!`, 0.9), l(`${at(0, 0, 7, Math.PI - 0.25)}! ${at(0, 0, 21, Math.PI - 0.25)}!`, 0.9), dot(0, 0, 8.25, false), pk('M-3.6 -2.4H1.2V2.4H-3.6Z', 0.5), k('-8.1,3.4 0,5 8.1,3.4', 0.5)] },
+  /** A balloon satellite: thin metal film glued together from long strips. */
+  'striped-balloon': { shapes: [dot(50, 50, 50, false), ...[14, 30, 42].map((r) => pk(`M${50 - r} 50A${r} 50 0 0 1 50 0A${r} 50 0 0 1 ${50 + r} 50A${r} 50 0 0 1 50 100A${r} 50 0 0 1 ${50 - r} 50Z`, 0.9)), k('50,0! 50,100!', 0.9)] },
+  // ───────── fruit, organs and a stalactite ─────────
+  /** Centimetres. */
+  'striped-melon': { shapes: [f('0,12 3,4.6 11,0.8 17.5,0 24,0.8 32,4.6 35,12 32,19.4 24,23.2 17.5,24 11,23.2 3,19.4'), ...[-7.4, -2.5, 2.5, 7.4].map((q) => k(`2,${12 + q * 0.28} 6,${12 + q * 0.62 - 0.6} 10,${12 + q * 0.9 + 0.7} 14,${12 + q - 0.7} 18,${12 + q * 1.03 + 0.7} 22,${12 + q - 0.7} 26,${12 + q * 0.86 + 0.6} 30,${12 + q * 0.58 - 0.4} 33.4,${12 + q * 0.26}`, 1)), dot(0.9, 12, 0.7)] },
+  /** Millimetres: one berry with its short stalk; the berry is measured. */
+  grape: { m: ['x', 0, 25 / 30.6], shapes: [f('0,9 2.4,3 8,0.4 14,0 20,1.8 24,5.6 25,9 24,12.4 20,16.2 14,18 8,17.6 2.4,15'), l('24.6,9 27.6,8.6 30,7', 1.2), k('4,7 7.4,3.8 12,2.8', 1)] },
+  spleen: { shapes: [f('4,30 0,20 3,9 13,1.6 28,0 46,2 62,8 74,18 78,30 74,40 64,44 56,40 50,43 42,38.6 35,41.6 26,37 16,37.6'), k('16,29 28,26 42,28 58,33', 1.6), k('30,26.6 34,20', 1.4), k('44,28.4 50,23', 1.4)] },
+  /** Metres: six metres of bowel, three centimetres thick. */
+  'small-gut': { shapes: [tube(range(25).map((i) => [i * 0.25, 0.09 * Math.sin(i * 1.05), 0.016]))] },
+  /** Centimetres: the large bowel stretched out, with its pouches. */
+  'large-gut': (() => {
+    const y = (x) => 5 * Math.sin(x / 19);
+    return { shapes: [tube(range(61).map((i) => [i * 2.5, y(i * 2.5), i < 5 ? 3.4 + i * 0.1 : 3.1 - i * 0.012 + (i % 2 ? 0.5 : -0.35)])), ...range(28).map((i) => { const x = 11.2 + i * 5; return k(`${x},${y(x) - 3.6} ${x + 0.7},${y(x) - 0.6}`, 0.5); })] };
+  })(),
+  /** Millimetres. */
+  appendix: { shapes: [tube([[0, 12, 5.2], [8, 11, 4.2], [24, 7, 3.6], [44, 6, 3.4], [64, 10, 3.3], [78, 15, 3.1], [87, 17.6, 2.2], [90, 18.4, 1]]), k('10,9 26,5.4 44,4.6 60,7.4', 0.7)] },
+  /** Centimetres, from the chin to the top of the skull. */
+  'head-front': { m: ['y', 0, 23 / 25.4], shapes: [f('4.6,20.6! 12.4,20.6! 12.6,23.6 16,25.4! 1,25.4! 4.4,23.6'), pk('M8.5 23C5.6 23 3.1 20.4 2.2 17L1.3 12C0.6 5 3.6 0 8.5 0C13.4 0 16.4 5 15.7 12L14.8 17C13.9 20.4 11.4 23 8.5 23Z', 0.5), f('1.6,10.4 0.5,9.8 0,11 0.5,14 1.7,15.4 2.4,14.6'), f('15.4,10.4 16.5,9.8 17,11 16.5,14 15.3,15.4 14.6,14.6'), p('M8.5 23C5.6 23 3.1 20.4 2.2 17L1.3 12C0.6 5 3.6 0 8.5 0C13.4 0 16.4 5 15.7 12L14.8 17C13.9 20.4 11.4 23 8.5 23Z'), k('3.6,9.6 5.2,8.8 6.8,9.4', 0.55), k('10.2,9.4 11.8,8.8 13.4,9.6', 0.55), ell(5.4, 11.3, 1.15, 0.6, true), ell(11.6, 11.3, 1.15, 0.6, true), k('8.1,11 7.4,14.8 8.6,15.6 9.6,15', 0.5), k('5.8,18.4 8.5,19.4 11.2,18.4', 0.65)] },
+  /** Metres: it hangs from the roof of its cave. */
+  stalactite: { m: ['y', 0.62 / 7.92, 1], shapes: [f('0,0! 5.4,0! 5.2,0.5 4.4,0.72 3.9,1.5 3.72,2.6 3.5,3.9 3.3,5.2 3.02,6.6 2.72,7.92 2.5,7 2.22,5.6 2,4 1.72,2.6 1.5,1.4 1,0.72 0.2,0.5'), k('2.1,1 2.3,2.8 2.5,4.6 2.68,6.6', 0.09), k('2.9,0.9 2.9,2.8 2.86,4.8', 0.09), k('3.4,1.2 3.26,2.8 3.1,4.2', 0.08)] },
 };

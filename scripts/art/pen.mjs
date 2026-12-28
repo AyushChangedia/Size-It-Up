@@ -31,6 +31,16 @@ export const mirror = (half) => {
 };
 export const body = (half) => f(mirror(half));
 
+/** Tapering tube along a curve: points are [x, y, radius]. */
+export const tube = (pts) => {
+  const side = (sign) => pts.map(([x, y, r], i) => {
+    const [a, b] = [pts[Math.max(0, i - 1)], pts[Math.min(pts.length - 1, i + 1)]];
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return `${x - (sign * r * (b[1] - a[1])) / d},${y + (sign * r * (b[0] - a[0])) / d}${i % (pts.length - 1) ? '' : '!'}`;
+  });
+  return f([...side(-1), ...side(1).reverse()].join(' '));
+};
+
 // Buildings are entered in real metres from the ground up, so their proportions are true.
 /** Symmetric tower: list of [half-width, height] from the ground up, straight edges. */
 export const T = (pts, cx = 0) => {

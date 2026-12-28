@@ -38,6 +38,26 @@ export const smooth = (pts: Pt[], closed = true, k = 0.17): string => {
   return closed ? `${d}z` : d;
 };
 
+/** Moves and stretches points so that the smooth curve through them spans exactly 0…w and 0…h. `k` as in `smooth`, 0 for a polygon. */
+export const fit = (pts: Pt[], w: number, h: number, k = 0.17): Pt[] => {
+  const c = pts.length;
+  const at = (i: number): Pt => pts[(i + c) % c];
+  const span = [0, 1].map((ax) => {
+    let [lo, hi] = [Infinity, -Infinity];
+    for (let i = 0; i < c; i++) {
+      const [a, b, e, f] = [at(i - 1)[ax], at(i)[ax], at(i + 1)[ax], at(i + 2)[ax]];
+      for (let j = 0; j < 12; j++) {
+        const t = j / 12;
+        const v = (1 - t) ** 3 * b + 3 * (1 - t) ** 2 * t * (b + (e - a) * k) + 3 * (1 - t) * t * t * (e - (f - b) * k) + t ** 3 * e;
+        lo = Math.min(lo, v);
+        hi = Math.max(hi, v);
+      }
+    }
+    return [lo, hi];
+  });
+  return pts.map(([x, y]) => [((x - span[0][0]) / (span[0][1] - span[0][0])) * w, ((y - span[1][0]) / (span[1][1] - span[1][0])) * h]);
+};
+
 /** Regular polygon. */
 export const ngon = (cx: number, cy: number, r: number, sides: number, rot = 0): string =>
   poly(Array.from({ length: sides }, (_, i): Pt => {

@@ -2,7 +2,7 @@
 
 ## Drawings
 
-689 of the 1,037 silhouettes come from open icon collections. They were recoloured, trimmed, sometimes turned or cut down
+689 of the 1,193 silhouettes come from open icon collections. They were recoloured, trimmed, sometimes turned or cut down
 to one part, and measured for this game.
 
 | Collection | Licence | Silhouettes |
@@ -13,7 +13,7 @@ to one part, and measured for this game.
 | [Health Icons](https://healthicons.org) | [MIT](https://github.com/resolvetosavelives/healthicons/blob/main/LICENSE) | 21 |
 | [Pinhead](https://pinhead.ink) and [Temaki](https://github.com/rapideditor/temaki) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | 191 |
 
-`scripts/art/glyph-map.json` lists which silhouette comes from which icon. All other drawings were made for this game: 348
+`scripts/art/glyph-map.json` lists which silhouette comes from which icon. All other drawings were made for this game: 504
 silhouettes in `scripts/art/*.mjs`, and the towers, bridges, planets, galaxies, molecules, ships, aircraft and many more
 that the code in `src/art/builders/` draws.
 

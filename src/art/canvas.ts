@@ -24,7 +24,17 @@ export function drawArt(ctx: CanvasRenderingContext2D, art: Art, x: number, y: n
   ctx.scale(scale, scale);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
+  // Cut-outs are painted in the background colour, so they stop at the drawing's box: they must not erase the ground line.
+  let inside = false;
   for (const s of art.s) {
+    const cut = s[0] === 'c' || s[0] === 'k';
+    if (cut && !inside) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, art.w, art.h);
+      ctx.clip();
+    } else if (!cut && inside) ctx.restore();
+    inside = cut;
     switch (s[0]) {
       case 'p':
         ctx.globalAlpha = alpha * (s[3] ?? 1);
@@ -66,6 +76,7 @@ export function drawArt(ctx: CanvasRenderingContext2D, art: Art, x: number, y: n
         break;
     }
   }
+  if (inside) ctx.restore();
   ctx.restore();
 }
 

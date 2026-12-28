@@ -5,42 +5,39 @@ type P = Record<string, any>;
 const range = (n: number) => Array.from({ length: Math.max(0, n) }, (_, i) => i);
 
 /**
- * Aircraft from above, nose to the right, metres.
- * `sweep` in degrees, `eng` engines per wing, `tail`: 'std' | 'v' | 'none', `kind`: 'jet' | 'prop' | 'delta' | 'fighter' | 'flying'.
+ * Aeroplanes from above, nose to the right; lengths in metres. `eng`: engines on each wing, `rear`: two more beside
+ * the tail, `wide`: body width ÷ length, `kind`: 'jet' | 'prop' | 'glider'. Famous outlines are silhouettes of their own.
  */
-export const plane = ({ len = 70.7, span = 64.4, sweep = 35, eng = 2, kind = 'jet', wide = 0.092 }: P): Art => {
+export const plane = ({ len = 70.7, span = 64.4, sweep = 35, eng = 2, kind = 'jet', wide = 0.092, rear = false }: P): Art => {
   const k = 1000 / Math.max(len, span);
   const L = len * k;
   const S = span * k;
   const c = S / 2;
   const f = (L * wide) / 2;
   const s: Shape[] = [];
+  const back = (sw: number) => Math.tan((sw * Math.PI) / 180);
   const wing = (root: number, chordR: number, chordT: number, half: number, sw: number): void => {
-    const dx = Math.tan((sw * Math.PI) / 180) * half;
-    for (const d of [-1, 1]) s.push(['p', poly([[root, c + d * f * 0.4], [root - dx, c + d * half], [root - dx - chordT, c + d * half], [root - chordR, c + d * f * 0.4]])]);
+    // A swept tailplane must not reach beyond the tail: that is where the measured length ends.
+    const x = Math.max(root, back(sw) * half + chordT);
+    for (const d of [-1, 1]) s.push(['p', poly([[x, c + d * f * 0.4], [x - back(sw) * half, c + d * half], [x - back(sw) * half - chordT, c + d * half], [x - chordR, c + d * f * 0.4]])]);
   };
-  if (kind === 'flying') {
-    s.push(['p', poly([[L, c], [L * 0.28, 0], [L * 0.08, S * 0.03], [L * 0.36, S * 0.26], [L * 0.12, S * 0.39], [0, c], [L * 0.12, S * 0.61], [L * 0.36, S * 0.74], [L * 0.08, S * 0.97], [L * 0.28, S]])], ['k', ellipse(L * 0.74, c, L * 0.09, S * 0.03), 6]);
-    return { w: L, h: S, s, ms: { length: ['x', 0, 1], wingspan: ['y', 0, 1] } };
-  }
+  // Where the engines hang, as a share of half the wingspan
+  const at = (i: number) => c * (eng > 2 ? 0.2 + (i * 0.36) / (eng - 1) : 0.31 + i * 0.29);
   s.push(['p', `M${L} ${c}Q${L * 0.985} ${c - f} ${L * 0.9} ${c - f}H${L * 0.24}Q${L * 0.1} ${c - f} 0 ${c}Q${L * 0.1} ${c + f} ${L * 0.24} ${c + f}H${L * 0.9}Q${L * 0.985} ${c + f} ${L} ${c}z`]);
   if (kind === 'jet') {
     wing(L * 0.66, L * 0.24, L * 0.045, c, sweep);
     wing(L * 0.13, L * 0.1, L * 0.035, S * 0.17, sweep);
-    range(eng).forEach((i) => { const y = c * (0.33 + i * 0.3); const x = L * 0.66 - Math.tan((sweep * Math.PI) / 180) * y + L * 0.02; for (const d of [-1, 1]) s.push(['p', rect(x - L * 0.045, c + d * y - f * 0.42, L * 0.075, f * 0.84, f * 0.3)]); });
+    for (const d of [-1, 1]) {
+      range(eng).forEach((i) => s.push(['p', rect(L * 0.635 - back(sweep) * at(i), c + d * at(i) - f * 0.42, L * 0.075, f * 0.84, f * 0.3)]));
+      if (rear) s.push(['p', rect(L * 0.2, c + d * f * 1.75 - f * 0.48, L * 0.15, f * 0.96, f * 0.34)], ['p', rect(L * 0.24, c + (d > 0 ? 0 : -f * 1.5), L * 0.06, f * 1.5)]);
+    }
   } else if (kind === 'prop') {
     wing(L * 0.74, L * 0.2, L * 0.13, c, sweep);
     wing(L * 0.14, L * 0.12, L * 0.09, S * 0.18, sweep * 0.5);
-    if (eng) range(eng).forEach((i) => { const y = c * (0.3 + i * 0.27); for (const d of [-1, 1]) s.push(['p', rect(L * 0.66, c + d * y - f * 0.4, L * 0.14, f * 0.8, f * 0.3)], ['p', ellipse(L * 0.81, c + d * y, L * 0.006, S * 0.05)]); });
-    else s.push(['p', ellipse(L * 0.995, c, L * 0.007, S * 0.085)]);
-  } else if (kind === 'delta') {
-    for (const d of [-1, 1]) s.push(['p', smooth([[L * 0.72, c], [L * 0.55, c + d * c * 0.24], [L * 0.32, c + d * c * 0.62], [L * 0.14, c + d * c * 0.98], [L * 0.09, c + d * c * 0.98], [L * 0.1, c]], true, 0.1)]);
-  } else if (kind === 'fighter') {
-    wing(L * 0.6, L * 0.34, L * 0.09, c, sweep);
-    wing(L * 0.17, L * 0.15, L * 0.06, S * 0.27, sweep);
-    for (const d of [-1, 1]) s.push(['p', poly([[L * 0.24, c + d * f * 0.8], [L * 0.1, c + d * f * 1.7], [L * 0.05, c + d * f * 1.7], [L * 0.09, c + d * f * 0.6]])]);
-    s.push(['c', ellipse(L * 0.8, c, L * 0.06, f * 0.42), 1]);
-  } else if (kind === 'glider') {
+    const blade = eng > 1 ? Math.min(S * 0.05, (at(1) - at(0)) * 0.44) : S * 0.06;
+    if (eng) range(eng).forEach((i) => { for (const d of [-1, 1]) s.push(['p', rect(L * 0.66, c + d * at(i) - f * 0.4, L * 0.14, f * 0.8, f * 0.3)], ['p', ellipse(L * 0.81, c + d * at(i), L * 0.006, blade)]); });
+    else s.push(['p', ellipse(L * 0.993, c, L * 0.007, S * 0.085)]);
+  } else {
     wing(L * 0.68, L * 0.13, L * 0.05, c, 2);
     wing(L * 0.08, L * 0.07, L * 0.04, S * 0.09, 6);
   }
@@ -55,7 +52,7 @@ export const ship = ({ type = 'container', len = 400, air = 0.18 }: P): Art => {
   const H = A;
   const y = H - hull;
   const s: Shape[] = [];
-  const base = (x0 = 0) => `M${x0} ${y}L${W * 0.99} ${y - hull * 0.12}Q${W * 0.975} ${H * 0.95} ${W * 0.95} ${H}H${W * 0.03}Q${W * 0.005} ${H} ${x0} ${y}z`;
+  const base = (x0 = 0) => `M${x0} ${y}L${W} ${y - hull * 0.12}Q${W * 0.98} ${H * 0.95} ${W * 0.95} ${H}H${W * 0.03}Q${W * 0.005} ${H} ${x0} ${y}z`;
   if (type === 'container') {
     s.push(['p', base()]);
     const cols = 18;
@@ -67,7 +64,7 @@ export const ship = ({ type = 'container', len = 400, air = 0.18 }: P): Art => {
   else if (type === 'carrier') s.push(['p', `M0 ${y}H${W}L${W * 0.96} ${y + hull * 0.36}Q${W * 0.95} ${H} ${W * 0.93} ${H}H${W * 0.04}Q${W * 0.02} ${H} ${W * 0.01} ${y + hull * 0.4}z`], ['p', poly([[W * 0.37, y], [W * 0.37, y * 0.42], [W * 0.4, y * 0.42], [W * 0.41, y * 0.2], [W * 0.45, y * 0.2], [W * 0.45, y * 0.5], [W * 0.48, y * 0.5], [W * 0.48, y]])], ['p', rect(W * 0.426, 0, W * 0.008, y * 0.3)], ...[0.1, 0.2, 0.62, 0.72, 0.82].map((x): Shape => ['p', poly([[W * x, y], [W * (x + 0.005), y * 0.9], [W * (x + 0.015), y * 0.88], [W * (x + 0.012), y * 0.78], [W * (x + 0.02), y * 0.78], [W * (x + 0.026), y * 0.9], [W * (x + 0.05), y * 0.96], [W * (x + 0.05), y]])]));
   else if (type === 'warship' || type === 'battleship') { s.push(['p', base()], ['p', poly([[W * 0.3, y], [W * 0.32, y * 0.62], [W * 0.44, y * 0.62], [W * 0.46, y * 0.22], [W * 0.54, y * 0.22], [W * 0.56, y * 0.55], [W * 0.66, y * 0.55], [W * 0.69, y]])], ['s', `M${W * 0.5} ${y * 0.3}V0`, 7], ['p', poly([[W * 0.36, y * 0.65], [W * 0.355, y * 0.3], [W * 0.4, y * 0.3], [W * 0.405, y * 0.65]])]); for (const [x, d] of (type === 'battleship' ? [[0.18, -1], [0.74, 1], [0.82, 1]] : [[0.8, 1]]) as Pt[]) s.push(['p', rect(W * x - W * 0.03, y * 0.8, W * 0.06, y * 0.22, 4)], ['s', line(W * x, y * 0.86, W * (x + d * 0.085), y * 0.76), 5]); }
   else if (type === 'yacht') { s.push(['p', base()]); range(3).forEach((i) => s.push(['p', poly([[W * (0.1 + i * 0.07), y - (i * y * 0.7) / 3], [W * (0.12 + i * 0.07), y - ((i + 1) * y * 0.7) / 3], [W * (0.7 - i * 0.09), y - ((i + 1) * y * 0.7) / 3], [W * (0.78 - i * 0.09), y - (i * y * 0.7) / 3]])])); range(3).forEach((i) => s.push(['k', `M${W * (0.16 + i * 0.07)} ${y - (i + 0.5) * y * 0.233}H${W * (0.7 - i * 0.09)}`, 5])); s.push(['s', `M${W * 0.4} ${y * 0.3}L${W * 0.38} 0`, 6]); }
-  else if (type === 'sail' || type === 'tall') { const n = type === 'tall' ? 3 : 1; s.push(['p', `M${W * 0.02} ${H * 0.86}H${W * 0.84}L${W} ${H * 0.8}Q${W * 0.86} ${H} ${W * 0.74} ${H}H${W * 0.12}Q${W * 0.03} ${H} ${W * 0.02} ${H * 0.86}z`]); if (n === 1) s.push(['s', `M${W * 0.5} ${H * 0.87}V0`, 9], ['p', poly([[W * 0.485, H * 0.02], [W * 0.485, H * 0.82], [W * 0.1, H * 0.82]])], ['p', poly([[W * 0.52, H * 0.08], [W * 0.92, H * 0.8], [W * 0.52, H * 0.8]])]); else range(3).forEach((i) => { const x = W * (0.2 + i * 0.25); s.push(['s', line(x, H * 0.87, x, H * (i === 1 ? 0 : 0.06)), 8]); range(4).forEach((j) => { const q = W * (0.055 + j * 0.018); const t = H * (0.08 + j * 0.19 + (i === 1 ? -0.03 : 0.02)); s.push(['p', `M${x - q} ${t}H${x + q}Q${x + q * 1.3} ${t + H * 0.08} ${x + q * 1.1} ${t + H * 0.165}H${x - q * 1.1}Q${x - q * 0.8} ${t + H * 0.08} ${x - q} ${t}z`]); }); }); if (n === 3) s.push(['s', line(W * 0.84, H * 0.86, W, H * 0.68), 7]); }
+  else if (type === 'sail' || type === 'tall') { const n = type === 'tall' ? 3 : 1; s.push(['p', `M0 ${H * 0.86}H${W * 0.84}L${W} ${H * 0.8}Q${W * 0.86} ${H} ${W * 0.74} ${H}H${W * 0.11}Q${W * 0.02} ${H} 0 ${H * 0.86}z`]); if (n === 1) s.push(['s', `M${W * 0.5} ${H * 0.87}V0`, 9], ['p', poly([[W * 0.485, H * 0.02], [W * 0.485, H * 0.82], [W * 0.1, H * 0.82]])], ['p', poly([[W * 0.52, H * 0.08], [W * 0.92, H * 0.8], [W * 0.52, H * 0.8]])]); else range(3).forEach((i) => { const x = W * (0.2 + i * 0.25); s.push(['s', line(x, H * 0.87, x, H * (i === 1 ? 0 : 0.06)), 8]); range(4).forEach((j) => { const q = W * (0.055 + j * 0.018); const t = H * (0.08 + j * 0.19 + (i === 1 ? -0.03 : 0.02)); s.push(['p', `M${x - q} ${t}H${x + q}Q${x + q * 1.3} ${t + H * 0.08} ${x + q * 1.1} ${t + H * 0.165}H${x - q * 1.1}Q${x - q * 0.8} ${t + H * 0.08} ${x - q} ${t}z`]); }); }); if (n === 3) s.push(['s', line(W * 0.84, H * 0.86, W, H * 0.68), 7]); }
   else if (type === 'submarine') { const m = H * 0.66; s.push(['p', `M0 ${m}Q${W * 0.1} ${H * 0.4} ${W * 0.26} ${H * 0.4}H${W * 0.86}Q${W} ${H * 0.42} ${W} ${H * 0.7}Q${W} ${H} ${W * 0.86} ${H}H${W * 0.26}Q${W * 0.1} ${H * 0.98} 0 ${m}z`], ['p', `M${W * 0.62} ${H * 0.42}V${H * 0.12}Q${W * 0.63} ${H * 0.08} ${W * 0.66} ${H * 0.08}H${W * 0.73}Q${W * 0.75} ${H * 0.1} ${W * 0.755} ${H * 0.42}z`], ['p', poly([[W * 0.03, H * 0.62], [W * 0.05, H * 0.22], [W * 0.09, H * 0.22], [W * 0.13, H * 0.5]])], ['s', line(W * 0.69, 0, W * 0.69, H * 0.12), 5], ['s', line(W * 0.008, H * 0.42, W * 0.008, H * 0.94), 9]); }
   else if (type === 'longship') s.push(['p', `M0 ${H * 0.36}Q${W * 0.03} ${H * 0.68} ${W * 0.16} ${H * 0.72}H${W * 0.84}Q${W * 0.97} ${H * 0.68} ${W} ${H * 0.36}Q${W * 0.99} ${H} ${W * 0.8} ${H}H${W * 0.2}Q${W * 0.01} ${H} 0 ${H * 0.36}z`], ['s', line(W * 0.5, H * 0.74, W * 0.5, 0), 9], ['p', `M${W * 0.33} ${H * 0.06}H${W * 0.67}Q${W * 0.7} ${H * 0.34} ${W * 0.67} ${H * 0.6}H${W * 0.33}Q${W * 0.36} ${H * 0.34} ${W * 0.33} ${H * 0.06}z`], ...range(9).map((i): Shape => ['k', circle(W * (0.18 + i * 0.08), H * 0.78, H * 0.05), 4]));
   else if (type === 'canoe') s.push(['p', `M0 0Q${W * 0.04} ${H * 0.45} ${W * 0.2} ${H * 0.45}H${W * 0.8}Q${W * 0.96} ${H * 0.45} ${W} 0Q${W} ${H} ${W * 0.84} ${H}H${W * 0.16}Q0 ${H} 0 0z`]);
@@ -297,7 +294,8 @@ export const helicopter = ({ len = 19.8, rotor = 16.4, body = 15.3, h = 5.1, sty
     ? [[x - cab * 0.08, H * 0.4], [mast - H * 0.3, H * 0.24], [mast + H * 0.12, H * 0.24], [mast + H * 0.32, H * 0.34], [mast + H * 0.62, H * 0.4], [mast + H * 0.86, H * 0.56], [nose - H * 0.06, H * 0.6], [nose, H * 0.7], [nose - H * 0.12, H * 0.78], [x + cab * 0.3, H * 0.8], [x - cab * 0.05, H * 0.62]]
     : [[x, H * (top + 0.2)], [mast - H * 0.34, H * (top + 0.03)], [mast + H * 0.14, H * top], [nose - H * 0.34, H * (top + 0.08)], [nose - H * 0.05, H * (top + 0.32)], [nose, H * (low - 0.12)], [nose - H * 0.12, H * low], [x + cab * 0.24, H * low], [x, H * (top + 0.4)]], true, 0.13)]);
   s.push(['p', poly([[x + cab * 0.2, H * (top + 0.12)], [rt * 1.05, H * (top + 0.12)], [rt * 0.85, H * (top + 0.24)], [x + cab * 0.2, H * (top + 0.42)]])], ['p', poly([[rt * 1.7, H * (top + 0.16)], [rt * 0.75, H * (top - 0.14)], [rt * 0.35, H * (top - 0.14)], [rt * 0.72, H * (top + 0.24)]])]);
-  const cy = H * (top + (style === 'skids' ? 0.16 : -0.02));
+  // The tail rotor is as high as the measured height allows.
+  const cy = Math.max(H * (top + (style === 'skids' ? 0.16 : -0.02)), rt);
   s.push(['s', circle(rt, cy, rt * 0.94), rt * 0.1], ['s', line(rt * 0.36, cy - rt * 0.62, rt * 1.64, cy + rt * 0.62), rt * 0.16], ['s', line(rt * 0.36, cy + rt * 0.62, rt * 1.64, cy - rt * 0.62), rt * 0.16]);
   s.push(['p', rect(mast - H * 0.035, t, H * 0.07, H * top)], ['p', rect(mast - H * 0.1, t * 0.6, H * 0.2, H * 0.06, 3)], blade(W - D, 0));
   if (style === 'gunship') {
@@ -337,14 +335,14 @@ export const biplane = ({ wings = [8.5, 8.5], h = 2.6, style = 'fighter' }: P): 
   if (style === 'flyer') {
     for (const d of [-1, 1]) {
       s.push(['s', line(c + d * least * 0.11, t, c + d * least * 0.25, bottom), 2.5], ['s', line(c + d * least * 0.25, t, c + d * least * 0.11, bottom), 2.5]);
-      s.push(['p', ellipse(c + d * 1.52 * k, bottom * 0.5, 0.1 * k, 1.3 * k, d * 24)], ['p', circle(c + d * 1.52 * k, bottom * 0.5, 0.12 * k)], ['s', line(c + d * 0.95 * k, bottom, c + d * 1.1 * k, H), 6], ['p', rect(c + d * 1.1 * k - 0.35 * k, H - 6, 0.7 * k, 6)]);
+      s.push(['p', ellipse(c + d * 1.52 * k, bottom * 0.5, 0.1 * k, 1.3 * k, d * 37)], ['p', circle(c + d * 1.52 * k, bottom * 0.5, 0.12 * k)], ['s', line(c + d * 0.95 * k, bottom, c + d * 1.1 * k, H), 6], ['p', rect(c + d * 1.1 * k - 0.35 * k, H - 6, 0.7 * k, 6)]);
     }
     s.push(['p', rect(c + 0.18 * k, bottom - 0.5 * k, 0.7 * k, 0.5 * k, 4)], ['p', circle(c - 0.42 * k, bottom - 0.3 * k, 0.16 * k)], ['p', rect(c - 0.62 * k, bottom - 0.16 * k, 0.42 * k, 0.16 * k, 6)]);
   } else {
     const m = (y(last) + (last > 1 ? y(1) : t)) / 2 + 0.05 * k;
     const r = 0.52 * k;
     for (const d of [-1, 1]) s.push(['s', line(c + d * r * 0.55, t, c + d * r * 0.7, m), post], ['s', line(c + d * r * 0.6, m + r * 0.7, c + d * 0.86 * k, H - 0.36 * k), post * 1.3], ['k', rect(c + d * 0.86 * k - 0.09 * k, H - 0.72 * k, 0.18 * k, 0.72 * k, 0.08 * k), 5], ['p', rect(c + d * 0.86 * k - 0.09 * k, H - 0.72 * k, 0.18 * k, 0.72 * k, 0.08 * k)]);
-    s.push(['s', line(c - 0.86 * k, H - 0.36 * k, c + 0.86 * k, H - 0.36 * k), post], ['k', circle(c, m, r), 6], ['p', circle(c, m, r)], ['k', circle(c, m, r * 0.66), 4], ['k', ellipse(c, m, 0.13 * k, 1.28 * k, 28), 8], ['p', ellipse(c, m, 0.12 * k, 1.26 * k, 28)], ['p', circle(c, m, 0.16 * k)]);
+    s.push(['s', line(c - 0.86 * k, H - 0.36 * k, c + 0.86 * k, H - 0.36 * k), post], ['k', circle(c, m, r), 6], ['p', circle(c, m, r)], ['k', circle(c, m, r * 0.66), 4], ['k', ellipse(c, m, 0.13 * k, 1.28 * k, 62), 8], ['p', ellipse(c, m, 0.12 * k, 1.26 * k, 62)], ['p', circle(c, m, 0.16 * k)]);
   }
   return { w: 1000, h: H, s, ms: { wingspan: ['x', 0, 1], height: ['y', 0, 1] } };
 };
@@ -361,7 +359,8 @@ export const tank = ({ len = 9.8, hull = 7.9, h = 2.44, style = 'modern', wheels
     s.push(['p', smooth([[x0, H * 0.66], [x0 + L * 0.09, H * 0.4], [x0 + L * 0.3, H * 0.13], [x0 + L * 0.5, H * 0.07], [x0 + L * 0.82, H * 0.1], [x0 + L * 0.97, H * 0.2], [W, H * 0.36], [x0 + L * 0.95, H * 0.6], [x0 + L * 0.76, H * 0.9], [x0 + L * 0.6, H], [x0 + L * 0.2, H], [x0 + L * 0.04, H * 0.86]], true, 0.12)]);
     s.push(['k', smooth([[x0 + L * 0.05, H * 0.67], [x0 + L * 0.14, H * 0.44], [x0 + L * 0.33, H * 0.22], [x0 + L * 0.52, H * 0.17], [x0 + L * 0.8, H * 0.19], [x0 + L * 0.93, H * 0.28], [x0 + L * 0.94, H * 0.38], [x0 + L * 0.72, H * 0.82], [x0 + L * 0.58, H * 0.9], [x0 + L * 0.22, H * 0.9], [x0 + L * 0.08, H * 0.8]], true, 0.12), 5]);
     s.push(['p', rect(x0 + L * 0.62, 0, L * 0.16, H * 0.14)], ['c', rect(x0 + L * 0.65, H * 0.04, L * 0.04, H * 0.04), 0.95], ['k', poly([[x0 + L * 0.36, H * 0.34], [x0 + L * 0.6, H * 0.34], [x0 + L * 0.66, H * 0.44], [x0 + L * 0.66, H * 0.68], [x0 + L * 0.36, H * 0.68]]), 6], ['k', rect(x0 + L * 0.6, H * 0.465, L * 0.24, H * 0.115), 8], ['p', rect(x0 + L * 0.6, H * 0.485, L * 0.23, H * 0.075)]);
-    s.push(['s', line(x0 + L * 0.05, H * 0.64, W * 0.075, H * 0.76), 9], ['s', circle(W * 0.075, H * 0.77, H * 0.19), 9], ['s', line(W * 0.075, H * 0.58, W * 0.075, H * 0.96), 4], ['s', line(W * 0.075 - H * 0.19, H * 0.77, W * 0.075 + H * 0.19, H * 0.77), 4]);
+    const q = H * 0.19 + 4.5;
+    s.push(['s', line(x0 + L * 0.05, H * 0.64, q, H * 0.76), 9], ['s', circle(q, H - q, H * 0.19), 9], ['s', line(q, H - q - H * 0.19, q, H - 4.5), 4], ['s', line(4.5, H - q, 2 * q - 4.5, H - q), 4]);
     return { w: W, h: H, s, ms: { length: ['x', 0, 1], height: ['y', 0, 1] } };
   }
   const L = hull * k;

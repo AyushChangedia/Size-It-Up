@@ -1,4 +1,4 @@
-import { circle, ellipse, line, poly, rect, seeded, smooth, type Pt } from '../path';
+import { circle, ellipse, fit, line, poly, rect, seeded, smooth, type Pt } from '../path';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -79,31 +79,32 @@ export const mast = ({ style = 'guyed', w = 10, h = 300, rotor = 0, swept = fals
     // Offshore platforms, seabed to flare tip. `w` is the deck's width, `deck` its height as a share of the total.
     const W = (w / h) * H;
     const D = H * (1 - deck);
-    const T = H * 0.05;
+    const T = Math.min(H * 0.05, D * 0.45);
     if (legs === 'concrete') {
       s.push(['p', rect(W * 0.02, H * 0.9, W * 0.96, H * 0.1, W * 0.05)]);
       for (const x of [0.2, 0.5, 0.8]) s.push(['p', poly([[W * (x - 0.05), D], [W * (x + 0.05), D], [W * (x + 0.045), H * 0.5], [W * (x + 0.1), H * 0.92], [W * (x - 0.1), H * 0.92], [W * (x - 0.045), H * 0.5]])]);
     } else {
-      s.push(['s', `M${W * 0.2} ${D}V${H}M${W * 0.8} ${D}V${H}M${W * 0.5} ${D}V${H}`, 7]);
+      const foot = H - 3.5;
+      s.push(['s', `M${W * 0.2} ${D}V${foot}M${W * 0.8} ${D}V${foot}M${W * 0.5} ${D}V${foot}`, 7]);
       const n = 11;
-      range(n).forEach((i) => { const a = D + ((H - D) * i) / n; const b = D + ((H - D) * (i + 1)) / n; s.push(['s', `M${W * 0.2} ${a}L${W * 0.8} ${b}M${W * 0.8} ${a}L${W * 0.2} ${b}M${W * 0.2} ${b}H${W * 0.8}`, 3.4]); });
+      range(n).forEach((i) => { const a = D + ((foot - D) * i) / n; const b = D + ((foot - D) * (i + 1)) / n; s.push(['s', `M${W * 0.2} ${a}L${W * 0.8} ${b}M${W * 0.8} ${a}L${W * 0.2} ${b}M${W * 0.2} ${b}H${W * 0.8}`, 3.4]); });
     }
     s.push(['p', rect(0, D - T, W, T)], ['p', rect(W * 0.08, D - T * 1.8, W * 0.36, T * 0.75)], ['p', rect(W * 0.5, D - T * 1.5, W * 0.4, T * 0.45)]);
-    s.push(['s', `M${W * 0.52} ${D - T * 1.5}L${W * 0.62} ${D * 0.32}H${W * 0.66}L${W * 0.76} ${D - T * 1.5}M${W * 0.55} ${D * 0.7}H${W * 0.73}M${W * 0.58} ${D * 0.5}H${W * 0.7}`, 4], ['s', `M${W * 0.12} ${D - T * 1.8}L${W * 0.05} 2`, 6]);
+    s.push(['s', `M${W * 0.52} ${D - T * 1.5}L${W * 0.62} ${D * 0.32}H${W * 0.66}L${W * 0.76} ${D - T * 1.5}M${W * 0.55} ${D * 0.7}H${W * 0.73}M${W * 0.58} ${D * 0.5}H${W * 0.7}`, 4], ['s', `M${W * 0.12} ${D - T * 1.8}L${W * 0.05} 3`, 6]);
     return { w: W, h: H, s, m: ['y', 0, 1] };
   }
   const W = Math.max(26, (w / h) * H);
   if (style === 'chimney') s.push(['p', poly([[W * 0.22, 0], [W * 0.78, 0], [W, H], [0, H]])], ...[0.06, 0.16, 0.26].map((y): Shape => ['c', poly([[W * (0.2 - y * 0.2), H * y], [W * (0.8 + y * 0.2), H * y], [W * (0.81 + y * 0.2), H * (y + 0.05)], [W * (0.19 - y * 0.2), H * (y + 0.05)]]), 0.75]));
   else if (style === 'cooling') { const q = W; s.push(['p', `M${q * 0.17} 0H${q * 0.83}C${q * 0.72} 260 ${q * 0.76} 380 ${q} ${H}H0C${q * 0.24} 380 ${q * 0.28} 260 ${q * 0.17} 0z`], ...range(9).map((i): Shape => ['k', line(q * (0.06 + i * 0.11), H * 0.93, q * (0.1 + i * 0.1), H), 6])); }
   else if (style === 'lighthouse') s.push(['p', poly([[W * 0.24, H * 0.2], [W * 0.76, H * 0.2], [W * 0.94, H], [W * 0.06, H]])], ['p', rect(W * 0.16, H * 0.165, W * 0.68, H * 0.035)], ['p', rect(W * 0.3, H * 0.075, W * 0.4, H * 0.09)], ['c', rect(W * 0.37, H * 0.095, W * 0.26, H * 0.05), 1], ['p', `M${W * 0.24} ${H * 0.078}Q${W * 0.3} ${H * 0.02} ${W / 2} ${H * 0.018}Q${W * 0.7} ${H * 0.02} ${W * 0.76} ${H * 0.078}z`], ['p', rect(W * 0.485, 0, W * 0.03, H * 0.03)], ...[0.34, 0.6].map((y): Shape => ['c', poly([[W * (0.24 - (y - 0.2) * 0.22), H * y], [W * (0.76 + (y - 0.2) * 0.22), H * y], [W * (0.8 + (y - 0.2) * 0.22), H * (y + 0.13)], [W * (0.2 - (y - 0.2) * 0.22), H * (y + 0.13)]]), 0.8]));
-  else if (style === 'lattice') { s.push(['s', `M${W * 0.03} ${H}L${W * 0.46} 0M${W * 0.97} ${H}L${W * 0.54} 0`, 13]); range(9).forEach((i) => { const a = i / 9; const b = (i + 1) / 9; const x = (f: number) => W * (0.03 + 0.43 * f); s.push(['s', `M${x(a)} ${H * (1 - a)}L${W - x(b)} ${H * (1 - b)}M${W - x(a)} ${H * (1 - a)}L${x(b)} ${H * (1 - b)}`, 6]); }); }
-  else if (style === 'pylon') { s.push(['s', `M${W * 0.2} ${H}L${W * 0.45} 0M${W * 0.8} ${H}L${W * 0.55} 0`, 12]); range(7).forEach((i) => { const a = i / 7; const b = (i + 1) / 7; const x = (f: number) => W * (0.2 + 0.25 * f); s.push(['s', `M${x(a)} ${H * (1 - a)}L${W - x(b)} ${H * (1 - b)}M${W - x(a)} ${H * (1 - a)}L${x(b)} ${H * (1 - b)}`, 6]); }); for (const [y, q] of [[0.12, 0.72], [0.25, 1], [0.38, 0.8]]) s.push(['s', line(W * (0.5 - q / 2), H * y, W * (0.5 + q / 2), H * y), 12], ['s', `${line(W * (0.5 - q / 2) + 6, H * y, W * (0.5 - q / 2) + 6, H * y + 34)}${line(W * (0.5 + q / 2) - 6, H * y, W * (0.5 + q / 2) - 6, H * y + 34)}`, 9]); }
+  else if (style === 'lattice') { s.push(['s', `M${W * 0.03} ${H - 6.5}L${W * 0.46} 6.5M${W * 0.97} ${H - 6.5}L${W * 0.54} 6.5`, 13]); range(9).forEach((i) => { const a = i / 9; const b = (i + 1) / 9; const x = (f: number) => W * (0.03 + 0.43 * f); s.push(['s', `M${x(a)} ${H * (1 - a)}L${W - x(b)} ${H * (1 - b)}M${W - x(a)} ${H * (1 - a)}L${x(b)} ${H * (1 - b)}`, 6]); }); }
+  else if (style === 'pylon') { s.push(['s', `M${W * 0.2} ${H - 6}L${W * 0.45} 6M${W * 0.8} ${H - 6}L${W * 0.55} 6`, 12]); range(7).forEach((i) => { const a = i / 7; const b = (i + 1) / 7; const x = (f: number) => W * (0.2 + 0.25 * f); s.push(['s', `M${x(a)} ${H * (1 - a)}L${W - x(b)} ${H * (1 - b)}M${W - x(a)} ${H * (1 - a)}L${x(b)} ${H * (1 - b)}`, 6]); }); for (const [y, q] of [[0.12, 0.72], [0.25, 1], [0.38, 0.8]]) s.push(['s', line(W * (0.5 - q / 2), H * y, W * (0.5 + q / 2), H * y), 12], ['s', `${line(W * (0.5 - q / 2) + 6, H * y, W * (0.5 - q / 2) + 6, H * y + 34)}${line(W * (0.5 + q / 2) - 6, H * y, W * (0.5 + q / 2) - 6, H * y + 34)}`, 9]); }
   else if (style === 'flagpole') s.push(['p', rect(0, 0, W * 0.07, H)], ['p', `M${W * 0.07} ${H * 0.02}H${W}V${H * 0.02 + W * 0.6}H${W * 0.07}z`]);
   else if (style === 'obelisk') s.push(['p', poly([[W * 0.5, 0], [W * 0.68, H * 0.06], [W * 0.82, H * 0.94], [W, H * 0.94], [W, H], [0, H], [0, H * 0.94], [W * 0.18, H * 0.94], [W * 0.32, H * 0.06]])]);
   else if (style === 'column') s.push(['p', poly([[W * 0.3, H * 0.2], [W * 0.7, H * 0.2], [W * 0.72, H * 0.86], [W * 0.28, H * 0.86]])], ['p', rect(W * 0.12, H * 0.165, W * 0.76, H * 0.035)], ['p', rect(W * 0.04, H * 0.86, W * 0.92, H * 0.14)], ['p', smooth([[W * 0.42, H * 0.165], [W * 0.4, H * 0.08], [W * 0.46, H * 0.045], [W * 0.46, H * 0.01], [W * 0.54, H * 0.01], [W * 0.54, H * 0.045], [W * 0.62, H * 0.08], [W * 0.58, H * 0.165]])]);
   else if (style === 'silo') s.push(['p', `M0 ${H * 0.12}Q0 0 ${W / 2} 0Q${W} 0 ${W} ${H * 0.12}V${H}H0z`], ...range(8).map((i): Shape => ['k', line(0, H * (0.16 + i * 0.1), W, H * (0.16 + i * 0.1)), 7]));
   else if (style === 'minaret') s.push(['p', poly([[W * 0.28, H * 0.12], [W * 0.72, H * 0.12], [W * 0.86, H], [W * 0.14, H]])], ['p', `M${W * 0.26} ${H * 0.12}Q${W * 0.28} ${H * 0.05} ${W / 2} ${H * 0.03}Q${W * 0.72} ${H * 0.05} ${W * 0.74} ${H * 0.12}z`], ['p', rect(W * 0.48, 0, W * 0.04, H * 0.04)], ...[0.2, 0.46, 0.72].map((y): Shape => ['p', poly([[W * 0.06, H * y], [W * 0.94, H * y], [W * 0.82, H * (y + 0.03)], [W * 0.18, H * (y + 0.03)]])]));
-  else if (style === 'pagoda') range(5).forEach((i) => { const y = H * (0.18 + i * 0.165); const q = 0.52 + i * 0.09; s.push(['p', `M${W * (0.5 - q / 2)} ${y + H * 0.05}Q${W * (0.5 - q / 4)} ${y + H * 0.035} ${W * (0.5 - q / 5)} ${y}H${W * (0.5 + q / 5)}Q${W * (0.5 + q / 4)} ${y + H * 0.035} ${W * (0.5 + q / 2)} ${y + H * 0.05}z`], ['p', rect(W * (0.5 - q / 3.4), y + H * 0.045, (W * q) / 1.7, H * 0.13)]); });
+  else if (style === 'pagoda') range(5).forEach((i) => { const y = H * (0.18 + i * 0.165); const q = 0.52 + i * 0.09; s.push(['p', `M${W * (0.5 - q / 2)} ${y + H * 0.05}Q${W * (0.5 - q / 4)} ${y + H * 0.035} ${W * (0.5 - q / 5)} ${y}H${W * (0.5 + q / 5)}Q${W * (0.5 + q / 4)} ${y + H * 0.035} ${W * (0.5 + q / 2)} ${y + H * 0.05}z`], ['p', rect(W * (0.5 - q / 3.4), y + H * 0.045, (W * q) / 1.7, H * (i === 4 ? 0.115 : 0.13))]); });
   else s.push(['p', rect(0, 0, W, H)]);
   if (style === 'pagoda') s.push(['p', rect(W * 0.485, 0, W * 0.03, H * 0.2)]);
   return { w: W, h: H, s, m: ['y', 0, 1] };
@@ -134,14 +135,14 @@ export const bridge = ({ style = 'suspension', len = 2737, span = 1280, th = 160
   } else if (style === 'arch') {
     const x0 = 500 - S / 2;
     const top = 4;
-    s.push(['p', rect(0, y, 1000, deck)], ['s', `M${x0} ${H - 2}Q500 ${top * 2 - H * 0.92} ${x0 + S} ${H - 2}`, 13], ['s', `M${x0} ${H - 26}Q500 ${top * 2 - H * 0.98} ${x0 + S} ${H - 26}`, 5]);
-    range(17).forEach((i) => { const t = (i + 1) / 18; const ya = (1 - t) ** 2 * H + 2 * t * (1 - t) * (top * 2 - H * 0.92) + t * t * H; s.push(['s', line(x0 + S * t, ya, x0 + S * t, y), 3, 0.85]); });
+    s.push(['p', rect(0, y, 1000, deck)], ['s', `M${x0} ${H - 6.5}Q500 ${top * 2 - H * 0.88} ${x0 + S} ${H - 6.5}`, 13], ['s', `M${x0} ${H - 26}Q500 ${31 - H} ${x0 + S} ${H - 26}`, 5]);
+    range(17).forEach((i) => { const t = (i + 1) / 18; const ya = (1 - t) ** 2 * H + 2 * t * (1 - t) * (top * 2 - H * 0.88) + t * t * H; s.push(['s', line(x0 + S * t, ya, x0 + S * t, y), 3, 0.85]); });
     for (const x of [x0 - 9, x0 + S - 9]) s.push(['p', rect(x, y * 0.55, 18, H - y * 0.55)]);
   } else if (style === 'deckarch') {
     const n = Math.max(1, spans);
     s.push(['p', rect(0, 0, 1000, deck)]);
     const HH = deck + C + T;
-    range(n).forEach((i) => { const a = 500 + (i - n / 2) * S; s.push(['s', `M${a + 4} ${HH}Q${a + S / 2} ${deck * 2 - HH * 0.9} ${a + S - 4} ${HH}`, 9]); range(9).forEach((j) => { const t = (j + 1) / 10; const ya = (1 - t) ** 2 * HH + 2 * t * (1 - t) * (deck * 2 - HH * 0.9) + t * t * HH; s.push(['s', line(a + S * t, deck, a + S * t, ya), 3]); }); });
+    range(n).forEach((i) => { const a = 500 + (i - n / 2) * S; const foot = HH - 4.5; s.push(['s', `M${a + 4.5} ${foot}Q${a + S / 2} ${deck * 2 - HH * 0.9} ${a + S - 4.5} ${foot}`, 9]); range(9).forEach((j) => { const t = (j + 1) / 10; const ya = (1 - t) ** 2 * foot + 2 * t * (1 - t) * (deck * 2 - HH * 0.9) + t * t * foot; s.push(['s', line(a + S * t, deck, a + S * t, ya), 3]); }); });
   } else if (style === 'viaduct') {
     const n = Math.max(3, Math.min(60, spans));
     const q = 1000 / n;
@@ -229,7 +230,8 @@ export const waterfall = ({ w = 0.5, drops = 1 }: P, id: string): Art => {
   const W = fall + bank * 2;
   const s: Shape[] = [['p', rect(0, 0, bank, H)], ['p', rect(W - bank, 0, bank, H)]];
   const n = Math.max(5, Math.min(80, Math.round(fall / 26)));
-  range(n).forEach((i) => { const x = bank + ((i + 0.5) * fall) / n; s.push(['s', line(x, 8 + r() * 60, x + (r() - 0.5) * 8, H - r() * 60), Math.max(5, fall / n / 2.1), 0.75]); });
+  const pen = Math.max(5, fall / n / 2.1);
+  range(n).forEach((i) => { const x = bank + ((i + 0.5) * fall) / n; s.push(['s', line(x, pen / 2 + r() * 60, x + (r() - 0.5) * 8, H - pen / 2 - r() * 60), pen, 0.75]); });
   range(drops - 1).forEach((i) => { const y = (H * (i + 1)) / drops; s.push(['p', poly([[bank * 0.73, y], [W - bank * 0.73, y], [W - bank * 0.87, y + 26], [bank * 0.87, y + 26]])]); });
   s.push(['p', rect(bank * 0.9, H - 36, W - bank * 1.8, 36, 18), '', 0.6]);
   return { w: W, h: H, s, m: ['y', 0, 1], ms: { width: ['x', bank / W, 1 - bank / W] } };
@@ -278,10 +280,10 @@ export const wheel = ({ d = 120, h = 135 }: P): Art => {
   const H = 1000;
   const R = ((d / 2) / h) * H;
   const W = R * 2;
-  const s: Shape[] = [['s', circle(W / 2, R + 6, R - 16), 9], ['s', circle(W / 2, R + 6, R - 42), 5]];
-  range(16).forEach((i) => { const t = (i / 16) * Math.PI * 2; s.push(['s', line(W / 2, R + 6, W / 2 + (R - 18) * Math.cos(t), R + 6 + (R - 18) * Math.sin(t)), 2.5, 0.8]); });
-  range(32).forEach((i) => { const t = (i / 32) * Math.PI * 2; s.push(['p', circle(W / 2 + (R - 11) * Math.cos(t), R + 6 + (R - 11) * Math.sin(t), 11)]); });
-  s.push(['s', `M${W * 0.2} ${H}L${W / 2} ${R + 6}L${W * 0.8} ${H}`, 16], ['p', circle(W / 2, R + 6, 20)]);
+  const s: Shape[] = [['s', circle(W / 2, R, R - 16), 9], ['s', circle(W / 2, R, R - 42), 5]];
+  range(16).forEach((i) => { const t = (i / 16) * Math.PI * 2; s.push(['s', line(W / 2, R, W / 2 + (R - 18) * Math.cos(t), R + (R - 18) * Math.sin(t)), 2.5, 0.8]); });
+  range(32).forEach((i) => { const t = (i / 32) * Math.PI * 2; s.push(['p', circle(W / 2 + (R - 11) * Math.cos(t), R + (R - 11) * Math.sin(t), 11)]); });
+  s.push(['s', `M${W * 0.2} ${H - 8}L${W / 2} ${R}L${W * 0.8} ${H - 8}`, 16], ['p', circle(W / 2, R, 20)]);
   return { w: W, h: H, s, ms: { height: ['y', 0, 1], diameter: ['x', 0, 1] } };
 };
 
@@ -301,18 +303,18 @@ export const tunnel = ({ a = 0.16 }: P): Art => {
 };
 
 /** Tree with a true height-to-spread ratio. */
-export const tree = ({ style = 'broad', a = 0.8 }: P, id: string): Art => {
+export const tree = ({ style = 'broad', a = 0.8, crown = 0.7 }: P, id: string): Art => {
   const r = seeded(id);
   const H = 1000;
   const W = Math.max(120, a * H);
   const s: Shape[] = [];
   if (style === 'conifer') { const n = 6; s.push(['p', rect(W * 0.46, H * 0.86, W * 0.08, H * 0.14)]); range(n).forEach((i) => { const y0 = (H * 0.9 * i) / (n + 1.4); const y1 = y0 + (H * 0.9 * 2.1) / (n + 1.1); const q = (0.3 + 0.7 * ((i + 1) / n)) * 0.5; s.push(['p', poly([[W / 2, y0], [W * (0.5 + q), Math.min(y1, H * 0.92)], [W * (0.5 - q), Math.min(y1, H * 0.92)]])]); }); }
-  else if (style === 'redwood') { s.push(['p', poly([[W * 0.47, H * 0.05], [W * 0.53, H * 0.05], [W * 0.6, H], [W * 0.4, H]])]); range(22).forEach((i) => { const t = i / 21; const y = H * (0.02 + t * 0.62); const q = 0.12 + 0.38 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.8)) * (0.75 + r() * 0.3); s.push(['p', poly([[W * 0.5, y - H * 0.025], [W * (0.5 + q), y + H * 0.03], [W * 0.5, y + H * 0.02], [W * (0.5 - q), y + H * 0.034]])]); }); }
-  else if (style === 'palm') { s.push(['p', `M${W * 0.46} ${H}Q${W * 0.5} ${H * 0.5} ${W * 0.48} ${H * 0.16}H${W * 0.53}Q${W * 0.56} ${H * 0.5} ${W * 0.54} ${H}z`]); for (const a2 of [-168, -145, -118, -62, -35, -12, 12, 168]) { const t = (a2 * Math.PI) / 180; const L = Math.min(W * 0.48, H * 0.26); const x = W / 2 + L * Math.cos(t); const y = H * 0.15 + L * Math.sin(t) * 0.62 + 34; s.push(['p', `M${W / 2} ${H * 0.15}Q${W / 2 + L * 0.5 * Math.cos(t)} ${H * 0.15 + L * Math.sin(t) * 0.9 - 22} ${x} ${y}Q${W / 2 + L * 0.5 * Math.cos(t)} ${H * 0.15 + L * Math.sin(t) * 0.6 + 14} ${W / 2} ${H * 0.17}z`]); } }
-  else if (style === 'baobab') { s.push(['p', `M${W * 0.3} ${H}Q${W * 0.36} ${H * 0.6} ${W * 0.33} ${H * 0.36}H${W * 0.67}Q${W * 0.64} ${H * 0.6} ${W * 0.7} ${H}z`]); for (const [x, y, q] of [[0.1, 0.12, 0.1], [0.26, 0.06, 0.1], [0.44, 0.02, 0.1], [0.62, 0.05, 0.1], [0.8, 0.09, 0.1], [0.92, 0.2, 0.08]]) s.push(['s', `M${W * (0.36 + (x - 0.1) * 0.34)} ${H * 0.4}Q${W * (0.4 + (x - 0.5) * 0.5)} ${H * 0.24} ${W * x} ${H * (y + 0.05)}`, W * 0.035], ['p', ellipse(W * x, H * (y + 0.04), W * q, H * 0.042)]); }
+  else if (style === 'redwood') { s.push(['p', poly([[W * 0.47, H * 0.05], [W * 0.53, H * 0.05], [W * 0.6, H], [W * 0.4, H]])]); range(22).forEach((i) => { const t = i / 21; const y = H * (0.025 + t * 0.62); const q = 0.12 + 0.38 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.8)) * (0.75 + r() * 0.25); s.push(['p', poly([[W * 0.5, y - H * 0.025], [W * (0.5 + q), y + H * 0.03], [W * 0.5, y + H * 0.02], [W * (0.5 - q), y + H * 0.034]])]); }); }
+  else if (style === 'palm') { s.push(['p', `M${W * 0.46} ${H}Q${W * 0.5} ${H * 0.5} ${W * 0.48} ${H * 0.08}H${W * 0.53}Q${W * 0.56} ${H * 0.5} ${W * 0.54} ${H}z`]); const L = Math.min(W * 0.48, H * 0.26); const c = L * 0.54 + 4; for (const a2 of [-168, -145, -118, -62, -35, -12, 12, 168]) { const t = (a2 * Math.PI) / 180; const x = W / 2 + L * Math.cos(t); const y = c + L * Math.sin(t) * 0.62 + 34; s.push(['p', `M${W / 2} ${c}Q${W / 2 + L * 0.5 * Math.cos(t)} ${c + L * Math.sin(t) * 0.9 - 22} ${x} ${y}Q${W / 2 + L * 0.5 * Math.cos(t)} ${c + L * Math.sin(t) * 0.6 + 14} ${W / 2} ${c + 20}z`]); } s.push(['p', poly([[W / 2, 0], [W / 2 + 9, c * 0.7], [W / 2, c + 12], [W / 2 - 9, c * 0.7]])]); }
+  else if (style === 'baobab') { s.push(['p', `M${W * 0.3} ${H}Q${W * 0.36} ${H * 0.6} ${W * 0.33} ${H * 0.36}H${W * 0.67}Q${W * 0.64} ${H * 0.6} ${W * 0.7} ${H}z`]); for (const [x, y, q] of [[0.1, 0.12, 0.1], [0.26, 0.06, 0.1], [0.44, 0.002, 0.1], [0.62, 0.05, 0.1], [0.8, 0.09, 0.1], [0.92, 0.2, 0.08]]) s.push(['s', `M${W * (0.36 + (x - 0.1) * 0.34)} ${H * 0.4}Q${W * (0.4 + (x - 0.5) * 0.5)} ${H * 0.24} ${W * x} ${H * (y + 0.05)}`, W * 0.035], ['p', ellipse(W * x, H * (y + 0.04), W * q, H * 0.042)]); }
   else if (style === 'column') s.push(['p', rect(W * 0.44, H * 0.8, W * 0.12, H * 0.2)], ['p', smooth([[W * 0.5, 0], [W * 0.82, H * 0.22], [W * 0.96, H * 0.55], [W * 0.78, H * 0.86], [W * 0.22, H * 0.86], [W * 0.04, H * 0.55], [W * 0.18, H * 0.22]])]);
   else if (style === 'bamboo') { for (const [x, b] of [[0.25, 0.1], [0.5, 0], [0.75, 0.06]]) { s.push(['p', rect(W * x - 13, H * b, 26, H * (1 - b))], ...range(9).map((i): Shape => ['k', line(W * x - 13, H * (0.16 + i * 0.1), W * x + 13, H * (0.16 + i * 0.1)), 6])); range(5).forEach((i) => { const y = H * (b + 0.04 + i * 0.09); const d = i % 2 ? 1 : -1; s.push(['p', `M${W * x} ${y}Q${W * x + d * W * 0.12} ${y - 26} ${W * x + d * W * 0.22} ${y + 26}Q${W * x + d * W * 0.1} ${y + 16} ${W * x} ${y}z`]); }); } }
-  else { s.push(['p', `M${W * 0.44} ${H}Q${W * 0.47} ${H * 0.76} ${W * 0.45} ${H * 0.55}H${W * 0.55}Q${W * 0.53} ${H * 0.76} ${W * 0.57} ${H}z`]); const pts: Pt[] = range(12).map((i) => { const t = (i / 12) * Math.PI * 2; const q = 0.9 + r() * 0.1; return [W / 2 + (W / 2) * q * Math.cos(t), H * 0.35 + H * 0.35 * q * Math.sin(t)]; }); s.push(['p', smooth(pts, true, 0.22)]); for (let i = 0; i < 5; i++) s.push(['c', ellipse(W * (0.25 + r() * 0.5), H * (0.18 + r() * 0.34), W * 0.05, H * 0.022, -20), 0.45]); }
+  else { const q0 = Math.min(W, H * 0.7) * 0.06; const c = H * crown; s.push(['p', `M${W / 2 - q0} ${H}Q${W / 2 - q0 * 0.5} ${H * 0.76} ${W / 2 - q0 * 0.7} ${c * 0.8}H${W / 2 + q0 * 0.7}Q${W / 2 + q0 * 0.5} ${H * 0.76} ${W / 2 + q0} ${H}z`]); const pts = fit(range(12).map((i): Pt => { const t = (i / 12) * Math.PI * 2; const q = 0.9 + r() * 0.1; return [q * Math.cos(t), q * Math.sin(t)]; }), W, c, 0.22); s.push(['p', smooth(pts, true, 0.22)]); for (let i = 0; i < 5; i++) s.push(['c', ellipse(W * (0.25 + r() * 0.5), c * (0.26 + r() * 0.48), W * 0.05, H * 0.022, -20), 0.45]); }
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 
