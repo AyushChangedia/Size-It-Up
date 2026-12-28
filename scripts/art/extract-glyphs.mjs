@@ -113,9 +113,10 @@ function normalise(shapes, opt) {
     b,
     s: list.map((s) => {
       const d = toCompact(transform(s.segs, [k, 0, 0, k, -b[0] * k, -b[1] * k]));
-      if (s.kind === 'c') return ['c', d];
-      if (s.kind === 'k') return ['k', d, +(s.stroke * k).toFixed(1)];
-      if (s.stroke) return ['s', d, +(s.stroke * k).toFixed(1), ...(s.alpha ? [s.alpha] : [])];
+      if (s.kind === 'c') return ['c', d, ...(s.tone ? [s.alpha ?? 1, s.tone] : [])];
+      if (s.kind === 'k') return ['k', d, +(s.stroke * k).toFixed(1), ...(s.tone ? [s.tone] : [])];
+      if (s.stroke) return ['s', d, +(s.stroke * k).toFixed(1), ...(s.tone ? [s.alpha ?? 1, s.tone] : s.alpha ? [s.alpha] : [])];
+      if (s.tone) return ['p', d, s.rule ?? '', s.alpha ?? 1, s.tone];
       return s.alpha ? ['p', d, '', s.alpha] : s.rule ? ['p', d, 'e'] : ['p', d];
     }),
   };

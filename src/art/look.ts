@@ -35,6 +35,8 @@ export const TONES: Record<string, string> = {
   leaf: 'leaf leaf', trunk: 'bark bark', stem: 'blade grass', petal: 'petal white', ground: 'rock #77705f', land: 'land #6c8a42', snow: 'snow white', cap: 'snow white', water: 'water #2f7fa8', fall: 'water #cfe3ea', foam: 'cloud white',
   // buildings
   roof: 'tiles slate', dome: 'metal verdigris', statue: 'metal bronze', aerial: 'metal #c9ced3', pod: 'metal #aab4bc', deck: 'paint yellow', cabin: 'paint white', post: 'metal #dfe2e4',
+  clockface: 'paper #f0ead6', hands: 'plain #23262c', crown: 'chrome #d3d8da', skypark: 'paint #e6e8e6', cornice: 'stone #d8ccb0', saucer: 'paint #e9e6dc', lantern: 'metal #3c4248', pedestal: 'stone #a49b8a', quadriga: 'metal verdigris', spire: 'metal #78858c', terrace: 'marble #e2ddd0', podium: 'concrete #c0a88e',
+  masonry: 'blocks #a89a80', window: 'glass window', pane: 'glass #9fc0d0', door: 'wood #6b4128', pitch: 'concrete #c9cccb', car: 'paint #d8382f', bluework: 'paint #7fb0d0', roadway: 'concrete #7d8084', steel: 'metal steel',
   // vehicles
   engine: 'metal #b4bbc1', tail: 'paint #2f6ec0', keel: 'paint #8e302a', funnel: 'paint #d8743a', sail: 'cloth #ece5d2', mast: 'wood #8a6238', stripe: 'paint #2f6ec0', wheel: 'metal #4a4e54', bumper: 'paint red', roofing: 'metal #7f868c', nozzle: 'metal #54595f', capsule: 'paint white', booster: 'paint white',
   rim: 'metal #b9c0c6', box: 'paint white', cab: 'paint white', helmet: 'plastic white', wing: 'paint #20232a', gondola: 'paint #4c5259', blade: 'metal #7c838a', strut: 'wood #b98a52', prop: 'wood #7a4d2c', track: 'metal #45484a', roadwheel: 'paint #5b6048',
@@ -71,7 +73,7 @@ export type Region =
   | { kind: 'box'; at: [number, number, number, number] }
   | { kind: 'oval'; at: [number, number, number, number] }
   | { kind: 'area'; at: [number, number][] }
-  | { kind: 'holes' };
+  | { kind: 'holes' | 'gaps' };
 export interface Look {
   base: { material: Material; color: string };
   marks: Mark[];
@@ -138,10 +140,10 @@ function extend(look: Look, text: string): Look {
         out.regions.push({ where: { kind: 'area', at }, surface: surface(words, clause) });
         break;
       }
-      case 'holes':
-        out.regions = out.regions.filter((r) => r.where.kind !== 'holes');
+      case 'holes': case 'gaps':
+        out.regions = out.regions.filter((r) => r.where.kind !== head);
         if (words[0] === 'none') words.shift();
-        else out.regions.push({ where: { kind: 'holes' }, surface: surface(words, clause) });
+        else out.regions.push({ where: { kind: head }, surface: surface(words, clause) });
         break;
       case 'plain-regions': out.regions = []; break;
       case 'gloss': case 'grain': case 'thick': case 'scale': out.tune[head] = number(words.shift(), clause); break;

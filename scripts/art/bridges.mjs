@@ -11,8 +11,8 @@ const line = (pts, w, alpha) => p(d(pts), { stroke: w, ...(alpha ? { alpha } : {
 const cut = (pts, w) => pk(d(pts), w);
 const box = (a, b, w, h, o) => area([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], o);
 const curve = (fn, a, b, n = 40) => range(n + 1).map((i) => { const q = a + ((b - a) * i) / n; return [q, fn(q)]; });
-/** The land on both sides of a gorge, drawn faintly behind the bridge. */
-const land = (pts, floor = 0) => area([[pts[0][0], floor], ...pts, [pts.at(-1)[0], floor]], { alpha: 0.26 });
+/** The land on both sides of a gorge. */
+const land = (pts, floor = 0) => area([[pts[0][0], floor], ...pts, [pts.at(-1)[0], floor]], { tone: 'ground' });
 /** Height of the land at x. */
 const ground = (pts) => (q) => { const i = pts.findIndex(([a]) => a >= q); if (i < 1) return pts[i < 0 ? pts.length - 1 : 0][1]; const [[a, b], [c, e]] = [pts[i - 1], pts[i]]; return b + ((e - b) * (q - a)) / (c - a); };
 /** Crossed bracing between two edges given as functions of x. */

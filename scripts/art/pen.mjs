@@ -21,6 +21,8 @@ export const pl = (d, w) => p(d, { stroke: w });
 
 export const ell = (x, y, rx, ry, cut) => p(`M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`, cut ? { kind: 'c' } : {});
 export const dot = (x, y, r, cut = true) => ell(x, y, r, r, cut);
+/** Names shapes, so that they get a colour and material of their own (TONES in src/art/look.ts): as('glass', …). */
+export const as = (tone, ...shapes) => shapes.flat(3).map((s) => ({ ...s, tone }));
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 
 /** Mirror a right-hand half outline ("x,y" from the centre line, top to bottom). */

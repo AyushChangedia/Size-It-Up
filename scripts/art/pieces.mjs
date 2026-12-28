@@ -41,12 +41,18 @@ export function piecesOf(glyph) {
   });
 }
 
-/** Reads "leaf 0, trunk 1 4-6" into a list that holds the name of every named piece. */
-export function readNames(text, count) {
+const KINDS = { fills: 'p', strokes: 's', cuts: 'c', lines: 'k', rest: '' };
+/**
+ * Reads "leaf 0, trunk 1 4-6" into a list that holds the name of every named piece. Instead of numbers there may be
+ * all "fills", drawn "strokes", "cuts" or cut "lines", or the "rest", as far as they have no name yet.
+ */
+export function readNames(text, pieces) {
   const names = [];
+  const count = pieces.length;
   for (const part of text.split(',')) {
     const [name, ...which] = part.trim().split(/\s+/);
     for (const w of which) {
+      if (w in KINDS) { pieces.forEach((q, i) => { if (!KINDS[w] || q.kind === KINDS[w]) names[i] ??= name; }); continue; }
       const [a, b] = w.split('-').map(Number);
       if (!Number.isInteger(a) || (b ?? a) >= count) throw new Error(`"${part.trim()}": there are only ${count} pieces`);
       for (let i = a; i <= (b ?? a); i++) names[i] = name;
@@ -58,7 +64,7 @@ export function readNames(text, count) {
 /** Writes the names into the drawing. Pieces of one outline with the same name stay together. */
 export function namePieces(glyph, text) {
   const pieces = piecesOf(glyph);
-  const names = readNames(text, pieces.length);
+  const names = readNames(text, pieces);
   let i = 0;
   const s = glyph.s.flatMap((shape, at) => {
     const own = pieces.filter((q) => q.shape === at);

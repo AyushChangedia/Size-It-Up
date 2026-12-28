@@ -1,7 +1,7 @@
 /** Paints a drawing with its look: flat colours first, then light and texture. */
 import { withAlpha } from './canvas';
 import { rgb, toneSurface, ZONES, type Look, type Region } from './look';
-import { cloudy, MATERIALS, reliefSteps, type Layer, type Part } from './relief';
+import { cloudy, MATERIALS, paintGaps, reliefSteps, type Layer, type Part } from './relief';
 import type { Art, Shape } from './types';
 
 export interface Picture {
@@ -236,10 +236,12 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
   const weave = MATERIALS[base.material].weave;
   const soft = look.soft ?? (weave === 'strands' || base.material === 'skin' || base.material === 'wet' || base.material === 'fruit' || base.material === 'hide' || base.material === 'reptile');
   let holes: { color: [number, number, number]; part: number } | undefined;
+  let gaps: typeof holes;
   for (const { where, surface } of look.regions) {
     const color = surface.color ?? base.color;
     const part = partOf(surface.material, color);
     if (where.kind === 'holes') { holes = { color: rgb(color), part }; continue; }
+    if (where.kind === 'gaps') { gaps = { color: rgb(color), part }; continue; }
     paint.globalAlpha = 1;
     paint.globalCompositeOperation = map.globalCompositeOperation = 'source-atop';
     const path = regionPath(where, art.w, art.h);
@@ -280,6 +282,7 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
   if (cuts) layer.grooves = cuts.getImageData(0, 0, w, h).data;
   if (balls) layer.balls = balls.getImageData(0, 0, w, h).data;
   if (zones.length) tintZones(layer.rgba, zones, w, h, k, pad);
+  if (gaps) paintGaps(layer, look.seam ?? 0.02, gaps.color, gaps.part);
   if (holes) fillHoles(layer.rgba, layer.parts, w, h, holes.color, holes.part);
   return { layer, parts, glow: glow?.canvas };
 }

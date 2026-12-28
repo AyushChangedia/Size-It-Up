@@ -36,22 +36,22 @@ interface Finish {
 export const MATERIALS = {
   plain: { weave: 'grain', grain: 0.05, gloss: 0.1, tight: 20 },
   // animals and people
-  fur: { weave: 'strands', grain: 0.42, gloss: 0.05, tight: 8 },
-  hair: { weave: 'strands', grain: 0.55, size: 1.5, gloss: 0.14, tight: 14 },
-  wool: { weave: 'bumps', grain: 0.5, deep: 1.1 },
+  fur: { weave: 'strands', grain: 0.3, gloss: 0.05, tight: 8 },
+  hair: { weave: 'strands', grain: 0.36, size: 1.5, gloss: 0.14, tight: 14 },
+  wool: { weave: 'bumps', grain: 0.4, size: 0.75, deep: 0.5 },
   skin: { weave: 'grain', grain: 0.09, gloss: 0.14, tight: 12 },
   hide: { weave: 'bumps', grain: 0.26, deep: 0.3, gloss: 0.08, tight: 10 },
   wet: { weave: 'grain', grain: 0.1, gloss: 0.5, tight: 36, mirror: 0.05 },
   scales: { weave: 'scallops', grain: 0.3, gloss: 0.3, tight: 24 },
   reptile: { weave: 'pebbles', grain: 0.4, gloss: 0.14, tight: 16 },
-  feathers: { weave: 'strands', grain: 0.36, size: 1.7, gloss: 0.1, tight: 12 },
+  feathers: { weave: 'strands', grain: 0.27, size: 1.7, gloss: 0.1, tight: 12 },
   chitin: { weave: 'grain', grain: 0.1, gloss: 0.6, tight: 34, mirror: 0.1 },
   shell: { weave: 'fibres', grain: 0.2, gloss: 0.3, tight: 28, mirror: 0.04 },
   bone: { weave: 'grain', grain: 0.14, gloss: 0.14, tight: 16 },
   // plants and food
   wood: { weave: 'fibres', grain: 0.3, gloss: 0.12, tight: 16, thick: 0.05 },
   bark: { weave: 'fibres', grain: 0.6, size: 1.4, deep: 1 },
-  leaf: { weave: 'bumps', grain: 0.62, deep: 0.62, gloss: 0.05, tight: 12 },
+  leaf: { weave: 'bumps', grain: 0.42, size: 0.8, deep: 0.42, gloss: 0.05, tight: 12 },
   blade: { weave: 'fibres', grain: 0.2, gloss: 0.16, tight: 14 },
   petal: { weave: 'fibres', grain: 0.14, gloss: 0.06, tight: 14, thick: 0.08 },
   fruit: { weave: 'grain', grain: 0.12, gloss: 0.45, tight: 30, mirror: 0.03 },
@@ -59,7 +59,7 @@ export const MATERIALS = {
   // building and earth
   stone: { weave: 'bumps', grain: 0.28, deep: 0.35, thick: 0.05 },
   marble: { weave: 'grain', grain: 0.12, gloss: 0.16, tight: 18, thick: 0.06 },
-  rock: { weave: 'bumps', grain: 0.5, deep: 0.8 },
+  rock: { weave: 'bumps', grain: 0.46, deep: 0.6 },
   sand: { weave: 'bumps', grain: 0.26, deep: 0.3 },
   brick: { weave: 'courses', grain: 0.4, thick: 0.03 },
   blocks: { weave: 'courses', grain: 0.36, size: 2, thick: 0.04 },
@@ -67,8 +67,8 @@ export const MATERIALS = {
   plaster: { weave: 'grain', grain: 0.12, thick: 0.03 },
   tiles: { weave: 'scallops', grain: 0.35, gloss: 0.12, tight: 20, thick: 0.05 },
   thatch: { weave: 'strands', grain: 0.6, size: 1.5 },
-  turf: { weave: 'strands', grain: 0.3, size: 0.45, thick: 0.004, run: 'y' },
-  land: { weave: 'bumps', grain: 0.42, deep: 0.36, thick: 0.012 },
+  turf: { weave: 'strands', grain: 0.18, size: 0.45, thick: 0.004, run: 'y' },
+  land: { weave: 'bumps', grain: 0.4, deep: 0.27, thick: 0.012 },
   sea: { weave: 'bumps', grain: 0.16, deep: 0.25, gloss: 0.1, tight: 14, thick: 0.012 },
   // made by people
   metal: { weave: 'fibres', grain: 0.14, gloss: 0.4, tight: 26, mirror: 0.32, thick: 0.06 },
@@ -398,6 +398,31 @@ export interface ReliefOptions {
   seam?: number;
 }
 
+/** Closes gaps up to 2 × `gap` pixels wide between solid pieces, not those between spots on something see-through. */
+function close(full: Float32Array, w: number, h: number, gap: number): Float32Array {
+  if (gap < 1) return full;
+  let body: Float32Array = full.map((a) => (a > 0.5 ? a * 2 - 1 : 0));
+  body = sweep(sweep(body, w, h, gap, true, true), w, h, gap, false, true);
+  body = sweep(sweep(body, w, h, gap, true, false), w, h, gap, false, false);
+  for (let i = 0; i < body.length; i++) if (body[i] < full[i]) body[i] = full[i];
+  return body;
+}
+const reach = (size: number, seam: number): number => Math.round((seam * size) / 2 + 0.2);
+
+/** Paints the gaps between the pieces of a drawing instead of leaving dark seams: the white line of a tennis ball, the stitches of a baseball. */
+export function paintGaps({ w, h, rgba, parts: map }: Layer, seam: number, color: RGB, part: number): void {
+  const full = new Float32Array(w * h);
+  for (let i = 0; i < full.length; i++) full[i] = rgba[i * 4 + 3] / 255;
+  const body = close(full, w, h, reach(Math.max(w, h), seam));
+  for (let i = 0, o = 0; i < full.length; i++, o += 4) {
+    if (body[i] <= full[i]) continue;
+    const a = full[i] / body[i];
+    for (let c = 0; c < 3; c++) rgba[o + c] = rgba[o + c] * a + color[c] * (1 - a);
+    rgba[o + 3] = Math.round(body[i] * 255);
+    if (map && a < 0.5) map[i] = part;
+  }
+}
+
 interface Texture {
   weave: Weave;
   material: Material;
@@ -411,6 +436,8 @@ interface Texture {
   airy: number;
   deep: number;
   shine: Float32Array;
+  /** brightness left in a seam */
+  seam: number;
   /** pixels per texture unit */
   s: number;
   run: 'x' | 'y' | 'along';
@@ -442,15 +469,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
       if ((p !== map[i - 1] && (hard[p] || hard[map[i - 1]]) && full[i - 1] > 0.5) || (p !== map[i - w] && (hard[p] || hard[map[i - w]]) && full[i - w] > 0.5)) solid[i] *= 0.55;
     }
   }
-  let body: Float32Array = full;
-  const gap = Math.round((seam * size) / 2 + 0.2);
-  if (gap >= 1) {
-    // Only gaps between solid pieces close, not those between spots on something see-through.
-    body = full.map((a) => (a > 0.5 ? a * 2 - 1 : 0));
-    body = sweep(sweep(body, w, h, gap, true, true), w, h, gap, false, true);
-    body = sweep(sweep(body, w, h, gap, true, false), w, h, gap, false, false);
-    for (let i = 0; i < n; i++) if (body[i] < full[i]) body[i] = full[i];
-  }
+  const body = close(full, w, h, reach(size, seam));
   yield;
   const form = inflate(body, w, h, Math.min(150, Math.max(24, Math.round(size / 3))));
   yield;
@@ -463,11 +482,14 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
   for (const p of parts) {
     const m: Finish = MATERIALS[p.material];
     const s = px * (m.size ?? 1) * (p.scale ?? 1);
+    // Strands thinner than a pixel cannot be drawn: on small pictures they fade instead of turning into thick ones.
+    const thin = m.weave === 'strands' || m.weave === 'fibres' ? Math.min(1, (s * 0.3) ** 0.7) : m.weave === 'bumps' ? Math.min(1, (s * 0.55) ** 0.5) : 1;
     const tight = m.tight ?? 10;
     const gloss = p.gloss ?? m.gloss ?? 0;
     looks.push({
       weave: m.weave, material: p.material, color: p.color, marks: p.marks, s,
-      grain: p.grain ?? m.grain, gloss, mirror: m.mirror ?? 0, thick: p.thick ?? m.thick ?? 9, lamp: !!m.lamp, airy: m.airy ?? 0, deep: m.deep ?? 0,
+      grain: (p.grain ?? m.grain) * thin, gloss, mirror: m.mirror ?? 0, thick: p.thick ?? m.thick ?? 9, lamp: !!m.lamp, airy: m.airy ?? 0, deep: m.deep ?? 0,
+      seam: 'thick' in m || m.weave === 'none' ? 0.13 : 0.26,
       shine: Float32Array.from({ length: 257 }, (_, i) => (i / 256) ** tight * gloss),
       run: p.run ?? m.run ?? (m.weave === 'fibres' ? (w >= h ? 'x' : 'y') : 'along'),
       small: speckle(Math.max(1, s * 0.3), 3), mid: noise(Math.max(2, s * 2.2), 5), wide: noise(Math.max(4, s * 7), 7), huge: noise(Math.max(8, px * 24), 11),
@@ -717,7 +739,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
       const share = solid[i] / cover;
       if (share < 1) {
         const c = looks[0].color;
-        const d = (1 - share) * 0.13;
+        const d = (1 - share) * t.seam;
         R = R * share + toLinear[c[0]] * d;
         G = G * share + toLinear[c[1]] * d;
         B = B * share + toLinear[c[2]] * d;
