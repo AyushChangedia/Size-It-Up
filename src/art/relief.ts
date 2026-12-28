@@ -7,7 +7,7 @@
 export type RGB = [number, number, number];
 
 /** How the texture of a material is made. */
-type Weave = 'grain' | 'strands' | 'fibres' | 'bumps' | 'pebbles' | 'scallops' | 'courses' | 'cloth' | 'swirl' | 'none';
+type Weave = 'grain' | 'coat' | 'strands' | 'fibres' | 'bumps' | 'pebbles' | 'scallops' | 'courses' | 'cloth' | 'swirl' | 'none';
 
 /** Surface properties of one material. */
 interface Finish {
@@ -36,15 +36,15 @@ interface Finish {
 export const MATERIALS = {
   plain: { weave: 'grain', grain: 0.05, gloss: 0.1, tight: 20 },
   // animals and people
-  fur: { weave: 'strands', grain: 0.3, gloss: 0.05, tight: 8 },
-  hair: { weave: 'strands', grain: 0.36, size: 1.5, gloss: 0.14, tight: 14 },
+  fur: { weave: 'coat', grain: 0.3, size: 0.62, gloss: 0.05, tight: 8 },
+  hair: { weave: 'coat', grain: 0.36, size: 1.05, gloss: 0.08, tight: 10 },
   wool: { weave: 'bumps', grain: 0.4, size: 0.75, deep: 0.5 },
   skin: { weave: 'grain', grain: 0.09, gloss: 0.14, tight: 12 },
   hide: { weave: 'bumps', grain: 0.26, deep: 0.3, gloss: 0.08, tight: 10 },
   wet: { weave: 'grain', grain: 0.1, gloss: 0.5, tight: 36, mirror: 0.05 },
   scales: { weave: 'scallops', grain: 0.3, gloss: 0.3, tight: 24 },
   reptile: { weave: 'pebbles', grain: 0.4, gloss: 0.14, tight: 16 },
-  feathers: { weave: 'strands', grain: 0.27, size: 1.7, gloss: 0.1, tight: 12 },
+  feathers: { weave: 'coat', grain: 0.27, size: 1.15, gloss: 0.1, tight: 12 },
   chitin: { weave: 'grain', grain: 0.1, gloss: 0.6, tight: 34, mirror: 0.1 },
   shell: { weave: 'fibres', grain: 0.2, gloss: 0.3, tight: 28, mirror: 0.04 },
   bone: { weave: 'grain', grain: 0.14, gloss: 0.14, tight: 16 },
@@ -519,12 +519,18 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
     full[i] = rgba[o] / 255;
     solid[i] = grooves ? full[i] * (1 - grooves[o - 3] / 255) : full[i];
   }
+  const edges: number[] = [];
   if (map) {
     // Where a window or a wheel meets the body there is a fine joint; fur simply runs into skin.
     const hard = parts.map((p) => MATERIALS[p.material].weave !== 'none' && 'thick' in MATERIALS[p.material]);
     for (let y = 1; y < h; y++) for (let x = 1, i = y * w + 1; x < w; x++, i++) {
       const p = map[i];
       if ((p !== map[i - 1] && (hard[p] || hard[map[i - 1]]) && full[i - 1] > 0.5) || (p !== map[i - w] && (hard[p] || hard[map[i - w]]) && full[i - w] > 0.5)) solid[i] *= 0.55;
+      // Beside a coat with patches or stripes the mixed colours of the edge would show as a row of light dots: the two sides are mixed once they are painted.
+      const q = p !== map[i - 1] ? map[i - 1] : p !== map[i - w] ? map[i - w] : p !== map[i + 1] ? map[i + 1] : map[i + w] ?? p;
+      if (q === p || full[i] < 0.9 || !(parts[p].marks.length || parts[q]?.marks.length)) continue;
+      for (let c = 0; c < 3; c++) rgba[i * 4 + c] = parts[p].color[c];
+      edges.push(i);
     }
   }
   const { body, from } = close(full, w, h, seam * size);
@@ -548,7 +554,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
     const m: Finish = MATERIALS[p.material];
     const s = px * (m.size ?? 1) * (p.scale ?? 1);
     // Strands thinner than a pixel cannot be drawn: on small pictures they fade instead of turning into thick ones.
-    const thin = m.weave === 'strands' || m.weave === 'fibres' ? Math.min(1, (s * 0.3) ** 0.7) : m.weave === 'bumps' ? Math.min(1, (s * 0.55) ** 0.5) : 1;
+    const thin = m.weave === 'coat' || m.weave === 'strands' || m.weave === 'fibres' ? Math.min(1, (s * 0.3) ** 0.7) : m.weave === 'bumps' ? Math.min(1, (s * 0.55) ** 0.5) : 1;
     const tight = m.tight ?? 10;
     const gloss = p.gloss ?? m.gloss ?? 0;
     looks.push({
@@ -597,6 +603,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
       let nx = rx[ix] + (rx[ix + 1] - rx[ix]) * tx;
       let ny = ry[ix] + (ry[ix + 1] - ry[ix]) * tx;
       let nz = rz[ix] + (rz[ix + 1] - rz[ix]) * tx;
+      const nz0 = nz;
       let high = (nz * f) / size;
       const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
       if (len > 0) { nx /= len; ny /= len; nz /= len; } else nz = 1;
@@ -623,7 +630,9 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
       let curl = 0;
       if (t.run === 'along' || t.marks.length) {
         // Half the doubled angle, without trigonometry; a small bias lets fur on round shapes run lengthwise.
-        const u = ru[ix] + (ru[ix + 1] - ru[ix]) * tx + 0.03;
+        // The coat of a thick body lies along the body too, instead of circling round it like the rings of a tree.
+        const lie = t.weave === 'coat' ? nz0 * nz0 * ramp(0.05, 0.13, high) * 1.4 : 0;
+        const u = ru[ix] + (ru[ix + 1] - ru[ix]) * tx + 0.03 + lie;
         const v = rv[ix] + (rv[ix + 1] - rv[ix]) * tx;
         const l = Math.sqrt(u * u + v * v) || 1;
         cu = Math.sqrt(Math.max(0, (1 + u / l) / 2));
@@ -631,6 +640,24 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
       }
       const across = cv * cv;
       switch (t.weave) {
+        case 'coat': {
+          // Short fine hairs in soft tufts. Dark gaps between them stay shallow, light tips stand out.
+          let [du, dv] = [cu, cv];
+          if (t.run === 'x') { du = 1; dv = mid * 0.1; } else if (t.run === 'y') { du = mid * 0.1; dv = 1; } else { const a = wide * 0.5 + mid * 0.25; du = cu - cv * a; dv = cv + cu * a; }
+          const step = Math.max(0.8, t.s * 0.34);
+          let sum = small;
+          for (let j = 1; j <= 4; j++) {
+            const dx = Math.round(du * step * j);
+            const dy = Math.round(dv * step * j);
+            sum += t.small[(((y + dy) & MASK) << BITS) | ((x + dx) & MASK)] + t.small[(((y - dy) & MASK) << BITS) | ((x - dx) & MASK)];
+          }
+          sum *= 0.37;
+          tone = ((sum > 0 ? sum * 0.95 : sum * 0.7) + mid * 0.3 + wide * 0.3) * g;
+          const tilt = (sum * 0.45 + mid * 0.4) * g;
+          bx = -dv * tilt;
+          by = du * tilt;
+          break;
+        }
         case 'strands': case 'fibres': {
           let [du, dv] = [cu, cv];
           if (t.run === 'x') { du = 1; dv = mid * 0.06; } else if (t.run === 'y') { du = mid * 0.06; dv = 1; } else { const a = wide * 0.4; du = cu - cv * a; dv = cv + cu * a; }
@@ -812,7 +839,22 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
     }
     if (work > 24000) { work = 0; yield; }
   }
+  blend(out, w, edges);
   return out;
+}
+
+/** Mixes the pixels along an edge with their neighbours. */
+function blend(px: Uint8ClampedArray, w: number, edges: number[]): void {
+  const mixed = edges.map((i) => {
+    const sum = [0, 0, 0, 0];
+    for (const [j, share] of [[i, 2], [i - 1, 1], [i + 1, 1], [i - w, 1], [i + w, 1]]) {
+      if (!px[j * 4 + 3]) continue;
+      for (let c = 0; c < 3; c++) sum[c] += px[j * 4 + c] * share;
+      sum[3] += share;
+    }
+    return sum;
+  });
+  edges.forEach((i, n) => { for (let c = 0; c < 3; c++) px[i * 4 + c] = mixed[n][c] / mixed[n][3]; });
 }
 
 /** The same in one go. */

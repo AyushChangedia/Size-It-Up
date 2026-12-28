@@ -255,7 +255,7 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { plain: 
   }
 
   const weave = MATERIALS[base.material].weave;
-  const soft = look.soft ?? (weave === 'strands' || base.material === 'skin' || base.material === 'wet' || base.material === 'fruit' || base.material === 'hide' || base.material === 'reptile');
+  const soft = look.soft ?? (weave === 'coat' || weave === 'strands' || base.material === 'skin' || base.material === 'wet' || base.material === 'fruit' || base.material === 'hide' || base.material === 'reptile');
   let holes: { color: [number, number, number]; part: number } | undefined;
   let gaps: typeof holes;
   for (const { where, surface } of look.regions) {

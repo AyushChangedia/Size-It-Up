@@ -12,8 +12,6 @@ caterpillar G:caterpillar
 chicken G:chicken
 rooster G:rooster
 cow2 H:animal-cow {"flip":true}
-pig G:pig
-crab P:crab
 diplodocus G:diplodocus
 
 dove G:dove
@@ -50,7 +48,6 @@ pterodactyl G:pterodactylus
 rattlesnake G:rattlesnake
 raven G:raven
 
-scallop G:scallop
 scorpion G:scorpion
 starfish G:sea-star
 sea-turtle G:sea-turtle
@@ -68,17 +65,12 @@ tortoise G:tortoise
 turtle G:turtle {"rot":90}
 toucan G:toucan
 clownfish G:clownfish
-anglerfish G:angler-fish
 raptor G:velociraptor
 vulture G:vulture
 archaeopteryx G:archaeopteryx-fossil
 cicada G:cigale
 pelican G:eating-pelican
-bear P:bear
 sealion P:sea-lion
-horse P:horse
-giraffe P:giraffe
-bull P:bull
 dog P:dog
 dog-side M:dog-side
 dog-sitting P:dog-sitting
@@ -154,7 +146,6 @@ padlock P:locked-lock
 screw G:screw {"rot":45}
 hex-nut G:hexagonal-nut
 paperclip P:paperclip
-stapler F:stapler
 envelope P:envelope
 stamp P:postage-stamp
 rubber-stamp F:stamp
@@ -209,9 +200,7 @@ hockey-stick P:field-hockey-stick {"rot":-45}
 dart G:dart {"rot":45}
 arrow P:archery-arrow {"rot":45}
 bow P:archery-bow {"rot":45}
-pineapple M:fruit-pineapple
 watermelon G:watermelon
-carrot G:carrot {"rot":-45}
 pumpkin P:pumpkin
 egg P:egg
 baguette T:bread {"rot":45}
@@ -235,7 +224,6 @@ aubergine G:aubergine
 chilli G:chili-pepper {"rot":45}
 broccoli G:broccoli
 pea-pod G:peas {"rot":45}
-peanut G:peanut {"rot":45}
 grapes P:grapes
 orange-fruit G:orange
 peach G:peach
@@ -267,7 +255,6 @@ plug P:plug
 car-battery P:car-battery
 vacuum P:canister-vacuum-cleaner
 robot-vacuum M:robot-vacuum
-clothes-iron M:iron
 ceiling-fan M:ceiling-fan
 microphone P:microphone {"rot":45}
 projector M:projector
@@ -292,7 +279,6 @@ rover G:mars-curiosity
 space-suit G:space-suit
 satellite F:satellite {"rot":45}
 
-teddy M:teddy-bear
 kite G:kite {"rot":-45}
 spinning-top G:spinning-top {"rot":45}
 toy-brick M:toy-brick
