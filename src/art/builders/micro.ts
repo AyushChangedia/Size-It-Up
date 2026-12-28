@@ -114,6 +114,31 @@ export const cell = ({ style = 'round', a = 1 }: P, id: string): Art => {
   if (style === 'plant') { s.push(['p', rect(0, 0, W, H, 40)], inlay(rect(28, 28, W - 56, H - 56, 28), 'cytoplasm'), inlay(rect(W * 0.2, H * 0.22, W * 0.5, H * 0.56, 70), 'vacuole', 0.8), on(circle(W * 0.84, H * 0.36, Math.min(W, H) * 0.09), 'nucleus'), ...range(12).map((i): Shape => on(ellipse(i % 2 ? W * (0.1 + i * 0.07) : W * 0.09, i % 2 ? H * (i % 4 === 1 ? 0.11 : 0.89) : H * (0.18 + i * 0.065), 34, 19, i * 25), 'chloroplast'))); return { w: W, h: H, s, m }; }
   if (style === 'mito') { s.push(['p', rect(0, 0, W, H, H / 2)], ['k', `M${W * 0.07} ${H / 2}${range(8).map((i) => `C${W * (0.1 + i * 0.105)} ${H * (i % 2 ? 0.05 : 0.95)} ${W * (0.15 + i * 0.105)} ${H * (i % 2 ? 0.05 : 0.95)} ${W * (0.18 + i * 0.105)} ${H / 2}`).join('')}`, H * 0.07], ['k', rect(H * 0.08, H * 0.08, W - H * 0.16, H * 0.84, H * 0.42), H * 0.035]); return { w: W, h: H, s, m }; }
   if (style === 'fibre') { s.push(['p', rect(0, 0, W, H, H * 0.1)], ...range(Math.round(W / (H * 0.34))).map((i): Shape => ['k', line(H * (0.2 + i * 0.34), 0, H * (0.2 + i * 0.34), H), H * 0.06])); return { w: W, h: H, s, ms: { width: ['y', 0, 1], diameter: ['y', 0, 1], length: ['x', 0, 1] } }; }
+  // A flat cell of the skin: many-sided, folded, with a small nucleus.
+  if (style === 'squame') {
+    const p = fit(range(7).map((i): Pt => { const t = (i / 7) * 6.283 + r() * 0.3; const q = 0.86 + r() * 0.14; return [q * Math.cos(t), q * Math.sin(t)]; }), W, H, 0.09);
+    s.push(['p', smooth(p, true, 0.09)], ...range(9).map((): Shape => { const t = r() * 6.283; const q = 210 + r() * 160; const u = t + 0.9 + r() * 0.8; return ['k', `M${500 + q * Math.cos(t)} ${H / 2 + q * a * Math.sin(t)}Q${500 + q * 0.8 * Math.cos((t + u) / 2)} ${H / 2 + q * 0.8 * a * Math.sin((t + u) / 2)} ${500 + q * Math.cos(u)} ${H / 2 + q * a * Math.sin(u)}`, 7, 'shade']; }), inlay(ellipse(520, H * 0.48, 92, 74, 20), 'nucleus'));
+    return { w: W, h: H, s, m };
+  }
+  // A cell nucleus: pores all over and the darker nucleolus inside.
+  if (style === 'nucleus') {
+    s.push(['p', circle(500, 500, 500)], inlay(circle(590, 440, 150), 'nucleolus', 0.8), ...range(9).map((i): Shape => { const t = i * 2.4; const q = 120 + i * 32; return ['k', `M${500 + q * Math.cos(t)} ${500 + q * Math.sin(t)}q${60 * Math.cos(t + 1)} ${60 * Math.sin(t + 1)} ${110 * Math.cos(t + 1.8)} ${110 * Math.sin(t + 1.8)}`, 20, 'shade']; }), ...range(46).map((i): Shape => { const t = i * 2.39996; const q = 470 * Math.sqrt((i + 0.5) / 46); return inlay(circle(500 + q * Math.cos(t), 500 + q * Math.sin(t), 17 * Math.sqrt(1 - (q / 505) ** 2) + 3), 'pore'); }));
+    return { w: 1000, h: 1000, s, m };
+  }
+  // A platelet: a small disc putting out feelers.
+  if (style === 'platelet') {
+    const p = fit(range(22).map((i): Pt => { const t = (i / 22) * 6.283; const q = i % 2 ? 0.74 + r() * 0.05 : 0.9 + r() * 0.1; return [q * Math.cos(t), q * Math.sin(t)]; }), W, H, 0.16);
+    s.push(['p', smooth(p, true, 0.16)], ...range(16).map((i): Shape => { const t = i * 2.4; const q = 300 * Math.sqrt((i + 0.5) / 16); return inlay(circle(500 + q * Math.cos(t), H / 2 + q * Math.sin(t), 24 + r() * 16), 'organelle', 0.7); }));
+    return { w: W, h: H, s, m };
+  }
+  // A taste bud: slender cells packed like the leaves of a bud around a pore.
+  if (style === 'bud') {
+    const w = 700;
+    const half = (t: number) => (w / 2) * Math.sin(Math.PI * Math.min(1, 0.06 + t * 0.92)) ** 0.62;
+    const rib = (q: number, a0 = 0, b0 = 1): Pt[] => range(21).map((i) => { const t = a0 + ((b0 - a0) * i) / 20; return [w / 2 + q * half(t), 1000 * t]; });
+    s.push(['p', poly([...rib(-1), ...rib(1).reverse()])], ...range(6).map((i): Shape => ['k', smooth(rib(-0.72 + i * 0.288, 0.05, 0.97), false), 9, 'shade']), ...range(7).map((i): Shape => inlay(ellipse(w / 2 + (-0.86 + i * 0.287) * half(0.62 + (i % 2) * 0.08), 620 + (i % 2) * 80, 30, 58), 'nucleus')), inlay(ellipse(w / 2, 14, 60, 26), 'dark', 0.8));
+    return { w, h: 1000, s, m: ['y', 0, 1] };
+  }
   const pts: Pt[] = range(16).map((i) => { const t = (i / 16) * 6.283; const q = 0.94 + r() * 0.06; return [q * Math.cos(t), q * Math.sin(t)]; });
   s.push(['p', smooth(fit(pts, W, H))]);
   if (style === 'white') s.push(inlay(circle(400, H * 0.42, 130), 'nucleus'), inlay(circle(570, H * 0.4, 110), 'nucleus'), inlay(circle(520, H * 0.6, 125), 'nucleus'));

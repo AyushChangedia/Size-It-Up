@@ -154,6 +154,12 @@ export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string)
     for (const d of [-1, 1]) s.push(['p', `M500 250C${450} ${250 + d * 60} ${392} ${250 + d * 110} ${395} ${250 + d * 170}C${398} ${250 + d * 226} ${440} ${250 + d * 250} 500 ${250 + d * 250}C${560} ${250 + d * 250} ${602} ${250 + d * 226} ${605} ${250 + d * 170}C${608} ${250 + d * 110} ${550} ${250 + d * 60} 500 250z`, '', 0.72], ['k', `M${452} ${250 + d * 218}Q500 ${250 + d * 236} ${548} ${250 + d * 218}`, 6]);
     s.push(['k', ellipse(500, 250, 504, 11), 8], on(ellipse(500, 250, 500, 7), 'disc'), on(ellipse(500, 250, 62, 30), 'core'));
     return { w: 1000, h: 500, s, m: ['y', 0, 1] };
+  } else if (sky && style === 'cloud') {
+    // A heap of cumulus with a flat base
+    const n = 7;
+    const low = range(n).map((i): [number, number, number] => { const q = H * (0.2 + 0.17 * Math.sin((Math.PI * (i + 0.5)) / n) + 0.03 * r()); const t = i / (n - 1); return [q + (W - 2 * q) * t, H - q, q]; });
+    const high = range(5).map((i): [number, number, number] => { const q = H * (0.19 + 0.08 * r() + (i === 2 ? 0.05 : 0)); return [W * (0.27 + i * 0.115), i === 2 ? q : H * (0.27 + 0.1 * Math.abs(i - 2)) + H * 0.05 * r(), q]; });
+    s.push(['p', poly([[H * 0.2, H], [W - H * 0.2, H], [W * 0.76, H * 0.42], [W * 0.26, H * 0.42]])], ...[...high, ...low].map(([x, y, q]): Shape => ['p', circle(x, y, q)]));
   } else if (style === 'pillar') s.push(['p', smooth(fit([[W * 0.2, H], [W * 0.24, H * 0.6], [W * 0.14, H * 0.3], [W * 0.24, H * 0.02], [W * 0.4, H * 0.1], [W * 0.42, H * 0.5], [W * 0.5, H * 0.66], [W * 0.52, H * 0.34], [W * 0.62, H * 0.26], [W * 0.68, H * 0.44], [W * 0.68, H * 0.74], [W * 0.76, H * 0.6], [W * 0.84, H * 0.62], [W * 0.84, H]], W * 0.7, H, 0.14).map(([x, y]): Pt => [x + W * 0.14, y]), true, 0.14)], on(circle(W * 0.05, H * 0.2, 7), 'star-white'), on(circle(W * 0.93, H * 0.12, 9), 'star-blue'));
   else {
     s.push(['p', smooth(fit(lump(W / 2, H / 2, W / 2, H / 2, 15, 0.24), W, H)), '', 0.3], ['p', blob(W * 0.52, H * 0.5, W * 0.38, H * 0.37, 12, 0.35), '', 0.38, 'shell'], ['p', blob(W * 0.46, H * 0.48, W * 0.22, H * 0.2, 9, 0.4), '', 0.6, 'inner']);

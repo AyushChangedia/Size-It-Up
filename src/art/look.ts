@@ -52,6 +52,7 @@ export const TONES: Record<string, string> = {
   // ways and grounds
   sleeper: 'wood #6b5238', bank: 'rock #8f8569', coral: 'rock #c98f6a', coral2: 'rock #8fae7a', coral3: 'rock #d9b98a', dust: 'cloud #a88f70', eye: 'water #24557f', core: 'petal #e2ae2c', core2: 'petal #b9801f', begin: 'plastic #4a86d8', goal: 'plastic #e0483c',
   // molecules, viruses and cells
+  strand2: '#4a86c8', pore: 'cell #e8dcc8', corona: 'cell #d8a25e', subunit: 'cell #5f8fc4', wall: 'cell #e0a898', redcell: 'cell #c3352f', deepwater: 'water #123c66', jet: 'cloud #e9eef0', stormcloud: 'cloud #5d666e',
   bond: 'plastic #9aa0a6', proton: 'atom #d5463c', neutron: 'atom #6f8fc4', 'light-chain': '#e0a040', strand: '#d8743a', spike: '#c8453c', nucleoid: '#e9dfa8',
   nucleus: 'cell #6a4a9a', nucleolus: 'cell #3f2a66', vacuole: 'cell #a9cfe0', cytoplasm: 'cell #cfe0a8', chloroplast: 'cell #4f8a34', organelle: 'cell #d8743a', fat: 'cell #efcf6a', dots: 'cell #3f7a2c', daughter: 'cell #5a9a3c',
   // space
@@ -61,6 +62,13 @@ export const TONES: Record<string, string> = {
   // animals: "far" is the shaded far side of anything
   tusk: 'bone ivory', horn: 'bone #6f5b43', antler: 'bone #a1825c', beak: 'bone #d99a35', leg: 'skin #b98a5c', quill: 'hair #d3c9b4', paw: 'skin #d79a92', paddle: 'leather #46403b', face: 'fur #3a332d', mask: 'fur #35302d', hood: '#1f6a48', mantle: '#8f989f',
   comb: 'skin #c2332c', gill: 'wet #b5463f', flesh: 'wet #c98f70', throat: 'wet #d9d6a8', eyeball: 'wet #c9a437', spots: '#33261b', pale: '#d3dcdc', ocelli: '#2f8fb0', wings: 'glass #b4c2c6', wingspot: '#efe9dc', 'fly-eye': 'chitin #8e2f24', scute: 'shell #5a5432', shellrim: 'shell #7d7146', spiral: 'shell #9a6d40', lip: 'shell #e8a693',
+  // people and what they are made of
+  nappy: 'cloth #f4f2ec', ocean: 'sea #1f4f78',
+  lips: 'skin #b9655c', nail: 'shell #f0cfc0', shirt: 'cloth #4a78a8', trousers: 'cloth #39424f', shoe: 'leather #2b2522', collar: 'cloth #e8ecef', suit: 'cloth #2c313a', tie: 'cloth #8e2f34', gown: 'cloth #a8343f', cloak: 'cloth #2f3e5c',
+  artery: 'wet #c3352f', vein: 'wet #4c6d9c', cartilage: 'wet #e6d3c4', cerebellum: 'wet #bd7f78', brainstem: 'wet #d9b49c', enamel: 'shell #f3efe4', stack: 'cell #c0566f', freckle: 'skin #a5693f',
+  // flowers, mushrooms and gems
+  pot: 'plaster terracotta', spadix: 'fruit #c9b24a', silk: 'hair #dcc27a', corn: 'fruit #e8c13c', bolt: 'lamp #fff3b0',
+  stalk: 'plaster #f0ead8', gills: 'plaster #ddd3ba', skirt: 'cloth #f3eedf', warts: 'crumb #f6f1e2', fluff: 'hair #f4f5f2', stamens: 'petal #f0c43c', seedpod: 'fruit #c9b93f',
   // eyes
   iris: 'wet #4b7fa6', pupil: 'wet #101114',
   // zones of a map
@@ -194,6 +202,6 @@ export function toneSurface(look: Look, tone: string): Surface {
   if (tone === 'far') return { color: mix(look.base.color, '#0c0d10', 0.34) };
   if (tone === 'tint') return { color: mix(look.base.color, '#ffffff', 0.5) };
   let s = surfaces.get(tone);
-  if (!s) surfaces.set(tone, (s = TONES[tone] ? surface(TONES[tone].split(' '), tone) : isColor(tone) ? { color: hex(tone) } : {}));
+  if (!s) surfaces.set(tone, (s = TONES[tone] || tone.includes(' ') ? surface((TONES[tone] ?? tone).split(' '), tone) : isColor(tone) ? { color: hex(tone) } : {}));
   return s;
 }

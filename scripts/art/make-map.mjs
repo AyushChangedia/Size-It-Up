@@ -304,7 +304,6 @@ watermelon G:watermelon
 carrot G:carrot {"rot":-45}
 corn P:corn-cob
 pumpkin P:pumpkin
-mushroom M:mushroom
 egg P:egg
 bread P:loaf-of-bread
 baguette T:bread {"rot":45}
@@ -456,19 +455,14 @@ baby P:baby
 baby-crawl P:baby-crawling
 wheelchair F:wheelchair
 hand P:hand
-foot P:foot
 footprint M:foot-print {"rot":-20}
 fingerprint H:fingerprint
 snowman F:snowman
 gingerbread G:gingerbread-man
-heart-organ P:heart-organ
-brain G:brain
-lungs P:lungs
 kidneys P:kidneys
 liver P:liver
 stomach P:stomach
 eye P:eye
-ear P:ear
 nose G:nose-side
 tooth P:molar-tooth
 femur H:bone-long {"rot":-45}
@@ -610,7 +604,6 @@ cactus G:cactus
 sunflower G:sunflower
 rose G:rose
 daisy P:daisy
-dandelion G:dandelion-flower
 clover G:clover
 shamrock G:shamrock
 maple-leaf M:leaf-maple
@@ -619,8 +612,6 @@ fern G:fern
 wheat G:wheat
 venus-flytrap G:venus-flytrap
 lily-pad G:lily-pads
-lotus G:lotus
-snowflake G:snowflake-2
 snowflake2 G:snowflake-1
 iceberg G:iceberg
 volcano P:cindercone-volcano-erupting
@@ -631,10 +622,7 @@ palm P:palm-tree
 broadleaf P:broadleaved-tree
 oak-tree G:oak
 bonsai G:bonsai-tree
-willow G:willow-tree
-rock G:rock
 geyser P:fountain-from-ground
-asteroid-rock G:asteroid
 ufo G:ufo
 turtle-shell G:turtle-shell {"rot":90}
 dino-egg G:dinosaur-egg

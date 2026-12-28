@@ -30,7 +30,18 @@ export const course = ({ style = 'river' }: P, id: string): Art => {
   else if (style === 'range') { const pts: Pt[] = [[0, H]]; range(19).forEach((i) => pts.push([((i + 0.5) * W) / 19, i % 2 ? H * (0.55 + r() * 0.2) : H * r() * 0.35])); pts.push([W, H]); s.push(['p', poly(pts)]); pts.slice(1, -1).forEach(([x, y], i) => { if (i % 2 === 0) s.push(inlay(poly([[x, y - 4], [x + 15, y + 27], [x + 4, y + 21], [x - 6, y + 31], [x - 15, y + 25]]), 'cap')); }); return { w: W, h: H, s, m: ['x', 0, 1] }; }
   else if (style === 'reef') range(60).forEach((i) => { const x = (i + 0.5) * (W / 60); s.push(['p', ellipse(x, mid(x) + (r() - 0.5) * 34, 6 + r() * 9, 4 + r() * 7, r() * 90), '', 1, ['coral', 'coral2', 'coral3'][i % 3]]); });
   else if (style === 'lightning') return { w: W, h: H * 2, m: ['x', 0, 1], s: [['s', `M4 ${H}${range(16).map((i) => `L${((i + 1) * (W - 8)) / 16 + 4} ${H + (i % 2 ? 1 : -1) * (14 + r() * 48)}`).join('')}`, 16], ...range(8).map((i): Shape => { const x = 100 + i * 110; const d = i % 2 ? 1 : -1; return ['s', `M${x} ${H}l34 ${d * 40}l-14 ${d * 22}l46 ${d * 34}`, 7, 0.8]; })] };
-  else s.push(['s', way(8), 16]);
+  else if (style === 'fault') {
+    // Land slipping past itself: streams and roads are broken off at the crack.
+    const edge = (y: number, d: number): Pt[] => range(27).map((i) => [(i * W) / 26, y + d * r() * 9]);
+    s.push(['p', poly([...edge(8, 1), ...edge(H - 8, -1).reverse()])]);
+    range(9).forEach((i) => { const x = 60 + i * 108; const d = 16; s.push(['k', `M${x - 10} 4Q${x + 14} ${H * 0.25} ${x} ${H / 2}`, 5, 'water'], ['k', `M${x + d} ${H / 2}Q${x + d - 12} ${H * 0.75} ${x + d + 8} ${H - 4}`, 5, 'water']); });
+    s.push(['k', `M0 ${H / 2}${range(40).map((i) => `L${((i + 1) * W) / 40} ${H / 2 + (i === 39 ? 0 : (r() - 0.5) * 13)}`).join('')}`, 9, 'dark']);
+  } else if (style === 'rift') {
+    // A strip of land with a sunken floor and long lakes.
+    const edge = (y: number, d: number): Pt[] => range(27).map((i) => [(i * W) / 26, y + d * r() * 9]);
+    const scarp = (y: number): Pt[] => range(27).map((i) => [(i * W) / 26, y + 7 * Math.sin(i * 0.8 + y) + (r() - 0.5) * 9]);
+    s.push(['p', poly([...edge(8, 1), ...edge(H - 8, -1).reverse()])], inlay(poly([...scarp(H * 0.33), ...scarp(H * 0.68).reverse()]), 'floor'), ['k', smooth(scarp(H * 0.33), false), 6, 'shade'], ['k', smooth(scarp(H * 0.68), false), 6, 'shade'], ...range(9).map((i): Shape => inlay(ellipse(70 + i * 106, H * (0.46 + 0.08 * (i % 2)), 26 + r() * 22, 6 + r() * 4, (r() - 0.5) * 12), 'water')));
+  } else s.push(['s', way(8), 16]);
   return { w: W, h: H, s, m: ['x', 0, 1] };
 };
 
@@ -78,9 +89,10 @@ export const swell = ({ a = 1.5 }: P): Art => {
 /** Storms from above. */
 export const storm = (_: P, id: string): Art => {
   const r = seeded(id);
-  const s: Shape[] = [['p', circle(500, 500, 500), '', 0.22]];
-  range(3).forEach((a) => { const base = (a / 3) * 6.283; const out: Pt[] = []; const inn: Pt[] = []; range(22).forEach((i) => { const t = i / 21; const q = 70 + 428 * t; const th = base + t * 4.2; const w = 95 * Math.sin(Math.PI * Math.min(1, t + 0.12)) + 8; out.push([500 + q * Math.cos(th), 500 + q * Math.sin(th)]); inn.unshift([500 + (q - w) * Math.cos(th), 500 + (q - w) * Math.sin(th)]); }); s.push(['p', smooth([...out, ...inn], true, 0.13), '', 0.9]); });
-  s.push(['p', circle(500, 500, 118)], inlay(circle(500, 500, 44), 'eye'));
+  // Seen from orbit: arms of cloud over the sea.
+  const s: Shape[] = [on(circle(500, 500, 500), 'ocean')];
+  range(3).forEach((a) => { const base = (a / 3) * 6.283; const out: Pt[] = []; const inn: Pt[] = []; range(22).forEach((i) => { const t = i / 21; const q = 70 + 428 * t; const th = base + t * 4.2; const w = 150 * Math.sin(Math.PI * Math.min(1, t + 0.16)) + 10; out.push([500 + q * Math.cos(th), 500 + q * Math.sin(th)]); inn.unshift([500 + (q - w) * Math.cos(th), 500 + (q - w) * Math.sin(th)]); }); s.push(['p', smooth([...out, ...inn], true, 0.13), '', 0.9]); });
+  s.push(['p', circle(500, 500, 176)], inlay(circle(500, 500, 44), 'eye'));
   range(18).forEach(() => { const t = r() * 6.283; const q = 380 + r() * 105; s.push(['p', circle(500 + q * Math.cos(t), 500 + q * Math.sin(t), 6 + r() * 12)]); });
   return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
 };
@@ -89,17 +101,17 @@ export const tornado = ({ style = 'funnel' }: P, id: string): Art => {
   const r = seeded(id);
   const s: Shape[] = [];
   // Seen from the side, from the ground to the base of the cloud, metres. The width at the ground is measured.
-  const [foot, top, h, n] = style === 'wedge' ? [4200, 6400, 1500, 7] : [75, 330, 420, 12];
+  const [foot, top, h, n] = style === 'wedge' ? [4200, 7400, 1300, 7] : [75, 330, 420, 12];
   const lean = style === 'wedge' ? 0 : foot * 0.9;
-  const cloud = h * (style === 'wedge' ? 0.34 : 0.2);
+  const cloud = h * (style === 'wedge' ? 0.5 : 0.2);
   const W = top * 1.36;
   const k = 1000 / Math.max(W, h + cloud);
   const mid = (t: number) => W / 2 + lean * (0.5 - t) + (style === 'wedge' ? 0 : Math.sin(t * 5) * foot * 0.3);
-  const half = (t: number) => (foot + (top - foot) * (1 - t) ** 2.4) / 2;
+  const half = (t: number) => (foot + (top - foot) * (1 - t) ** (style === 'wedge' ? 1.7 : 2.4)) / 2;
   const pt = (x: number, y: number): Pt => [x * k, y * k];
   const side = (d: number): Pt[] => range(15).map((i) => { const t = i / 14; return pt(mid(t) + d * half(t), cloud + t * h); });
   s.push(['p', `${poly([...side(-1), ...side(1).reverse()])}`]);
-  s.push(['p', smooth(fit(range(18).map((i): Pt => { const a = (i / 18) * 6.283; const q = 1 + 0.1 * Math.sin(i * 2.3) + r() * 0.12; return [q * Math.cos(a), q * Math.sin(a)]; }), W * k, cloud * 1.5 * k))]);
+  s.push(['p', smooth(fit(range(18).map((i): Pt => { const a = (i / 18) * 6.283; const q = 1 + 0.1 * Math.sin(i * 2.3) + r() * 0.12; return [q * Math.cos(a), q * Math.sin(a)]; }), W * k, cloud * 1.5 * k)), '', 1, 'stormcloud']);
   // Turning bands on the funnel
   range(n).forEach((i) => { const t = (i + 1.2) / (n + 0.6); const q = half(t) * 0.98; const y = cloud + t * h; s.push(['k', `M${pt(mid(t) - q, y).join(' ')}Q${pt(mid(t), y + h * 0.045).join(' ')} ${pt(mid(t) + q, y - h * 0.012).join(' ')}`, h * k * 0.008]); });
   // Dust thrown up around the foot
@@ -134,7 +146,7 @@ export const leaf = ({ a = 0.35, style = 'leaf' }: P): Art => {
 };
 
 /** Flowers from above. */
-export const flower = ({ petals = 5, core = 0.3 }: P): Art => {
+export const flower = ({ petals = 5, core = 0.3, warts = 0 }: P, id: string): Art => {
   const wide = Math.min(230, 1250 / petals);
   const angle = (i: number) => (i / petals) * 2 * Math.PI;
   // An odd number of petals is less wide than its circle, so the box is taken from the petals themselves.
@@ -143,6 +155,8 @@ export const flower = ({ petals = 5, core = 0.3 }: P): Art => {
   const cy = reach((a) => -Math.sin(a), Math.cos);
   const s: Shape[] = range(petals).map((i): Shape => ['p', ellipse(cx + 270 * Math.cos(angle(i)), cy + 270 * Math.sin(angle(i)), 230, wide, (i / petals) * 360)]);
   s.push(...range(petals).map((i): Shape => { const u = angle(i + 0.5); return ['k', line(cx + 180 * Math.cos(u), cy + 180 * Math.sin(u), cx + 330 * Math.cos(u), cy + 330 * Math.sin(u)), 12]; }));
+  const r = seeded(id);
+  range(petals * warts).forEach((i) => { const u = angle(i % petals) + (r() - 0.5) * 0.7; const q = 500 * core + 40 + r() * (400 - 500 * core); s.push(inlay(circle(cx + q * Math.cos(u), cy + q * Math.sin(u), 9 + r() * 15), 'warts')); });
   s.push(['k', circle(cx, cy, 500 * core), 14], on(circle(cx, cy, 500 * core), 'core'), inlay(circle(cx, cy, 500 * core * 0.45), 'core2', 0.8));
   return { w: cx + 500, h: cy + reach(Math.sin, Math.cos), s, m: ['x', 0, 1] };
 };

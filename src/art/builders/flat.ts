@@ -14,7 +14,7 @@ const wedge = (cx: number, cy: number, r0: number, r1: number, a0: number, a1: n
 };
 
 /** Coins, plates, records, mirrors and other round flat things. */
-export const disc = ({ t, style = 'coin', inner, hole }: P, id = ''): Art => {
+export const disc = ({ t, style = 'coin', inner, hole, zones }: P, id = ''): Art => {
   const s: Shape[] = [['p', circle(500, 500, 500)]];
   if (style === 'coin') {
     s.push(['k', circle(500, 500, 440), 16]);
@@ -79,7 +79,8 @@ export const disc = ({ t, style = 'coin', inner, hole }: P, id = ''): Art => {
     if (log) {
       s.push(['s', ring(0.965), 34, 1, 'trunk'], ...[0.89, 0.75, 0.62, 0.5, 0.38, 0.27, 0.16].map((k, i): Shape => ['k', ring(k), i ? 5 : 9]));
       for (const [a, from, to] of [[0.5, 0, 0.66], [2.4, 0, 0.45], [4.3, 0, 0.58], [1.5, 0.7, 0.98], [3.4, 0.6, 0.98], [5.4, 0.72, 0.98]]) s.push(['k', line(500 + 500 * Math.cos(a) * from, 500 + 500 * Math.sin(a) * from, 500 + 500 * Math.cos(a) * to, 500 + 500 * Math.sin(a) * to), 6]);
-    } else s.push(['k', ring(0.84), 9], ['k', ring(0.62), 9], ['k', ring(0.34), 9]);
+    } else if (zones) for (const [k, tone] of zones as [number, string][]) s.push(inlay(ring(k), tone));
+    else s.push(['k', ring(0.84), 9], ['k', ring(0.62), 9], ['k', ring(0.34), 9]);
   }
   if (hole) s.push(['c', circle(500, 500, hole * 500), 1]);
   if (t) s.push(['t', String(t), 500, 500 + (t.length > 3 ? 95 : 130), t.length > 4 ? 230 : t.length > 2 ? 300 : 380, 'cut']);
@@ -417,6 +418,10 @@ export const rod = ({ a = 0.05, style = 'plain' }: P, id: string): Art => {
   else if (style === 'cue') s.push(['p', poly([[0, 0], [W, H * 0.3], [W, H * 0.7], [0, H]])], ['k', line(W * 0.35, 0, W * 0.35, H), W * 0.004], ['k', line(W * 0.985, 0, W * 0.985, H), W * 0.003]);
   else if (style === 'baguette') s.push(['p', smooth([[0, H / 2], [W * 0.04, H * 0.12], [W * 0.3, 0], [W * 0.7, 0], [W * 0.96, H * 0.12], [W, H / 2], [W * 0.96, H * 0.9], [W * 0.7, H], [W * 0.3, H], [W * 0.04, H * 0.9]])], ...range(6).map((i): Shape => ['k', line(W * (0.13 + i * 0.14), H * 0.72, W * (0.2 + i * 0.14), H * 0.24), H * 0.07]));
   else if (style === 'film') { const c = Math.round(W / (H * 0.62)); s.push(['p', rect(0, 0, W, H)], ...range(c).flatMap((i): Shape[] => [0.09, 0.79].map((y) => ['c', rect(((i + 0.3) * W) / c, H * y, (W / c) * 0.4, H * 0.12), 1])), ...range(Math.floor(c / 2)).map((i): Shape => ['c', rect(((i * 2 + 0.25) * W) / c, H * 0.29, (W / c) * 1.5, H * 0.42), 1, 'photo'])); }
+  // The two strands of DNA wound around each other; only its length can be to scale.
+  else if (style === 'helix') { const turns = 30; const w = H * 0.15; const y = (t: number, d: number) => H / 2 + d * (H / 2 - w / 2) * Math.sin(t * turns * 6.2832); s.push(...range(turns * 6).map((i): Shape => { const t = (i + 0.5) / (turns * 6); return ['s', line(t * W, y(t, 1), t * W, y(t, -1)), 1.6, 1, i % 2 ? 'yellow' : 'green']; }), ...[1, -1].map((d): Shape => ['s', smooth(range(turns * 10 + 1).map((i): Pt => { const t = i / (turns * 10); return [w / 2 + t * (W - w), y(t, d)]; }), false), w, 1, d > 0 ? 'strand' : 'strand2'])); }
+  // A nerve cell: body with its branches, a long fibre in its beaded sheath, branched end.
+  else if (style === 'nerve') { const y = H / 2; const q = H * 0.17; const tips = range(7).map((i): Shape => { const u = ((i + 0.5) / 7) * 6.283; const cx = H * 0.5; return ['s', `M${cx} ${y}Q${cx + q * 1.7 * Math.cos(u + 0.3)} ${y + q * 1.7 * Math.sin(u + 0.3)} ${cx + H * 0.46 * Math.cos(u)} ${y + H * 0.44 * Math.sin(u)}`, H * 0.08]; }); s.push(...tips, ['s', line(H * 0.5, y, W - H * 0.6, y), H * 0.07], ...range(26).map((i): Shape => ['p', rect(H * 1.1 + ((W - H * 2) * i) / 26, y - H * 0.09, ((W - H * 2) / 26) * 0.86, H * 0.18, H * 0.09), '', 1, 'fat']), ...[-0.38, -0.14, 0.14, 0.38].map((d): Shape => ['s', `M${W - H * 0.62} ${y}Q${W - H * 0.4} ${y} ${W - H * 0.05} ${y + d * H}`, H * 0.06]), ['p', circle(H * 0.5, y, q)], on(circle(H * 0.5, y, q * 0.45), 'nucleus')); }
   else if (style === 'fibre') { const r = seeded(id); const pts: Pt[] = range(9).map((i) => [(i / 8) * W, H * (0.3 + r() * 0.4)]); s.push(['s', smooth(pts, false), H * 0.35]); }
   else s.push(['p', rect(0, 0, W, H)]);
   return { w: W, h: H, s };

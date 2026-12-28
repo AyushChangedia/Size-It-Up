@@ -1,12 +1,12 @@
 // Trees in metres: real heights, trunk diameters and crown spreads. Heights count upwards from the ground.
-import { p, range } from './pen.mjs';
+import { as, p, range } from './pen.mjs';
 
 const y = (a, b) => ['y', a, b];
 const x = (a, b) => ['x', a, b];
 /** Repeatable scatter, so the file always comes out the same. */
 const dice = (seed) => { let v = seed; return () => { v = (v * 16807) % 2147483647; return (v - 1) / 2147483646; }; };
 const n2 = (v) => +v.toFixed(3);
-const area = (pts, o) => p(`M${pts.map(([a, b]) => `${n2(a)} ${n2(-b)}`).join('L')}z`, o);
+const area = (pts, o) => as('trunk', p(`M${pts.map(([a, b]) => `${n2(a)} ${n2(-b)}`).join('L')}z`, o));
 const line = (pts, w, kind) => p(`M${pts.map(([a, b]) => `${n2(a)} ${n2(-b)}`).join('L')}`, { stroke: w, ...(kind ? { kind } : {}) });
 const bent = (a, c, b, w, kind) => p(`M${n2(a[0])} ${n2(-a[1])}Q${n2(c[0])} ${n2(-c[1])} ${n2(b[0])} ${n2(-b[1])}`, { stroke: w, ...(kind ? { kind } : {}) });
 /** A clump of leaves: an oval with a scalloped edge. */
@@ -23,7 +23,7 @@ const boughs = (r, from, to, step, half, pad = 1) => {
   const out = [];
   for (let h = from, i = 0; h < to; h += step * (0.8 + r() * 0.4), i++) for (const s of i % 2 ? [1, -1] : [-1, 1]) {
     const far = half(h) * (0.66 + 0.34 * r()); const rise = far * (0.05 + 0.16 * r());
-    out.push(line([[0, h], [s * far * 0.8, h + rise]], 0.32 * pad));
+    out.push(as('trunk', line([[0, h], [s * far * 0.8, h + rise]], 0.32 * pad)));
     for (const f of far > 5 ? [0.36, 0.78] : [0.58]) out.push(clump(r, s * far * f, h + rise * f + 0.5, Math.max(1.1, far * (far > 5 ? 0.3 : 0.5)), pad * (0.9 + 0.5 * r()), 9));
   }
   return out;
@@ -45,8 +45,7 @@ export const trees = {
   'douglas-fir': (() => { const r = dice(31); return { m: y(0, 1), shapes: [trunk([[0, 2.8], [1.4, 1.9], [30, 1.3], [55, 0.5], [64.8, 0.15]]), ...boughs(r, 17, 62.6, 1.9, profile([[17, 3.6], [23, 6.6], [35, 5.8], [48, 3.8], [58, 1.9], [64, 0.7]]), 0.74), clump(r, 0, 63.2, 0.7, 1.7, 7)] }; })(),
   // 25 m tall and as wide, trunk 1.8 m
   'english-oak': (() => { const r = dice(17); return { m: y(0, 1), shapes: [area([[-1.9, 0], [-1.1, 1], [-0.85, 3.6], [-1.3, 6], [1.3, 6], [0.85, 3.6], [1.1, 1], [2, 0]]), limb([-0.5, 4.4], [-2.4, 7.4], [-7.8, 9.4], 1.1, 0.5), limb([0.5, 4.4], [2.6, 7.6], [8, 9.2], 1.1, 0.5), limb([0, 4.6], [-0.6, 8], [-2, 12], 1.2, 0.6), limb([0, 4.6], [1, 8], [3, 12], 1.1, 0.5),
-    clump(r, -8.6, 11.6, 4.4, 3.7), clump(r, 8.6, 11.4, 4.5, 3.6), clump(r, -7.2, 16.4, 4.8, 4), clump(r, 7.4, 16.2, 4.9, 4.1), clump(r, 0, 14.6, 7.2, 5, 13), clump(r, -3, 20.4, 5, 4), clump(r, 3.4, 20.6, 5, 3.9), clump(r, 0.2, 21.6, 4, 3.3),
-    ...[[[-9.6, 13.4], [-7.6, 15], [-5.4, 13.6]], [[5.6, 13], [7.6, 14.6], [9.8, 13]], [[-4.6, 17.6], [-2.2, 19.2], [0, 17.4]], [[1.6, 18.4], [4.2, 19.8], [6.4, 17.8]], [[-2.6, 12.6], [0, 14.2], [2.6, 12.4]]].map(([a, b, c]) => bent(a, [b[0], b[1] + 1.4], c, 0.36, 'k'))] }; })(),
+    clump(r, -8.6, 11.6, 4.4, 3.7), clump(r, 8.6, 11.4, 4.5, 3.6), clump(r, -7.2, 16.4, 4.8, 4), clump(r, 7.4, 16.2, 4.9, 4.1), clump(r, 0, 14.6, 7.2, 5, 13), clump(r, -3, 20.4, 5, 4), clump(r, 3.4, 20.6, 5, 3.9), clump(r, 0.2, 21.6, 4, 3.3)] }; })(),
   // 20 m tall, trunk 8 m thick
   baobab: (() => { const r = dice(3); return { m: y(0, 1), shapes: [area([[-5.2, 0], [-4.3, 1], [-4, 4], [-4.3, 8], [-4, 10.6], [-2.6, 12.2], [2.6, 12.2], [4, 10.6], [4.3, 8], [4, 4], [4.3, 1], [5.4, 0]]), ...[[-3, 10.4, -6.4, 12.4, -9.8, 13.4, 1.9], [3, 10.4, 6.2, 12.6, 9.6, 13.8, 1.9], [-2.4, 11, -4.4, 14, -6.6, 17, 1.8], [2.4, 11, 4.2, 14.2, 6.2, 17.4, 1.8], [-0.8, 11.4, -1.4, 15, -2.3, 18.6, 1.6], [0.9, 11.4, 1.2, 15, 1.9, 18.4, 1.6]].map(([a, b, c, d, e, g, w]) => limb([a, b], [c, d], [e, g], w, 0.4)),
     ...[[-6.2, 12.3, -7.8, 13.6, -8.6, 15.4], [6, 12.6, 7.4, 14.2, 8.4, 16], [-5, 14.8, -4.7, 16.6, -4.8, 18], [4.7, 15, 4.4, 16.8, 4.4, 18.6]].map(([a, b, c, d, e, g]) => limb([a, b], [c, d], [e, g], 0.7, 0.25)),

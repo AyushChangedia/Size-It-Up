@@ -171,6 +171,23 @@ export const mountain = ({ style = 'peak', slope = 0.6, snow: white = true }: P,
   // Bare domes of rock, like the Sugarloaf.
   if (style === 'dome') return { w: W, h: H, s: [['p', `M0 ${H}C${W * 0.1} ${H * 0.86} ${W * 0.1} ${H * 0.5} ${W * 0.2} ${H * 0.24}C${W * 0.27} ${H * 0.06} ${W * 0.4} 0 ${W * 0.5} 0C${W * 0.64} 0 ${W * 0.72} ${H * 0.12} ${W * 0.76} ${H * 0.34}C${W * 0.81} ${H * 0.62} ${W * 0.84} ${H * 0.86} ${W} ${H}z`], ['c', `M${W * 0.5} 0C${W * 0.64} 0 ${W * 0.72} ${H * 0.12} ${W * 0.76} ${H * 0.34}C${W * 0.81} ${H * 0.62} ${W * 0.84} ${H * 0.86} ${W} ${H}H${W * 0.58}C${W * 0.5} ${H * 0.7} ${W * 0.62} ${H * 0.4} ${W * 0.5} 0z`, 0.22]], m: ['y', 0, 1] };
   if (style === 'mesa') return { w: W, h: H, s: [['p', poly([[0, H], [W * 0.14, H * 0.62], [W * 0.17, H * 0.06], [W * 0.3, 0], [W * 0.72, H * 0.03], [W * 0.84, H * 0.08], [W * 0.87, H * 0.6], [W, H]])], ...[0.27, 0.4, 0.55, 0.68, 0.78].map((x, i): Shape => ['k', line(W * x, H * 0.12, W * (x - 0.01), H * (0.45 + (i % 2) * 0.1)), 6]), ['k', line(W * 0.14, H * 0.62, W * 0.87, H * 0.6), 6]], m: ['y', 0, 1] };
+  // Old, worn-down mountains with broad shoulders.
+  if (style === 'round') {
+    const top: Pt[] = [[0, 1], [0.05, 0.95], [0.12, 0.8], [0.2, 0.66], [0.28, 0.5], [0.35, 0.27], [0.42, 0.1], [0.5, 0.012], [0.55, 0], [0.61, 0.04], [0.67, 0.2], [0.73, 0.34], [0.8, 0.42], [0.87, 0.66], [0.94, 0.88], [1, 1]].map(([a, b]) => [W * a, H * b]);
+    const fold = (pts: Pt[]): Shape => ['c', smooth(pts.map(([a, b]) => [W * a, H * b])), 0.3, 'shade'];
+    return { w: W, h: H, s: [['p', `${smooth(top, false, 0.12)}V${H}H0z`], fold([[0.55, 0.02], [0.64, 0.16], [0.7, 0.36], [0.66, 0.6], [0.7, 0.98], [0.56, 0.98], [0.6, 0.6], [0.53, 0.3]]), fold([[0.36, 0.3], [0.42, 0.5], [0.38, 0.72], [0.42, 0.98], [0.3, 0.98], [0.33, 0.7], [0.3, 0.52]]), fold([[0.8, 0.44], [0.86, 0.68], [0.84, 0.98], [0.77, 0.98], [0.79, 0.7]])], m: ['y', 0, 1] };
+  }
+  // A plateau that breaks off in a sheer wall.
+  if (style === 'cliff') {
+    const wall: Pt[] = [[0.66, 0], [0.672, 0.05], [0.655, 0.17], [0.68, 0.3], [0.668, 0.46], [0.692, 0.6], [0.68, 0.74], [0.71, 0.86], [0.78, 0.93], [0.86, 0.965], [1, 1]];
+    return { w: W, h: H, s: [['p', poly([[0, H * 0.05], [W * 0.2, H * 0.035], [W * 0.44, H * 0.012], ...wall.map(([a, b]): Pt => [W * a, H * b]), [0, H]])], ...[0.14, 0.25, 0.37, 0.49, 0.61, 0.73, 0.85].map((y, i): Shape => ['k', `M0 ${H * (y + 0.02)}L${W * 0.3} ${H * (y + (i % 2) * 0.012)}L${W * 0.69} ${H * y}`, 5]), ...range(6).map((i): Shape => ['k', line(W * (0.16 + i * 0.09), H * (0.14 + (i % 3) * 0.12), W * (0.155 + i * 0.09), H * (0.25 + (i % 3) * 0.12)), 4]), ['c', poly([...wall.slice(0, 9), [0.62, 0.96], [0.6, 0.6], [0.6, 0.2]].map(([a, b]): Pt => [W * a, H * b])), 0.24, 'shade']], m: ['y', 0, 1] };
+  }
+  // A plug of columns standing on a skirt of rubble.
+  if (style === 'butte') {
+    const side: Pt[] = [[0, 1], [0.09, 0.93], [0.2, 0.84], [0.275, 0.7], [0.3, 0.5], [0.325, 0.25], [0.345, 0.07], [0.39, 0.012]];
+    const flutes = range(15).map((i): Shape => { const t = (i + 1) / 16; const x = (a: number, b: number) => W * (a + (b - a) * t); return ['k', `M${x(0.35, 0.655)} ${H * 0.05}Q${x(0.31, 0.69)} ${H * 0.45} ${x(0.27, 0.73)} ${H * (0.7 + (i % 3) * 0.04)}`, 5]; });
+    return { w: W, h: H, s: [['p', poly([...side, [0.5, 0], ...side.map(([a, b]): Pt => [1 - a, b]).reverse()].map(([a, b]): Pt => [W * a, H * b]))], ...flutes], m: ['y', 0, 1] };
+  }
   const peak = 0.4 + r() * 0.2;
   const ridge: Pt[] = [[0, H]];
   const n = 7;
@@ -208,12 +225,18 @@ export const waterfall = ({ w = 0.5, drops = 1 }: P, id: string): Art => {
 };
 
 /** Depth objects: a hole in the ground measured straight down. */
-export const depth = ({ style = 'trench', a = 0.7 }: P, id: string): Art => {
+export const depth = ({ style = 'trench', a = 0.7, fill }: P, id: string): Art => {
   const r = seeded(id);
   const H = 1000;
   const W = Math.max(260, a * H);
   const s: Shape[] = [];
+  // A slab of rock or ice, cut open: its thickness is measured.
+  if (style === 'layer') {
+    s.push(['p', rect(0, 0, W, H)], ...range(7).map((i): Shape => { const y = H * (0.12 + i * 0.125); return ['k', `M0 ${y}Q${W * 0.25} ${y + (r() - 0.5) * 60} ${W * 0.5} ${y + (r() - 0.5) * 20}T${W} ${y + (r() - 0.5) * 40}`, 5, 'shade']; }));
+    return { w: W, h: H, s, m: ['y', 0, 1] };
+  }
   if (style === 'well') {
+    if (fill) s.push(on(rect(W * 0.42, 0, W * 0.16, H), fill));
     s.push(['p', rect(0, 0, W * 0.43, H)], ['p', rect(W * 0.57, 0, W * 0.43, H)], ['p', rect(W * 0.43, H * 0.985, W * 0.14, H * 0.015)]);
     range(12).forEach((i) => { const y = H * (0.06 + i * 0.078); s.push(['k', `${line(0, y, W * 0.43, y + (r() - 0.5) * 24)}${line(W * 0.57, y, W, y + (r() - 0.5) * 24)}`, 5]); });
     return { w: W, h: H, s, m: ['y', 0, 1] };
@@ -274,7 +297,7 @@ export const tunnel = ({ a = 0.16 }: P): Art => {
 };
 
 /** A cone-shaped evergreen, `a` = width ÷ height. Every other tree is drawn by hand in scripts/art/trees.mjs. */
-export const conifer = ({ a = 0.4 }: P): Art => {
+export const conifer = ({ a = 0.4, lit = 0 }: P, id: string): Art => {
   const H = 1000;
   const W = a * H;
   const n = 6;
@@ -285,6 +308,12 @@ export const conifer = ({ a = 0.4 }: P): Art => {
     const q = (0.3 + 0.7 * ((i + 1) / n)) * 0.5;
     s.push(['p', poly([[W / 2, top], [W * (0.5 + q), foot], [W * (0.5 - q), foot]])]);
   });
+  // Lights and baubles
+  if (lit) {
+    const r = seeded(id);
+    range(lit).forEach((i) => { const t = 0.1 + 0.8 * Math.sqrt((i + 0.6) / lit); const q = (0.12 + 0.3 * t) * (r() * 2 - 1); s.push(on(circle(W * (0.5 + q), H * t, H * (0.0055 + 0.002 * (i % 3))), ['light', 'red-light', 'light', 'gold', 'blue-light'][i % 5])); });
+    s.push(on(poly(range(10).map((i): Pt => { const u = (i / 10) * 6.283 - Math.PI / 2; const q = i % 2 ? 0.45 : 1; return [W / 2 + H * 0.022 * q * Math.cos(u), H * 0.024 + H * 0.022 * q * Math.sin(u)]; })), 'gold'));
+  }
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 

@@ -86,7 +86,7 @@ export const MATERIALS = {
   ice: { weave: 'bumps', grain: 0.24, deep: 0.5, gloss: 0.6, tight: 40, mirror: 0.1 },
   snow: { weave: 'bumps', grain: 0.14, deep: 0.3, gloss: 0.08, tight: 12 },
   water: { weave: 'fibres', grain: 0.3, gloss: 0.4, tight: 30, mirror: 0.1 },
-  cloud: { weave: 'bumps', grain: 0.4, size: 2.2, deep: 0.9, airy: 0.5 },
+  cloud: { weave: 'bumps', grain: 0.15, size: 3.6, deep: 0.25, airy: 0.4 },
   fire: { weave: 'fibres', grain: 0.5, size: 2, lamp: true, airy: 0.5 },
   lamp: { weave: 'none', grain: 0, lamp: true },
   // space
