@@ -42,3 +42,6 @@ itself draws it). They are simplified, some are disputed, and the game takes no 
 
 The colours are only there to look at. Deserts, mountain ranges and glaciers come from Natural Earth; steppe, taiga, tundra
 and rainforest are rough shapes drawn by hand in `climate.py`. Nothing is measured with them.
+
+Where islands lie so far apart that hardly any land would be seen, `npm run data` adds the sea around them (`water.mjs`).
+It ends where the outermost islands end, so the measured stretch stays the same.

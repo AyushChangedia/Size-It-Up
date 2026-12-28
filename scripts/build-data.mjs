@@ -1,12 +1,13 @@
 // Merges the hand-written data files, checks every entry and writes what the game loads.
 //   data/objects/*.json  → src/generated/objects.json  (with sizes in metres and masses in kilograms)
-//   data/geo/*.json      → src/generated/geo.json      (outlines of places with their climate zones)
+//   data/geo/*.json      → src/generated/geo.json      (outlines of places with their climate zones, or the sea around scattered islands)
 //   data/looks.json      → src/generated/looks.json    (colours and materials)
 //   sources, concepts, surprises → src/generated/extra.json
 // Run with `npm run data`; dev, build and test run it on their own.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { seaAround } from './geo/water.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -36,6 +37,11 @@ const geo = read('data/geo/outlines.json');
 for (const [id, zones] of Object.entries(read('data/geo/climate.json'))) {
   if (!geo[id]) bad(`climate.json "${id}"`, 'there is no such outline');
   else geo[id] = [...geo[id].slice(0, 3), geo[id][3] ?? null, geo[id][4] ?? null, zones];
+}
+// Scattered islands get the sea around them. Climate zones reach across the coast, so these places go without.
+for (const [id, o] of Object.entries(geo)) {
+  const sea = seaAround(o);
+  if (sea) geo[id] = [...o.slice(0, 3), o[3] ?? null, o[4] ?? null, null, sea];
 }
 const looks = read('data/looks.json');
 const sources = read('data/sources.json');

@@ -68,6 +68,7 @@ export const TONES: Record<string, string> = {
   // space
   'red-spot': 'gas #bf5538', zone: 'gas #efe2c8', 'belt-dark': 'gas #a56a48', 'belt-mid': 'gas #c79a72', 'belt-deep': 'gas #7d4a34', 'belt-grey': 'gas #a89a8a', festoon: 'gas #7f8fa0', ring: 'plain #d8c7a2', ring2: 'plain #bfac88', ring3: 'plain #6e6250', ring4: 'plain #e9dcba', wall2: 'rock #8f8a84', peak: 'rock #b5afa6', crack: '#7a4a36', ray: '#dcdad4', 'nucleus-ice': 'rock #cfd6da',
   'star-white': 'lamp #f4f1ea', 'star-blue': 'lamp #a9c6ff', 'star-gold': 'lamp #ffd98a', 'star-pink': 'lamp #ffb3b8', lane: 'mist #3a2418', shell: 'mist #e0704a', inner: 'mist #7fd0c8', disc: 'mist #d9d3ff', node: 'lamp #ffd98a',
+  'open-sea': 'sea #17506e', shallows: '#2f8389',
   from: 'moon #4f86c4', to: 'moon #b5b1a8', 'sea-ball': 'moon #2f6ea8', hall: 'paint #d8743a', floor: '#8a7a62',
   // birds, by the names of the parts in bird books (see builders/birds.ts)
   remiges: '#3a3129', rectrices: '#3f352c', tectrices: '#5f4a36', median: '#6b543e', tips: '#231f1c', wingbar: '#d9d2c2', barring: '#2b241d', edging: '#a58f70', scapular: '#6b543e',

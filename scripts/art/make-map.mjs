@@ -15,7 +15,6 @@ sloth G:sloth
 snail G:snail
 tapir G:tapir
 tortoise G:tortoise
-turtle G:turtle {"rot":90}
 cicada G:cigale
 chair G:wooden-chair
 scissors P:open-scissors

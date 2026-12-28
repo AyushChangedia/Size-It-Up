@@ -48,6 +48,7 @@ const plates = (n, shell) => {
       ...sides(...range(11).map((i) => { const x = 7 + i * 8.4; return k(`${x},${edge(x) * 0.87} ${x - 0.4},${edge(x) * 0.985}`, 0.7); })))];
 };
 const HARD = '0,0 3,-6 12,-20 26,-32 44,-38.6 62,-39.4 78,-35 90,-26 97.4,-13 100,0';
+const KEMP = '0,0 1.4,-8 8,-23 21,-36.4 38,-44.6 55,-46.6 71,-43.4 85,-34 95.6,-19 100,0';
 const LOG = '0,0 2,-6 9,-17 24,-30 44,-37.6 64,-38.6 80,-34.6 91,-26 98,-13 100,0';
 
 export const waterside = {
@@ -65,6 +66,9 @@ export const waterside = {
   // Loggerhead: five pairs of side plates and a massive head.
   loggerhead: turtle({ shell: LOG, scutes: plates(5, LOG), flipper: '92,-20 95,-32 88,-46 74,-62 58,-77 48,-84 42,-82 47,-70 57,-55 66,-43 74,-33',
     head: '92,-10 100,-11.6 109,-14 119,-14 128,-10.6 134.6,-5 136.6,0', eyes: [125, -11] }),
+  // Kemp's ridley: a shell almost as wide as it is long, five pairs of side plates.
+  'kemps-ridley': turtle({ shell: KEMP, scutes: plates(5, KEMP), flipper: '90,-26 95,-38 90,-54 76,-71 60,-85 50,-92 43,-90 47,-78 57,-63 65,-50 72,-40', hind: '12,-24 2,-35 -9,-41 -16,-39 -17,-32 -10,-24 -1,-14',
+    head: '92,-11 100,-12.6 109,-14 118,-13 126,-9 131.4,-4 133,0', eyes: [121.6, -10.6] }),
   // Leatherback: a tapering leathery back with seven ridges, paddles as long as the shell, no plates and no claws.
   leatherback: turtle({ plates: false, shell: '0,0 8,-4.6 22,-15 40,-25.6 58,-31.4 74,-32.4 86,-28.6 95,-19 99.4,-8 100,0', flipper: '90,-20 95,-34 88,-52 70,-74 48,-96 30,-108 22,-107 28,-94 46,-72 60,-52 72,-32', hind: '14,-10 6,-22 -4,-31 -13,-31 -14,-22 -6,-12 4,-5', tailTo: -8,
     head: '93,-9.6 101,-10.6 110,-12 119,-10.6 126,-6.6 129.6,-2.6 130,0', eyes: [120, -8.4],

@@ -51,17 +51,24 @@ passed in a smooth curve:
 | Tool | What it draws |
 | --- | --- |
 | `f(points)` | a filled shape |
-| `F(points, width)` | the same with a groove around it, for a limb in front of a body |
+| `near(shape, width)` | puts a groove around a shape, for a limb in front of a body (`F(points, width)` is short for a filled one) |
+| `far(shape, …)` | a limb on the far side, a little darker |
 | `l(points, width)` | a line |
 | `k(points, width)` | a groove cut into what is there |
+| `shade(k(…))` | a dark painted line. Grooves show through whatever is painted over them later, painted lines do not |
 | `c(points)` | a hole. With a name (see below) it is a patch that stays inside the drawing |
 | `tube([[x, y, radius], …])` | a limb, a pipe, a branch |
-| `tail(…)` | the same with a round end |
+| `tail(…)`, `limb(…)` | the same with one round end, with two |
 | `box`, `ell`, `dot`, `line`, `cut` | simple shapes |
+| `stripes`, `rings` | bands on a coat and around a leg, only where the animal is |
+| `locks(points, out)`, `curls(points, r)` | an outline that runs out into hair, or into small bulges of fleece |
+| `chance(i)` | stands in for chance: always the same number from 0 to 1 for the same `i` |
 | `mirror(half)`, `body(half)` | the left half from the right one |
 | `T`, `R`, `arch`, `dome`, `hl`, `vl` | parts of buildings, in metres from the ground up |
 | `p`, `pc`, `pk`, `pl` | fill, hole, groove and line from ordinary SVG path data |
 | `as('glass', …)` | gives pieces a name |
+| `patch('white', …)` | the same for markings: painted only where the drawing already is |
+| `see(shape, 0.5)` | makes a piece see-through |
 
 Then collect the drawings. Some come from icon sets, so these are needed once:
 
@@ -82,7 +89,8 @@ A new file in `scripts/art/` has to be added to the list in `extract-glyphs.mjs`
 A drawing made of several materials gives them names: `as('tyre', …)`, `as('window', …)`. What each name is made of stands
 in `TONES` in `src/art/look.ts`; a look can change it for one drawing or one object with `tyre: rubber #303338`. A name may
 also be a surface itself, `as('sand #c8642c', …)`. Three names work everywhere: `far` (a limb on the far side) and `shade`
-are darker than the object itself, `tint` is lighter.
+are darker than the object itself, `tint` is lighter. A name whose look has only a colour (`mark: #c47c4e`) becomes a smooth
+painted patch on the material underneath; with a material of its own (`mark: fur #c47c4e`) it gets an edge like an inlay.
 
 For icons, whose pieces have no names, `scripts/art/names.mjs` gives them by number: `rhino: 'far 0 1'`.
 
@@ -98,7 +106,20 @@ only once; the game refuses to start otherwise. The function gets the values fro
 `w` and `h` are the box, `m` is the usual measured stretch and `ms` are the named ones, as fractions of the box. The shapes
 are described in `src/art/types.ts`. For vehicles and machines, `measured(length, height)` in `src/art/pen.ts` is a pen that
 works in real metres, with y running up from the ground. Anything random has to come from `seeded(id)`, so that an object
-looks the same every time.
+looks the same every time. Two things only recipes use: the tone `self` paints a patch or a line in the drawing's own
+material, and `true` at the end of a `g` shape turns the soft glow behind everything into a soft stain on top.
+
+Recipes with a `style` draw many objects of one kind, each with its own proportions and markings:
+
+| Recipe | File | Draws |
+| --- | --- | --- |
+| `soaring`, `hovering` | `flying.ts` | birds from below with wings spread, hummingbirds |
+| `perched` | `perched.ts` | songbirds, parrots, crows, gulls and others from the side |
+| `standing` | `standing.ts` | ostriches, cranes, storks, geese, penguins |
+| `mountain`, `course`, `planet`, `nebula` | `structures.ts`, `courses.ts`, `space.ts`, `heavens.ts` | mountains by name, rivers and walls along their route, worlds, clouds of gas |
+| `flat` | `flat.ts` | cards, notes, flags, a brick, a newspaper |
+
+The feathers of all birds come from `plumage.ts`; what their parts are called stands in `TONES` under birds.
 
 ## Looks
 

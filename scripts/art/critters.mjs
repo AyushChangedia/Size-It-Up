@@ -1,6 +1,7 @@
 // Invertebrates, prehistoric animals and human bodies in straight poses, so the measured stretch runs
 // along one side of the drawing. Named spans leave out what a measurement leaves out, such as claws.
-import { as, F, body, c, dot, ell, f, k, l, p, range, tube } from './pen.mjs';
+import { as, F, body, c, dot, ell, f, k, l, near, p, patch, range, see, tail, tube } from './pen.mjs';
+import { shade } from './upright.mjs';
 
 const x = (a, b) => ['x', a, b];
 const y = (a, b) => ['y', a, b];
@@ -21,18 +22,43 @@ const ceratops = (extra, frill) => [
   dot(206, 53, 2.4), k('208,66 218,63 229,64', 1.6), k('190,42 186,56 190,72', 2.2),
 ];
 
+/** Arm of an octopus: `at(t)` gives [x, y, radius] from its root (0) to its tip (1); suckers show along one edge. */
+const arm = (at, side, from = 0.1) => {
+  const pts = range(15).map((i) => at(i / 14));
+  const suckers = range(24).flatMap((i) => {
+    const t = from + (0.94 - from) * (1 - (1 - i / 24) ** 1.35);
+    const [[x, y, r], [u, v]] = [at(t), at(t + 0.01)];
+    const d = Math.hypot(u - x, v - y) || 1;
+    return dot(x - (side * r * 0.62 * (v - y)) / d, y + (side * r * 0.62 * (u - x)) / d, r * 0.33, false);
+  });
+  return [...near(tail(pts), 0.35), ...patch('sucker', ...suckers)];
+};
+
 export const critters = {
   // ───────── squid, octopus, jellyfish, shells ─────────
   'giant-squid-long': { ms: { total: x(0, 1), mantle: x(0, 0.232) }, shapes: [
     f('0,0 10,-15 32,-21 54,-12 44,0 54,12 32,21 10,15'), f('2,0 16,-6 40,-10.5 80,-12.5 106,-12.5 116,-8 116,8 106,12.5 80,12.5 40,10.5 16,6'), f('112,-8 126,-10 140,-7 140,7 126,10 112,8'),
     ...[[-6, -26, 262], [-4, -14, 285], [-2.4, -7, 246], [0, -2, 274], [1.6, 5, 252], [3, 10, 288], [4.6, 17, 262], [6, 26, 240]].map(([a, b, e], i) => tube([[136, a, 3.2], [168, a + (b - a) * 0.55, 3], [(168 + e) / 2, b, 2.3], [e - 16, b * (i % 2 ? 0.7 : 1.1), 1.5], [e, b * (i % 2 ? 1.05 : 0.8), 0.5]])),
     ...[[-1.6, -6, -15, -11], [1.6, 7, 9, 14]].map(([a, b, d, e]) => tube([[136, a, 2.2], [230, b, 2], [340, d, 2], [430, e, 2.1], [456, e, 4.6], [482, e * 0.9, 4.6], [500, e * 0.8, 0.7]])), dot(127, -4, 3.6), k('113,-11 116,0 113,11', 1.6), k('14,0 60,0', 1.4)] },
-  'octopus-spread': { m: x(0, 1), sym: true, shapes: [
-    ...range(8).map((i) => { const a = (i * Math.PI) / 4; const s = Math.cos(a) >= -0.01 ? 1 : -1; return tube([[0.1, 11], [0.24, 9], [0.42, 6.6], [0.6, 4.6], [0.78, 2.8], [0.92, 1.6], [1, 0.6]].map(([t, r]) => { const o = (i % 4 ? 9 : 5) * Math.sin(t * Math.PI * 1.9) * s; const R = (i % 4 ? 88 : 100) * t; return [R * Math.cos(a) - o * Math.sin(a), R * Math.sin(a) + o * Math.cos(a), r]; })); }),
-    f('0,-52 15,-47 22,-32 17,-16 24,-6 22,10 10,20 0,22 -10,20 -22,10 -24,-6 -17,-16 -22,-32 -15,-47'), k('-19,-12 -9,-17 0,-18 9,-17 19,-12', 1.8), dot(-13, -5, 3), dot(13, -5, 3)] },
-  'octopus-stretched': { m: x(0, 1), shapes: [
-    ...[[-10, -30, 178], [-7, -20, 192], [-4, -11, 184], [-1, -4, 200], [2, 5, 188], [5, 13, 196], [8, 22, 180], [10, 32, 170]].map(([a, b, e], i) => tube([[64, a, 5.4], [88, a + (b - a) * 0.6, 5], [116, b * (i % 2 ? 1.1 : 0.85), 3.9], [146, b * (i % 2 ? 0.8 : 1.15), 2.6], [e - 12, b * (i % 2 ? 1.1 : 0.9), 1.4], [e, b * (i % 2 ? 1.25 : 0.7), 0.4]])),
-    f('0,0 4,-15 18,-24 36,-23 52,-14 62,-15 72,-9 74,0 72,9 62,15 52,14 36,23 18,24 4,15'), k('50,-14 54,0 50,14', 1.8), dot(62, -8, 2.8), dot(62, 8, 2.8), ...[[16, -10], [26, 6], [34, -8], [14, 9]].map(([a, b]) => dot(a, b, 1.8))] },
+  // Octopus from above in percent of its arm span: the mantle behind the eyes, arms in all directions.
+  'octopus-spread': { at: { span: ['x', -50, 50] }, shapes: [
+    ...[[8, 0.5, 0.2, 1], [40, 0.42, -0.26, -1], [74, 0.4, 0.3, 1], [106, 0.44, 0.24, -1], [142, 0.46, -0.28, 1], [172, 0.5, 0.22, -1], [214, 0.38, 0.3, 1], [326, 0.38, -0.3, -1]].map(([deg, reach, bend, side], i) => {
+      const at = (q, t) => { const a = (deg * Math.PI) / 180 + bend * t * t + 0.17 * Math.sin(t * 6.6 + i * 1.9) * t; const r = 4 + (q * 100 - 4) * t; return [Math.cos(a) * r, Math.sin(a) * r, 2.5 * (1 - t) ** 0.9 + 0.22]; };
+      const ends = range(40).map((j) => { const [x, , r] = at(reach, j / 39); return Math.abs(x) + r; }); // the two level arms end exactly at the span
+      return arm((t) => at(reach === 0.5 ? (reach * 50) / Math.max(...ends) : reach, t), side);
+    }).flat(),
+    f('0,9.6 5,8.4 8.6,5 9.4,0 8,-4.6 4,-7 -4,-7 -8,-4.6 -9.4,0 -8.6,5 -5,8.4'), f('0,-25.6 5,-24.4 8.6,-20.4 9.4,-15 7.6,-9.6 5.8,-6.4 6.4,-2 4.6,1.8 0,3.2 -4.6,1.8 -6.4,-2 -5.8,-6.4 -7.6,-9.6 -9.4,-15 -8.6,-20.4 -5,-24.4'), shade(see(k('-6.6,-7.6 -3,-9.2 0,-9.6 3,-9.2 6.6,-7.6', 0.5), 0.6)),
+    ...[-1, 1].flatMap((s) => [...near(ell(s * 4.9, -3.6, 1.9, 2.1), 0.4), as('iris', ell(s * 5.4, -3.8, 1.1, 1.3)), as('dark', ell(s * 5.5, -3.8, 0.42, 1))]),
+    ...range(30).map((i) => { const [a, r] = [i * 2.39996, Math.sqrt((i + 0.5) / 30)]; return as('wart', dot(Math.cos(a) * r * 7.4, -16 + Math.sin(a) * r * 7.6, 0.34 + (i % 3) * 0.12, false)); }),
+  ] },
+  // The same, stretched out from the tip of the mantle (0) to the end of the longest arm (100).
+  'octopus-stretched': { at: { length: ['x', 0, 100] }, shapes: [
+    ...[[-0.9, 92, 1], [0.92, 95, -1], [-0.62, 97, -1], [0.66, 90, 1], [-0.36, 90, 1], [0.38, 100, -1], [-0.1, 99.6, 1], [0.12, 93, -1]].map(([u, end, side], i) => arm((t) => [34 + (end - 0.24 - 34) * t, u * 5 + u * 20 * t ** 0.85 * (1 - 0.32 * t) + 2.5 * Math.sin(t * (6 + (i % 3)) + i * 2.1) * t ** 0.8, 2.5 * (1 - t) ** 0.95 + 0.24], side)).flat(),
+    f('30,-5.6 36,-7.4 42,-9.4 46,-10.4 45.6,-7.6 50,-7! 47.6,-4.2 52,-2.6! 49.4,0 52,2.6! 47.6,4.2 50,7! 45.6,7.6 46,10.4 42,9.4 36,7.4 30,5.6'),
+    ...near(f('0,0 1.4,-5.6 6,-10 13,-11.4 20,-9.6 25,-6 29,-6.6 33.6,-6.6 37,-4.4 38,0 37,4.4 33.6,6.6 29,6.6 25,6 20,9.6 13,11.4 6,10 1.4,5.6'), 0.6),
+    ...[-1, 1].flatMap((s) => [...near(ell(31, s * 5.4, 2.5, 2.2), 0.4), as('iris', ell(31.4, s * 6, 1.6, 1.2)), as('dark', ell(31.4, s * 6.1, 1.2, 0.46))]),
+    ...range(34).map((i) => { const [a, r] = [i * 2.39996, Math.sqrt((i + 0.5) / 34)]; return as('wart', dot(12.4 + Math.cos(a) * r * 10, Math.sin(a) * r * 9, 0.34 + (i % 3) * 0.13, false)); }), shade(k('24.6,-5.6 26.4,0 24.6,5.6', 0.6)),
+  ] },
   'jellyfish-trailing': { m: y(0, 1), sym: true, ms: { bell: x(0.03, 0.97) }, shapes: trailing([
     f('0,24 5,8 20,0 43,0 58,8 63,24 58,30 50,26 41,31 31.5,27 22,31 13,26 5,30'), ...[[20, 190], [32, 240], [44, 170]].map(([a, e], i) => tube([[a, 24, 5], [a + 3, e * 0.4, 5.4], [a - 3, e * 0.7, 3.6], [a + 2, e, 0.8]]))], 13, 63, 5) },
   'man-o-war': { m: y(0, 1), shapes: trailing([

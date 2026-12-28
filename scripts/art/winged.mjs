@@ -1,6 +1,7 @@
 // Birds, insects, bats and other animals in their natural proportions. Birds in centimetres, facing right, on the ground;
 // insects in percent of the measured length. `at` holds the measured stretch in the units of the drawing.
-import { as, body, dot, ell, f, far, k, l, mirror, near, range, tail, tube } from './pen.mjs';
+import { as, body, chance, dot, ell, f, far, k, l, locks, mirror, near, range, see, tail, tube } from './pen.mjs';
+import { shade } from './upright.mjs';
 
 /** The same piece on both sides of the axis x = 0: `make` gets the points of the right side and mirrors them for the left. */
 const flip = (pts) => pts.replace(/(^|\s)(-?)([\d.]+),/g, (_, gap, sign, v) => `${gap}${sign || +v === 0 ? '' : '-'}${v},`);
@@ -39,12 +40,16 @@ export const winged = {
     as('beak', f('50.4,4.8 53,5.6 55.6,8 58,9.2 57.7,10.6 54.4,10.8 51,10 49.6,8')), as('dark', f('57.2,8.8 58,9.2 57.8,10.3 57,10.2'), dot(47.8, 5, 0.85, false), k('57,9.8 53.6,9.4 50.6,8.6', 0.24), dot(53.4, 6.9, 0.3, false)), as('white', dot(48.1, 4.7, 0.24, false)),
     as('leg', ...near(f('26.6,31 29.4,31 29.2,36.6 33.6,38.6 34,39.4! 25.8,39.4! 26.6,36'), 0.4)), as('shade', k('31.6,38 30,39.2', 0.2), k('27.6,33 28,36', 0.2)),
   ] },
-  // North Island brown kiwi, stooping a little with its long bill down.
+  // North Island brown kiwi: hair-like plumage, whiskers around the long bill, no wing to be seen.
   kiwi: { at: { height: ['y', 0, 40] }, shapes: [
-    as('leg', f('27,28 32,28 31,33.6 31.4,37 36.4,38.8 37.4,40! 25.6,40! 26.4,36.6 27,33')),
-    f('3.4,21 5.6,12.6 11.6,5.4 19,1.2 27,0 34,1.8 39.4,5.6 43.4,9.2 47.6,10.4 51.4,12.6 53.4,15.8 52.6,19 49,21 44.6,21.6 42.4,26 37,30.6 28.6,33 19,32.8 9.6,29.4 4.6,25.4'),
-    as('beak', ...near(tail([[51.6, 16.6, 1.5], [55, 19.6, 1], [59.6, 25, 0.75], [63, 31, 0.6]]), 0.4)), as('dark', dot(48.8, 14.2, 0.8, false)), as('feeler', l('51.6,14 55,14.6 58,16.4', 0.16), l('51.4,15 54.4,17 56.4,20', 0.16), l('51,18.6 53,21 53.6,23.4', 0.16)),
-    as('leg', ...near(f('18.6,28.6 25.4,28.6 24.4,32.6 24.4,36.6 29.8,38.7 31,40! 17.4,40! 18.8,36.8 19,33'), 0.5)), as('shade', k('27.6,38.2 25.6,39.7', 0.24), k('24,38 22.6,39.7', 0.24), k('19.4,34 24,34', 0.2), k('19.4,35.6 24.2,35.6', 0.2)),
+    as('leg', ...near(limb([29.4, 29, 2.6], [31.4, 33, 1.5], [30.4, 37.6, 1.3]), 0.4), ...[[38.4, 39.2], [36.4, 39.4], [33.4, 39.4]].map(([x, y]) => tail([[30.4, 37.8, 1], [(30.4 + x) / 2, y - 0.9, 0.8], [x, y, 0.55]]))),
+    f(locks('4,20 5,13 9.6,6.4 16.6,1.6 25,0.6 32.6,2.4 38,6.4 40.6,11 40.6,18 38.6,24 33,28.6 25.6,31 16.6,30.6 9,27.6', 0.55)), f('33,5.4 38.6,8.4 43.6,8.6 48,9 52,11 53.8,14.2 53.4,17.4 50.6,19.6 46,20.4 42.6,22 39,26 33,28 28,18'),
+    ...range(150).map((i) => { const [a, r] = [i * 2.39996, Math.sqrt((i + 0.5) / 150)]; const [x, y] = [22 + Math.cos(a) * r * 16.6, 15.6 + Math.sin(a) * r * 13.4]; const n = 2.4 + chance(i) * 1.8; const d = 0.5 + ((22 - x) / 17) * 0.5 + chance(i + 60) * 0.35; return as(i % 3 ? 'streak' : 'dark2', k(`${x.toFixed(1)},${y.toFixed(1)}! ${(x - n * 0.55).toFixed(1)},${(y + n * d * 0.42).toFixed(1)} ${(x - n).toFixed(1)},${(y + n * d).toFixed(1)}!`, 0.2)); }),
+    ...range(26).map((i) => { const [x, y] = [34 + chance(i + 5) * 15, 10 + chance(i + 35) * 8]; return as('streak', k(`${x.toFixed(1)},${y.toFixed(1)}! ${(x - 2).toFixed(1)},${(y + 0.9).toFixed(1)}!`, 0.16)); }),
+    as('beak', ...near(tail([[52.6, 15.2, 1.7], [56, 17.6, 1.15], [61, 23, 0.85], [65, 29.4, 0.6]]), 0.35)), shade(k('53.6,16.8 57,19.4 61,24.2 64,29', 0.16), dot(64.6, 28.4, 0.18, false)), as('dark', dot(49.6, 13.6, 0.85, false)), as('gleam', dot(49.35, 13.3, 0.24, false)),
+    as('feeler', ...[[56, 12.4], [57.6, 14], [58.4, 16], [56.6, 21], [54.6, 22.6]].map(([x, y]) => l(`52.4,15.6! ${(52.4 + x) / 2},${(15.6 + y) / 2 - 0.4} ${x},${y}!`, 0.13))),
+    f('14,25 19,22.6 25,24 27.4,28 25.4,31.6 20,33 15,30.4'), ...range(24).map((i) => { const [x, y] = [16 + chance(i + 110) * 9.6, 24.6 + chance(i + 140) * 5]; return as(i % 3 ? 'streak' : 'dark2', k(`${x.toFixed(1)},${y.toFixed(1)}! ${(x - 1.2).toFixed(1)},${(y + 1).toFixed(1)} ${(x - 2).toFixed(1)},${(y + 2.4).toFixed(1)}!`, 0.2)); }), as('leg', ...near(limb([20.4, 31, 2.8], [22.4, 34, 1.7], [21.2, 37.6, 1.5]), 0.45), ...[[30.4, 39.1], [28, 39.3], [24.6, 39.3]].map(([x, y]) => near(tail([[21.2, 37.8, 1.15], [(21.2 + x) / 2, y - 1, 0.95], [x, y, 0.62]]), 0.3)), tail([[20.6, 37.6, 1], [18.4, 38.6, 0.7], [17, 39.3, 0.5]])),
+    as('claw', ...[[30.4, 39.1], [28, 39.3], [24.6, 39.3], [38.4, 39.2], [36.4, 39.4]].map(([x, y]) => tube([[x, y - 0.1, 0.5], [x + 1.1, y + 0.1, 0.34], [x + 2, y + 0.5, 0.1]]))), shade(...range(5).map((i) => see(k(`${21 + i * 0.1},${33.4 + i * 0.9} ${23.6 - i * 0.1},${33.4 + i * 0.9}`, 0.16), 0.6))),
   ] },
   // Greater flamingo, neck held high.
   flamingo: { at: { height: ['y', 0, 130] }, shapes: [

@@ -11,7 +11,6 @@
 "snail": ["game-icons","snail"],
 "tapir": ["game-icons","tapir"],
 "tortoise": ["game-icons","tortoise"],
-"turtle": ["game-icons","turtle",{"rot":90}],
 "cicada": ["game-icons","cigale"],
 "chair": ["game-icons","wooden-chair"],
 "scissors": ["pinhead","open-scissors"],
