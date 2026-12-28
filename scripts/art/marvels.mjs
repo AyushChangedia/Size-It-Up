@@ -136,6 +136,67 @@ export const marvels = {
     shapes: [p('M0.6 2V142a7.4 7.4 0 0 0 14.8 0V2z'), p('M0 0.8a0.8 0.8 0 0 1 0.8 -0.8h14.4a0.8 0.8 0 0 1 0.8 0.8v1a0.8 0.8 0 0 1 -0.8 0.8H0.8a0.8 0.8 0 0 1 -0.8 -0.8z'), as('liquid', { ...p('M1.7 86H14.3V142a6.3 6.3 0 0 1 -12.6 0z'), kind: 'c' }), as('white', k('3.6,12! 3.6,80!', 0.7))],
   },
   // 3.3 m high, 1.89 m across the heat shield
+  // Side view in centimetres, 3 m long without its arm and 2.2 m high
+  'mars-rover': {
+    m: ['x', 0, 300 / 336],
+    shapes: [
+      as('metal #6f757c', l('150,132! 226,138! 262,190!', 9), l('150,132! 92,150!', 9), l('40,190! 92,150! 146,190!', 9)),
+      as('dark', p('M0 74L50 88L38 134L-2 116z')), ...range(5).map((i) => as('metal #6f757c', k(`${3 + i * 10},${74 + i * 3}! ${-1 + i * 9.4},${114 + i * 4.4}!`, 2.4))),
+      box(52, 80, 206, 50, 5), as('shade', k('52,96! 258,96!', 2.4), k('120,96! 120,130!', 2.4), k('196,96! 196,130!', 2.4)), as('metal #8d949b', box(70, 101, 40, 22, 3)), as('gold #b99350', box(130, 101, 56, 22, 3)),
+      as('metal #b8bdc2', box(70, 72, 76, 9, 2)), as('dark', p('M84 72L92 50H122L130 72z')), as('metal #b8bdc2', l('168,82! 168,54!', 5)),
+      as('metal #d6d9da', box(226, 26, 13, 58, 2)), as('paint #f0efea', box(206, 0, 58, 27, 5)), as('glass #22262b', dot(248, 13, 9.5, false), dot(222, 10, 4.5, false), dot(222, 20, 3, false)),
+      as('metal #cfd3d6', l('256,112! 302,86! 318,128!', 9), dot(302, 86, 8, false)), as('metal #6f757c', box(300, 122, 36, 30, 5)), as('dark', dot(318, 137, 7, false)),
+      ...[40, 146, 262].flatMap((x) => [as('metal #55595e', dot(x, 193.5, 26.5, false)), as('metal #a3a8ad', dot(x, 193.5, 17, false)), as('metal #55595e', ...range(6).map((i) => line(x, 193.5, x + 17 * Math.cos(i * 1.047), 193.5 + 17 * Math.sin(i * 1.047), 3)), dot(x, 193.5, 6, false)), ...range(16).map((i) => { const t = i * 0.3927; return as('shade', cut(x + 22 * Math.cos(t), 193.5 + 22 * Math.sin(t), x + 26.5 * Math.cos(t), 193.5 + 26.5 * Math.sin(t), 2)); })]),
+    ],
+  },
+  // Opportunity: 1.6 m long under its deck of solar cells, 1.5 m high with its mast
+  'mer-rover': {
+    m: ['x', 0, 1],
+    shapes: [
+      as('metal #7b8188', l('78,112! 118,116! 146,136!', 4), l('78,112! 46,120!', 4), l('14,136! 46,120! 74,136!', 4)),
+      as('gold #b98f4c', box(42, 95, 76, 21, 3)), as('shade', k('42,104! 118,104!', 1.4)),
+      as('metal #c9cdd0', box(108, 12, 5, 78, 1)), as('paint #eceae4', box(94, 0, 34, 11, 3)), as('glass #22262b', dot(100, 5.5, 3.4, false), dot(122, 5.5, 3.4, false)),
+      as('metal #c9cdd0', l('62,88! 62,66!', 2.6)), as('paint #e4e2da', ell(62, 58, 13, 13, false)), as('shade', k('52,58! 72,58!', 1.4)),
+      as('solar', p('M0 86L6 80H154L160 86V93H0z')), as('metal #c9a25a', ...range(9).map((i) => cut(16 + i * 16, 80, 16 + i * 16, 93, 1.3)), k('0,87! 160,87!', 1)),
+      as('metal #c9cdd0', l('118,110! 140,102! 148,118!', 4)), as('dark', box(142, 116, 12, 9, 2)),
+      ...[13, 74, 147].flatMap((x) => [as('metal #5a5f65', dot(x, 137, 13, false)), as('metal #b0a184', dot(x, 137, 8, false)), as('dark', dot(x, 137, 3, false)), ...range(12).map((i) => { const t = i * 0.5236; return as('shade', cut(x + 10.6 * Math.cos(t), 137 + 10.6 * Math.sin(t), x + 13 * Math.cos(t), 137 + 13 * Math.sin(t), 1.2)); })]),
+    ],
+  },
+  // Sojourner: 65 cm long, a tray of solar cells on six spiked wheels
+  sojourner: {
+    m: ['x', 0, 1],
+    shapes: [
+      as('metal #8d949b', l('30,17! 46,15! 58.5,23!', 1.8), l('30,17! 18,17! 6.5,23!', 1.8), l('30,17! 30,23!', 1.8)),
+      as('gold #b98f4c', box(14, 9.6, 36, 11.5, 1.2)), as('metal #d3d6d8', box(47, 12, 6, 6, 1)), as('glass #22262b', dot(50, 15, 1.7, false)), as('dark', box(12.4, 11, 4, 7, 0.8)),
+      as('metal #c9cdd0', l('9,8! 9,0.4!', 0.8)), as('solar', box(3, 6.8, 59, 3, 0.6)), as('metal #c9cdd0', ...range(12).map((i) => cut(7.5 + i * 4.6, 6.8, 7.5 + i * 4.6, 9.8, 0.35))),
+      ...[6.5, 30, 58.5].flatMap((x) => [as('metal #a8adb2', dot(x, 23.5, 6.1, false)), ...range(16).map((i) => { const t = i * 0.3927; return as('metal #a8adb2', line(x + 5.6 * Math.cos(t), 23.5 + 5.6 * Math.sin(t), x + 6.3 * Math.cos(t), 23.5 + 6.3 * Math.sin(t), 0.9)); }), as('metal #4c5056', dot(x, 23.5, 3.9, false)), as('metal #c9cdd0', dot(x, 23.5, 1.6, false))]),
+    ],
+  },
+  // As it was launched, 6.8 m high under its 4 m dish; the long mast for the magnetometer is still folded away.
+  cassini: {
+    m: ['y', 0, 1],
+    shapes: [
+      as('metal #b9bec3', l('-120,64! 0,14!', 6), l('120,64! 0,14!', 6)), as('paint #e6e7e4', p('M-26 0h52l-8 22h-36z')),
+      as('dark', ...[-1, 1].map((d) => p(`M${d * 78} 470L${d * 178} 520L${d * 160} 566L${d * 66} 520z`))), as('metal #8d949b', ...[-1, 1].flatMap((d) => range(6).map((i) => k(`${d * (92 + i * 14)},${476 + i * 7}! ${d * (78 + i * 14)},${526 + i * 7}!`, 3)))),
+      as('foil', p('M-92 128H92L98 200H-98z'), p('M-74 200H74V470H-74z'), p('M-86 470H86V596H-86z')), as('shade', ...[162, 246, 300, 352, 408, 520, 560].map((y, i) => k(`${-96 + i * 3},${y}! ${-30 + i * 6},${y + 6} ${40 - i * 4},${y - 5} ${96 - i * 3},${y + 3}!`, 3)), ...[-46, 6, 52].map((x) => k(`${x},204! ${x + 6},330 ${x - 4},466!`, 2.4))),
+      as('metal #cfd3d6', box(70, 214, 62, 70, 6), box(74, 318, 46, 84, 6)), as('dark', dot(101, 248, 17, false), dot(97, 342, 11, false), dot(97, 378, 11, false)),
+      as('gold #a8763a', p('M-74 236C-110 236 -170 296 -182 366C-170 436 -110 494 -74 494z')), as('shade', k('-86,240! -112,300 -118,366 -112,432 -86,490!', 4)),
+      as('metal #6a7078', p('M-52 596h40l12 84h-64z'), p('M12 596h40l12 84h-64z')), as('metal #b9bec3', box(-86, 588, 172, 12, 2)),
+      as('paint #f1f1ec', p('M-200 58C-150 118 -90 134 0 134S150 118 200 58z')), as('shade', k('-176,82! 176,82!', 3)), as('paint #cfd1cc', ell(0, 58, 200, 11, false)),
+    ],
+  },
+  // 8.1 m high with its trunk
+  'crew-dragon': {
+    m: ['y', 0, 1],
+    shapes: [
+      as('solar', box(-183, 452, 366, 358, 2)), as('metal #8d949b', ...range(5).map((i) => k(`${-122 + i * 61},452! ${-122 + i * 61},810!`, 3)), ...range(5).map((i) => k(`-183,${512 + i * 60}! 183,${512 + i * 60}!`, 3))),
+      as('paint #eceeee', box(-183, 452, 90, 358, 2)), ...[-1, 1].map((d) => p(`M${d * 182} 640L${d * 232} 706V802L${d * 182} 786z`)),
+      f(mirror('0,0 58,6 92,34 106,74! 184,372! 200,424 186,446! 0,446!')), as('dark', p('M-198 420L-186 447H186L198 420z')), as('metal #a3a9ae', box(-184, 444, 368, 12, 2)),
+      as('shade', k('-107,76! 107,76!', 4), k(mirror('0,176! 48,176! 54,190! 66,330! 56,346! 0,346!'), 4), k('-160,282! -120,282!', 3), k('160,282! 120,282!', 3)),
+      as('glass #20262e', p('M-104 196q20-10 34 0l-6 62q-20 8-42 0z'), p('M104 196q-20-10-34 0l6 62q20 8 42 0z')), as('glass #20262e', dot(0, 226, 17, false)),
+      as('dark', ...[-1, 1].map((d) => p(`M${d * 128} 268L${d * 158} 392L${d * 118} 400L${d * 106} 284z`))),
+    ],
+  },
   'mercury-capsule': {
     m: ['y', 0, 1],
     shapes: [

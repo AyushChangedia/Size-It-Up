@@ -1,5 +1,6 @@
 import earth from '../earth.json';
 import { band, circle, ellipse, fit, line, ngon, poly, rect, seeded, smooth, translate, type Pt } from '../path';
+import { place, spotOn, weather, wisp } from '../sky';
 import type { Art, Shape } from '../types';
 
 type P = Record<string, any>;
@@ -28,6 +29,61 @@ const craters = (id: string, n: number, big = 0.14): Shape[] => {
   return out;
 };
 
+/** The near side of the Moon with its seas and brightest craters where they really are. */
+const nearSide = (id: string): Shape[] => {
+  const r = seeded(id);
+  const at = place(R);
+  const sea = (alpha: number) => (d: string): Shape => inlay(d, 'maria', alpha);
+  const plain = (pts: Pt[]) => smooth(pts.flatMap(([a, b], i): Pt[] => { const [c, d] = pts[(i + 1) % pts.length]; return [at(a, b), at((a + c) / 2 + (r() - 0.5) * 7, (b + d) / 2 + (r() - 0.5) * 7)]; }), true, 0.15);
+  const seas = [
+    plain([[-46, 42], [-62, 36], [-70, 20], [-67, 6], [-58, -4], [-44, -9], [-32, -4], [-22, 2], [-24, 12], [-36, 18], [-40, 28]]), spotOn(at, r, -16, 34, 19, 18, 0.1), spotOn(at, r, 18, 28, 11.5, 10.5, 0.1),
+    plain([[17, 18], [30, 19], [44, 14], [45, 3], [33, -3], [22, 0], [17, 8]]), spotOn(at, r, 59, 17, 9, 8, 0.08), plain([[44, 1], [56, 2], [60, -8], [54, -20], [46, -16], [42, -6]]), spotOn(at, r, 35, -15, 6.5, 6, 0.1),
+    plain([[-10, -10], [-6, -20], [-12, -31], [-24, -29], [-28, -18], [-20, -11]]), spotOn(at, r, -39, -24, 7, 6.5, 0.08), spotOn(at, r, -24, -9, 7, 5.5), spotOn(at, r, 4, 13, 5, 4), spotOn(at, r, -8, 13, 6, 3.5), plain([[-48, 58], [-20, 60], [8, 60], [34, 57], [34, 53], [8, 55], [-20, 55], [-46, 52]]), spotOn(at, r, 68, 2, 4, 5), spotOn(at, r, -68, -5, 2.6, 3), spotOn(at, r, -9, 51.6, 2, 1.6),
+  ];
+  const rays = (lon: number, lat: number, n: number, reach: number, w: number): Shape[] => { const [x, y] = at(lon, lat); return range(n).map((i): Shape => { const t = (i / n) * 6.283 + (r() - 0.5) * 0.3; const q = reach * (0.45 + 0.55 * r()); return inlay(poly([[x + 8 * Math.cos(t - 0.5), y + 8 * Math.sin(t - 0.5)], [x + q * Math.cos(t - 0.012), y + q * Math.sin(t - 0.012)], [x + q * Math.cos(t + 0.012), y + q * Math.sin(t + 0.012)], [x + 8 * Math.cos(t + 0.5), y + 8 * Math.sin(t + 0.5)]]), 'ray', w); }); };
+  const bright = (lon: number, lat: number, q: number): Shape[] => { const [x, y] = at(lon, lat); return [inlay(circle(x, y, q * 1.8), 'ray', 0.5), inlay(circle(x, y, q), 'ray', 0.95), ...pit(x, y, q * 0.62)]; };
+  return [...seas.map(sea(0.72)), ...range(26).map((): Shape => inlay(spotOn(at, r, r() * 100 - 62, r() * 66 - 28, 2 + r() * 4), 'maria', 0.16)), ...craters(id, 46, 0.03), ...rays(-11, -43, 15, R * 0.86, 0.5), ...rays(-20, 9.6, 11, R * 0.24, 0.5), ...rays(-38, 8, 9, R * 0.16, 0.5), ...bright(-11, -43, 17), ...bright(-20, 9.6, 15), ...bright(-38, 8, 9), ...bright(-47, 24, 10), ...bright(61, -9, 12), ...bright(-14, -58, 20)];
+};
+/** Mars with its great canyon in the middle, three volcanoes in a row to the left of it and Olympus Mons at the edge. */
+const redPlanet = (id: string): Shape[] => {
+  const r = seeded(id);
+  const at = place(R, -78);
+  const dark = (pts: Pt[], alpha = 0.62): Shape[] => {
+    // Fine jags at the border, and a paler fringe around the dark ground
+    const [cx, cy] = [0, 1].map((i) => pts.reduce((q, p) => q + p[i], 0) / pts.length);
+    const jag = (k: number) => smooth(pts.flatMap(([a, b], i): Pt[] => { const [c, d] = pts[(i + 1) % pts.length]; return range(4).map((j): Pt => { const [x, y] = [a + ((c - a) * j) / 4 + (r() - 0.5) * 4, b + ((d - b) * j) / 4 + (r() - 0.5) * 4]; return at(cx + (x - cx) * k, cy + (y - cy) * k); }); }), true, 0.15);
+    return [1.16, 1.05, 0.92, 0.74].map((k) => inlay(jag(k), 'maria', alpha * 0.42));
+  };
+  const volcano = (lon: number, lat: number, q: number): Shape[] => { const [x, y] = at(lon, lat); return [inlay(ellipse(x, y, q * 1.5, q * 1.6), 'crack', 0.16), inlay(ellipse(x, y, q, q * 1.08), 'crack', 0.34), ...pit(x, y, q * 0.36)]; };
+  const canyon: Pt[] = [[-104, -6], [-97, -7], [-92, -8], [-84, -9], [-77, -11], [-70, -12.5], [-62, -13.5], [-54, -13], [-46, -10], [-40, -6], [-35, 1]];
+  return [
+    ...dark([[-52, 58], [-34, 62], [-18, 54], [-20, 38], [-32, 28], [-44, 38], [-54, 48]]), ...dark([[-62, -20], [-46, -18], [-32, -12], [-18, -14], [-16, -30], [-34, -40], [-56, -36], [-66, -28]]), ...dark([[-98, -24], [-84, -21], [-76, -26], [-82, -33], [-96, -32]], 0.5), ...dark([[-150, -30], [-132, -26], [-112, -34], [-96, -40], [-72, -46], [-90, -54], [-130, -48], [-152, -42]], 0.5), ...dark([[-110, 50], [-90, 54], [-70, 50], [-78, 44], [-100, 44]], 0.24),
+    inlay(spotOn(at, r, -43, -50, 9, 7), 'heart', 0.34), ...range(18).map((): Shape => inlay(spotOn(at, r, -78 + (r() - 0.5) * 130, (r() - 0.5) * 110, 3 + r() * 8, 2 + r() * 4), r() < 0.5 ? 'maria' : 'heart', 0.13)),
+    ...craters(id, 26, 0.03), ...volcano(-134, 18.6, 30), ...volcano(-104, 11, 22), ...volcano(-112.5, 1, 20), ...volcano(-120, -8.5, 22),
+    inlay(smooth([...canyon.map(([a, b], i) => at(a, b + 0.8 + 2.4 * Math.sin((Math.PI * (i + 0.4)) / 10.6))), ...canyon.map(([a, b], i) => at(a, b - 0.8 - 2 * Math.sin((Math.PI * (i + 0.4)) / 10.6))).reverse()], true, 0.12), 'crack', 0.9), ...[[-76, -5, 7], [-82, -13, 5], [-68, -8, 6]].map(([a, b, q]): Shape => inlay(spotOn(at, r, a, b, q, 1.1), 'crack', 0.7)),
+    inlay(smooth([...range(13).map((i) => at(-168 + i * 15, 77 + 2.4 * Math.sin(i * 1.9))), at(12, 89), at(-168, 89)], true, 0.1), 'ice'), inlay(smooth([...range(9).map((i) => at(-150 + i * 18, -84 + Math.sin(i * 2.1))), at(-6, -89), at(-150, -89)], true, 0.1), 'ice', 0.8),
+    ...wisp([at(-140, 24), at(-134, 26), at(-128, 26)], 14, r, 0.16), ...wisp([at(-60, -50), at(-48, -53), at(-34, -52)], 16, r, 0.14),
+  ];
+};
+/** Belts and zones of Jupiter at their true latitudes, with the Great Red Spot in its hollow. */
+const jovian = (id: string): Shape[] => {
+  const r = seeded(id);
+  const y = (lat: number) => R - R * Math.sin((lat * Math.PI) / 180);
+  const belt = (from: number, to: number, tone: string, alpha: number, wave = 5): Shape => {
+    const [f, g] = [r() * 6, r() * 6];
+    const edge = (lat: number, p: number): Pt[] => range(41).map((i): Pt => [(i / 40) * 2 * R, y(lat) + wave * (Math.sin(i * 0.62 + p) * 0.5 + Math.sin(i * 1.37 + p * 2) * 0.35 + Math.sin(i * 0.23 + p) * 0.4)]);
+    return inlay(smooth([...edge(from, f), ...edge(to, g).reverse()], true, 0.16), tone, alpha);
+  };
+  const spot = (lon: number, lat: number, a: number, b: number, tone: string, alpha: number): Shape => inlay(ellipse(R + R * Math.cos((lat * Math.PI) / 180) * Math.sin(lon), y(lat), a, b), tone, alpha);
+  const s: Shape[] = [belt(90, 48, 'belt-grey', 0.5, 4), belt(43, 38, 'belt-mid', 0.45), belt(33, 24, 'belt-mid', 0.62), belt(20, 7, 'belt-dark', 0.95, 9), belt(-7, -20.5, 'belt-dark', 0.8, 8), belt(-12.5, -15, 'zone', 0.5, 5), belt(-28, -33, 'belt-mid', 0.6), belt(-39, -43, 'belt-mid', 0.4), belt(-50, -90, 'belt-grey', 0.55, 4), belt(1.2, -0.6, 'belt-mid', 0.35, 4)];
+  // Bluish festoons hang from the belt into the bright zone, pearls line up in the south.
+  range(7).forEach((i) => { const x = 60 + i * 140 + r() * 40; s.push(inlay(`M${x} ${y(7)}q30 ${12 + r() * 10} 84 ${18 + r() * 8}q-56 6 -112 -16z`, 'festoon', 0.55)); });
+  range(26).forEach(() => { const lat = [13, 15, -9, -18, 28, -31][Math.floor(r() * 6)]; const lon = (r() - 0.5) * 2.7; s.push(spot(lon, lat, (12 + r() * 34) * Math.cos(lon), 2.5 + r() * 4, r() < 0.5 ? 'zone' : 'belt-deep', 0.4)); });
+  range(7).forEach((i) => s.push(spot(-1.1 + i * 0.3, -40.5, 9 * Math.cos(-1.1 + i * 0.3), 7, 'zone', 0.85)));
+  s.push(spot(0.5, -21.5, 88, 52, 'zone', 0.9), spot(0.5, -22, 62, 38, 'red-spot', 1), spot(0.5, -22, 40, 22, 'belt-dark', 0.35));
+  return s;
+};
+
 /** Planets, moons and dwarf planets. */
 export const planet = ({ style = 'cratered', ring = 0, n = 16, view = 'afro' }: P, id: string): Art => {
   const r = seeded(id);
@@ -35,10 +91,11 @@ export const planet = ({ style = 'cratered', ring = 0, n = 16, view = 'afro' }: 
   const body: Shape = ['p', circle(R, R, R)];
   const over: Shape[] = [];
   if (style === 'cratered') over.push(...craters(id, n));
-  else if (style === 'earth') over.push(...Object.entries((earth as unknown as Record<string, Record<string, string>>)[view]).map(([zone, d]): Shape => (zone === 'land' ? ['p', d, '', 1, 'land'] : ['c', d, 1, zone])));
-  else if (style === 'banded') { if (id.includes('jupiter')) over.push(inlay(ellipse(R * 1.4, R * 1.36, 116, 66), 'halo', 0.6), inlay(ellipse(R * 1.4, R * 1.36, 90, 50), 'red-spot')); }
-  else if (style === 'mars') over.push(['c', ellipse(R, 20, 170, 40), 1, 'ice'], ['c', smooth([[R * 0.35, R * 1.1], [R * 0.8, R * 0.95], [R * 1.25, R * 1.12], [R * 1.6, R * 1.05], [R * 1.5, R * 1.3], [R * 1.05, R * 1.32], [R * 0.6, R * 1.36]]), 1, 'maria'], ['c', smooth([[R * 0.86, R * 0.36], [R * 1.2, R * 0.3], [R * 1.3, R * 0.5], [R * 1.0, R * 0.56]]), 1, 'maria'], ...pit(R * 1.35, R * 0.72, 30), ...pit(R * 0.56, R * 0.66, 24), ...pit(R * 0.7, R * 0.78, 20), ['k', `M${R * 0.8} ${R * 0.93}Q${R * 1.05} ${R * 0.86} ${R * 1.36} ${R * 0.95}`, 15, 'crack']);
-  else if (style === 'moon') over.push(['c', smooth([[R * 0.55, R * 0.5], [R * 0.95, R * 0.36], [R * 1.2, R * 0.6], [R * 1.05, R * 0.9], [R * 0.6, R * 1.05], [R * 0.4, R * 0.8]]), 1, 'maria'], ['c', ellipse(R * 1.42, R * 0.78, 95, 78), 1, 'maria'], ['c', ellipse(R * 1.6, R * 1.12, 50, 66), 1, 'maria'], ['c', smooth([[R * 0.5, R * 1.1], [R * 0.86, R * 1.06], [R * 0.9, R * 1.3], [R * 0.6, R * 1.34]]), 1, 'maria'], ...craters(id, 26, 0.045), ...pit(R * 0.9, R * 1.66, 30), ...range(9).map((i): Shape => ['k', line(R * 0.9 + 44 * Math.cos(i * 0.7), R * 1.66 + 44 * Math.sin(i * 0.7), R * 0.9 + (130 + (i % 3) * 40) * Math.cos(i * 0.7), R * 1.66 + (130 + (i % 3) * 40) * Math.sin(i * 0.7)), 5, 'ray']), ...pit(R * 0.58, R * 1.02, 22));
+  else if (style === 'earth') over.push(...Object.entries((earth as unknown as Record<string, Record<string, string>>)[view]).map(([zone, d]): Shape => (zone === 'land' ? ['p', d, '', 1, 'land'] : ['c', d, 1, zone])), ...weather(R, r, 30));
+  else if (style === 'world') over.push(...range(n > 9 ? 6 : n).map((): Shape => { const a = r() * 6.283; const q = 0.2 + r() * 0.6; const z = R * (0.16 + r() * 0.24); return inlay(smooth(range(11).map((i): Pt => { const t = (i / 11) * 6.283; const k = z * (0.55 + r() * 0.6); return [R + R * q * Math.cos(a) + k * 1.25 * Math.cos(t), R + R * q * Math.sin(a) + k * 0.8 * Math.sin(t)]; })), 'land2'); }), ...weather(R, r, 28));
+  else if (style === 'jupiter') over.push(...jovian(id));
+  else if (style === 'mars') over.push(...redPlanet(id));
+  else if (style === 'moon') over.push(...nearSide(id));
   else if (style === 'cracked') { over.push(...range(9).map((): Shape => { const a = r() * 6.28; const b = a + 1.8 + r() * 1.6; return ['k', `M${R + R * 0.98 * Math.cos(a)} ${R + R * 0.98 * Math.sin(a)}Q${R + R * (r() - 0.5)} ${R + R * (r() - 0.5)} ${R + R * 0.98 * Math.cos(b)} ${R + R * 0.98 * Math.sin(b)}`, 5 + r() * 8, 'crack']; })); }
   else if (style === 'spotted') range(n).forEach((i) => { const a = r() * 6.283; const d = Math.sqrt(r()) * R * 0.82; const q = R * (0.05 + 0.13 * r() ** 2); over.push(['c', ellipse(R + d * Math.cos(a), R + d * Math.sin(a), q * 1.5, q, r() * 60 - 30), 1, i % 3 ? 'maria' : 'heart']); });
   else if (style === 'heart') over.push(['c', `M${R * 1.0} ${R * 1.02}C${R * 0.72} ${R * 0.72} ${R * 0.62} ${R * 1.22} ${R * 1.06} ${R * 1.62}C${R * 1.62} ${R * 1.3} ${R * 1.56} ${R * 0.74} ${R * 1.0} ${R * 1.02}z`, 1, 'heart'], ['c', smooth([[R * 0.12, R * 1.0], [R * 0.5, R * 0.98], [R * 0.62, R * 1.2], [R * 0.4, R * 1.36], [R * 0.16, R * 1.25]]), 1, 'maria'], ...craters(id, 9, 0.04));
@@ -46,12 +103,14 @@ export const planet = ({ style = 'cratered', ring = 0, n = 16, view = 'afro' }: 
   if (!ring) return { w: 2 * R, h: 2 * R, s: [body, ...over], ms: { diameter: ['x', 0, 1] } };
   const W = 2 * R * ring;
   const cx = W / 2;
-  const tilt = 0.2;
-  const rx = W / 2;
-  const half = (q: number, up: boolean) => `M${cx - rx * q} ${R}A${rx * q} ${rx * q * tilt} 0 0 ${up ? 1 : 0} ${cx + rx * q} ${R}`;
+  const tilt = 0.24;
   const shift = (sh: Shape): Shape => (sh[0] === 'p' || sh[0] === 'c' || sh[0] === 'k' ? ([sh[0], moveX(sh[1] as string, cx - R), ...sh.slice(2)] as unknown as Shape) : sh);
-  const thick = rx * (ring > 2 ? 0.13 : 0.03);
-  s.push(['s', half(0.93, true), thick, 1, 'ring'], ['s', half(0.72, true), thick * 0.9, 1, 'ring2'], shift(body), ...over.map(shift), ['k', half(0.93, false), thick * 1.12], ['s', half(0.93, false), thick, 1, 'ring'], ['s', half(0.72, false), thick * 0.9, 1, 'ring2']);
+  /** Half of a flat ring between two distances: the far half passes behind the planet. */
+  const flat = (from: number, to: number, far: boolean): string => { const [a, b] = [R * from, R * to]; const [o, i] = far ? [1, 0] : [0, 1]; return `M${cx - b} ${R}A${b} ${b * tilt} 0 0 ${o} ${cx + b} ${R}L${cx + a} ${R}A${a} ${a * tilt} 0 0 ${i} ${cx - a} ${R}z`; };
+  const q = ring / 2.35;
+  const rings: [number, number, string, number][] = [[1.28, 1.58, 'ring3', 0.5], [1.58, 1.76, 'ring', 0.92], [1.76, 2.02, 'ring4', 1], [2.1, 2.35, 'ring2', 1]];
+  const half = (far: boolean): Shape[] => [...rings.map(([a, b, tone, alpha]): Shape => on(flat(a * q, b * q, far), tone, alpha)), ...range(9).map((i) => inlay(flat((1.61 + i * 0.045) * q, (1.62 + i * 0.045 + (i % 3) * 0.004) * q, far), 'ring3', 0.35)), inlay(flat(2.293 * q, 2.3 * q, far), 'dark', 0.8)];
+  s.push(...half(true), shift(body), ...over.map(shift), inlay(moveX(ellipse(R, R + R * 0.12, R * 1.02, R * 0.13), cx - R), 'dark', 0.28), ...half(false));
   return { w: W, h: 2 * R, s, ms: { diameter: ['x', (cx - R) / W, (cx + R) / W], ring: ['x', 0, 1] } };
 };
 
@@ -80,124 +139,6 @@ export const star = ({ style = 'plain', glow = 1.22 }: P): Art => {
   return { w: W, h: W, s, m: ['x', a, 1 - a] };
 };
 
-/** Black holes: the measured diameter is the event horizon (dark disc). */
-export const blackhole = (): Art => {
-  const W = 1700;
-  const H = 1180;
-  const [x, y] = [W / 2, H / 2];
-  return {
-    w: W, h: H, m: ['x', (x - 400) / W, (x + 400) / W],
-    s: [['g', x, y, 590, [[0.62, 0], [0.7, 0.5], [0.86, 0.12], [1, 0]]], ['s', circle(x, y, 440), 44], ['s', `M${x - 420} ${y - 40}C${x - 1000} ${y + 130} ${x + 1000} ${y + 130} ${x + 420} ${y - 40}`, 40], ['s', `M${x - 470} ${y + 30}C${x - 1080} ${y + 190} ${x + 1080} ${y + 190} ${x + 470} ${y + 30}`, 16, 0.7]],
-  };
-};
-
-/** Galaxies. `type`: spiral | barred | elliptical | irregular | edge | ring | lens. */
-const sparks = ['star-white', 'star-blue', 'star-gold', 'star-blue', 'star-pink'];
-export const galaxy = ({ type = 'spiral', arms = 2, tilt = 0.62, turns = 0.9 }: P, id: string): Art => {
-  const r = seeded(id);
-  const W = 1000;
-  const H = type === 'edge' ? 190 : Math.max(230, W * tilt);
-  const [cx, cy] = [W / 2, H / 2];
-  const s: Shape[] = [];
-  const dot = (x: number, y: number, q: number) => void s.push(on(circle(x, y, q), sparks[Math.floor(q * 7) % sparks.length]));
-  if (type === 'elliptical') {
-    range(9).forEach((i) => s.push(['p', ellipse(cx, cy, (W / 2) * (1 - i * 0.105), (H / 2) * (1 - i * 0.105)), '', 0.14 + i * 0.05, i > 6 ? 'core' : undefined]));
-    range(26).forEach(() => { const a = r() * 6.28; const q = 0.35 + r() * 0.6; dot(cx + (W / 2) * q * Math.cos(a), cy + (H / 2) * q * Math.sin(a), 2 + r() * 2.5); });
-  } else if (type === 'edge') {
-    s.push(['p', `M0 ${cy}Q${W * 0.3} ${cy - H * 0.2} ${W * 0.38} ${cy - H * 0.24}Q${cx} ${-H * 0.16} ${W * 0.62} ${cy - H * 0.24}Q${W * 0.7} ${cy - H * 0.2} ${W} ${cy}Q${W * 0.7} ${cy + H * 0.2} ${W * 0.62} ${cy + H * 0.24}Q${cx} ${H * 1.16} ${W * 0.38} ${cy + H * 0.24}Q${W * 0.3} ${cy + H * 0.2} 0 ${cy}z`], inlay(ellipse(cx, cy, W * 0.13, H * 0.34), 'core', 0.8), ['k', `M${W * 0.04} ${cy}H${W * 0.96}`, 11, 'lane'], ['k', `M${W * 0.2} ${cy + 9}Q${W * 0.5} ${cy + 3} ${W * 0.8} ${cy + 11}`, 5, 'lane']);
-  } else if (type === 'irregular') {
-    const pts: Pt[] = range(11).map((i) => { const a = (i / 11) * 6.283; const q = 0.55 + r() * 0.45; return [cx + (W / 2) * q * Math.cos(a), cy + (H / 2) * q * Math.sin(a)]; });
-    s.push(['p', smooth(fit(pts, W, H)), '', 0.35], ['p', ellipse(cx * (0.86 + r() * 0.2), cy, W * 0.24, H * 0.13, -18), '', 0.8, 'core']);
-    range(60).forEach(() => { const a = r() * 6.28; const q = r() ** 0.7 * 0.86; dot(cx + (W / 2) * q * Math.cos(a), cy + (H / 2) * q * Math.sin(a), 3 + r() * 9); });
-  } else if (type === 'ring') {
-    s.push(['p', ellipse(cx, cy, W * 0.48, H * 0.48), '', 0.1], ['s', ellipse(cx, cy, W / 2 - 33, H / 2 - 33), 66, 0.9], ['p', ellipse(cx, cy, W * 0.13, H * 0.13), '', 1, 'core']);
-    range(60).forEach(() => { const a = r() * 6.28; const q = (r() - 0.5) * 46; dot(cx + (W / 2 - 33 + q) * Math.cos(a), cy + (H / 2 - 33 + q) * Math.sin(a), 3 + r() * 7); });
-  } else if (type === 'slice') {
-    // A piece of a disc of stars seen edge-on, thinning out from the dusty middle: its thickness is measured.
-    const h = 250;
-    range(330).forEach((i) => { const q = 2.5 + r() ** 2 * 9; const x = q + r() * (W - 2 * q); const y = i < 2 ? (i ? h - q : q) : h / 2 + (r() + r() - 1) * (h / 2 - q); dot(x, y, q); });
-    s.push(['c', smooth([...range(21).map((i): Pt => [(i * W) / 20, h / 2 - 4 - r() * 11]), ...range(21).map((i): Pt => [W - (i * W) / 20, h / 2 + 4 + r() * 11])], true, 0.12), 0.9, 'lane']);
-    return { w: W, h, s, m: ['y', 0, 1] };
-  } else {
-    const barred = type === 'barred';
-    s.push(['p', ellipse(cx, cy, W / 2, H / 2), '', 0.16]);
-    const r0 = barred ? 0.24 : 0.09;
-    range(arms).forEach((a) => {
-      // The arms end where the measured diameter does.
-      const base = (a / arms) * Math.PI * 2 - turns * Math.PI * 2;
-      const out: Pt[] = [];
-      const inn: Pt[] = [];
-      range(27).forEach((i) => { const t = i / 26; const q = r0 + (0.995 - r0) * t; const th = base + turns * Math.PI * 2 * (Math.log(q / r0) / Math.log(1 / r0)); const wd = 0.085 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.14)) + 0.006; out.push([cx + (W / 2) * Math.min(1, q) * Math.cos(th), cy + (H / 2) * Math.min(1, q) * Math.sin(th)]); inn.unshift([cx + (W / 2) * (q - wd * 1.5) * Math.cos(th), cy + (H / 2) * (q - wd * 1.5) * Math.sin(th)]); });
-      s.push(['p', smooth([...out, ...inn], true, 0.12)]);
-      range(14).forEach(() => { const t = 0.2 + r() * 0.78; const q = r0 + (1 - r0) * t; const th = base + turns * Math.PI * 2 * (Math.log(q / r0) / Math.log(1 / r0)) + 0.16; dot(cx + (W / 2) * q * 0.95 * Math.cos(th), cy + (H / 2) * q * 0.95 * Math.sin(th), 3 + r() * 6); });
-    });
-    if (barred) s.push(['p', ellipse(cx, cy, W * 0.15, H * 0.045), '', 1, 'core']);
-    s.push(['p', ellipse(cx, cy, W * 0.085, H * (barred ? 0.085 : 0.1)), '', 1, 'core']);
-  }
-  return { w: W, h: H, s, m: ['x', 0, 1] };
-};
-
-/** Nebulae: soft clouds. `style`: cloud | shell | pillar | hourglass. */
-export const nebula = ({ style = 'cloud', a = 0.8, sky = false }: P, id: string): Art => {
-  const r = seeded(id);
-  const W = 1000;
-  const H = W * a;
-  const s: Shape[] = [];
-  const lump = (cx: number, cy: number, rx: number, ry: number, n: number, rough: number): Pt[] => range(n).map((i) => { const t = (i / n) * 6.283; const q = 1 - rough * r(); return [cx + rx * q * Math.cos(t), cy + ry * q * Math.sin(t)]; });
-  const blob = (...a: Parameters<typeof lump>): string => smooth(lump(...a));
-  if (style === 'shell') {
-    s.push(['p', ellipse(W / 2, H / 2, W / 2, H / 2), '', 0.24], ['s', ellipse(W / 2, H / 2, W * 0.42, H * 0.42), W * 0.075, 0.8, 'shell'], ['p', ellipse(W / 2, H / 2, W * 0.3, H * 0.29), '', 0.4, 'inner'], on(circle(W / 2, H / 2, 14), 'star-white'));
-    range(28).forEach((i) => { const t = (i / 28) * 6.283; s.push(['s', line(W / 2 + W * 0.3 * Math.cos(t), H / 2 + H * 0.3 * Math.sin(t), W / 2 + W * 0.49 * Math.cos(t), H / 2 + H * 0.49 * Math.sin(t)), 4, 0.5, 'shell']); });
-  } else if (style === 'hourglass') s.push(['p', `M0 ${H * 0.1}Q${W * 0.3} ${H * 0.2} ${W * 0.47} ${H * 0.47}V${H * 0.53}Q${W * 0.3} ${H * 0.8} 0 ${H * 0.9}Q${W * 0.1} ${H / 2} 0 ${H * 0.1}z`, '', 0.75], ['p', `M${W} ${H * 0.1}Q${W * 0.7} ${H * 0.2} ${W * 0.53} ${H * 0.47}V${H * 0.53}Q${W * 0.7} ${H * 0.8} ${W} ${H * 0.9}Q${W * 0.9} ${H / 2} ${W} ${H * 0.1}z`, '', 0.75], on(circle(W / 2, H / 2, 24), 'core'));
-  else if (style === 'bubbles') {
-    // The two bubbles above and below the Milky Way, 50,000 light-years high, with its disc 100,000 wide.
-    for (const d of [-1, 1]) s.push(['p', `M500 250C${450} ${250 + d * 60} ${392} ${250 + d * 110} ${395} ${250 + d * 170}C${398} ${250 + d * 226} ${440} ${250 + d * 250} 500 ${250 + d * 250}C${560} ${250 + d * 250} ${602} ${250 + d * 226} ${605} ${250 + d * 170}C${608} ${250 + d * 110} ${550} ${250 + d * 60} 500 250z`, '', 0.72], ['k', `M${452} ${250 + d * 218}Q500 ${250 + d * 236} ${548} ${250 + d * 218}`, 6]);
-    s.push(['k', ellipse(500, 250, 504, 11), 8], on(ellipse(500, 250, 500, 7), 'disc'), on(ellipse(500, 250, 62, 30), 'core'));
-    return { w: 1000, h: 500, s, m: ['y', 0, 1] };
-  } else if (sky && style === 'cloud') {
-    // A heap of cumulus with a flat base
-    const n = 7;
-    const low = range(n).map((i): [number, number, number] => { const q = H * (0.2 + 0.17 * Math.sin((Math.PI * (i + 0.5)) / n) + 0.03 * r()); const t = i / (n - 1); return [q + (W - 2 * q) * t, H - q, q]; });
-    const high = range(5).map((i): [number, number, number] => { const q = H * (0.19 + 0.08 * r() + (i === 2 ? 0.05 : 0)); return [W * (0.27 + i * 0.115), i === 2 ? q : H * (0.27 + 0.1 * Math.abs(i - 2)) + H * 0.05 * r(), q]; });
-    s.push(['p', poly([[H * 0.2, H], [W - H * 0.2, H], [W * 0.76, H * 0.42], [W * 0.26, H * 0.42]])], ...[...high, ...low].map(([x, y, q]): Shape => ['p', circle(x, y, q)]));
-  } else if (style === 'pillar') s.push(['p', smooth(fit([[W * 0.2, H], [W * 0.24, H * 0.6], [W * 0.14, H * 0.3], [W * 0.24, H * 0.02], [W * 0.4, H * 0.1], [W * 0.42, H * 0.5], [W * 0.5, H * 0.66], [W * 0.52, H * 0.34], [W * 0.62, H * 0.26], [W * 0.68, H * 0.44], [W * 0.68, H * 0.74], [W * 0.76, H * 0.6], [W * 0.84, H * 0.62], [W * 0.84, H]], W * 0.7, H, 0.14).map(([x, y]): Pt => [x + W * 0.14, y]), true, 0.14)], on(circle(W * 0.05, H * 0.2, 7), 'star-white'), on(circle(W * 0.93, H * 0.12, 9), 'star-blue'));
-  else {
-    s.push(['p', smooth(fit(lump(W / 2, H / 2, W / 2, H / 2, 15, 0.24), W, H)), '', 0.3], ['p', blob(W * 0.52, H * 0.5, W * 0.38, H * 0.37, 12, 0.35), '', 0.38, 'shell'], ['p', blob(W * 0.46, H * 0.48, W * 0.22, H * 0.2, 9, 0.4), '', 0.6, 'inner']);
-    if (!sky) range(24).forEach((i) => s.push(on(circle(W * (0.12 + r() * 0.76), H * (0.15 + r() * 0.7), 3 + r() * 6), sparks[i % sparks.length])));
-  }
-  return { w: W, h: H, s, m: ['x', 0, 1] };
-};
-
-/** Star clusters, galaxy clusters, superclusters and the cosmic web. */
-export const cluster = ({ style = 'globular', n = 220 }: P, id: string): Art => {
-  const r = seeded(id);
-  const s: Shape[] = [];
-  const c = 500;
-  if (style === 'web') {
-    const nodes: Pt[] = range(34).map(() => { const a = r() * 6.283; const q = Math.sqrt(r()) * 470; return [c + q * Math.cos(a), c + q * Math.sin(a)]; });
-    nodes.forEach((p, i) => nodes.map((q, j): [number, number] => [Math.hypot(p[0] - q[0], p[1] - q[1]), j]).filter(([d, j]) => j !== i && d > 0).sort((u, v) => u[0] - v[0]).slice(0, 3).forEach(([, j]) => s.push(['s', line(p[0], p[1], nodes[j][0], nodes[j][1]), 5, 0.4])));
-    nodes.forEach(([x, y]) => s.push(['p', circle(x, y, 7 + r() * 13), '', 1, 'node']));
-    s.push(['s', circle(c, c, 494), 8, 0.7]);
-  } else if (style === 'wall') {
-    const H = 300;
-    const mid = (x: number) => H / 2 + 70 * Math.sin(x / 150) * (0.4 + 0.6 * Math.sin(x / 320));
-    range(n).forEach((i) => { const x = i === 0 ? 7 : i === 1 ? 993 : r() * 986 + 7; const y = mid(x) + (r() + r() - 1) * 85; const z = 4 + r() * 9; s.push(['p', ellipse(i < 2 ? x : Math.max(z * 1.4, Math.min(1000 - z * 1.4, x)), Math.max(z * 1.4, Math.min(H - z * 1.4, y)), i < 2 ? 7 : z * 1.4, z * 0.6, i < 2 ? 0 : r() * 180), '', 1, sparks[i % sparks.length]]); });
-    return { w: 1000, h: H, s, m: ['x', 0, 1] };
-  } else {
-    const tight = style === 'globular' ? 2.1 : 0.9;
-    range(n).forEach((i) => {
-      const a = r() * 6.283;
-      const q = r() ** tight * 488;
-      const z = style === 'galaxies' ? 5 + r() * 15 : 3 + r() * 7;
-      const [x, y] = [c + q * Math.cos(a), c + q * Math.sin(a)];
-      s.push(on(style === 'galaxies' ? ellipse(x, y, z * 1.5, z * 0.55, r() * 180) : circle(x, y, z), sparks[i % sparks.length]));
-    });
-    if (style === 'globular') s.push(on(circle(c, c, 60), 'star-gold'));
-    s.push(on(circle(6, c, 6), 'star-white'), on(circle(994, c, 6), 'star-white'));
-  }
-  return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
-};
-
 /** Asteroids and comet nuclei: lumpy, optionally two-lobed. `a` = short ÷ long axis. */
 export const asteroid = ({ a = 0.7, style = 'rock' }: P, id: string): Art => {
   const r = seeded(id);
@@ -207,6 +148,7 @@ export const asteroid = ({ a = 0.7, style = 'rock' }: P, id: string): Art => {
   const lump = (cx: number, cy: number, rx: number, ry: number, n = 13, q = 0.13): string => { const p: Pt[] = range(n).map((i) => { const t = (i / n) * 6.283; const k = 1 - q * r(); return [rx * k * Math.cos(t), ry * k * Math.sin(t)]; }); return smooth(fit(p, 2 * rx, 2 * ry).map(([x, y]): Pt => [cx - rx + x, cy - ry + y])); };
   if (style === 'lobed') s.push(['p', lump(W * 0.31, H * 0.5, W * 0.31, H * 0.5)], ['p', lump(W * 0.76, H * 0.5, W * 0.24, H * 0.36)], ['p', ellipse(W * 0.56, H * 0.5, W * 0.12, H * 0.2)]);
   else if (style === 'bone') s.push(['p', smooth([[0, H * 0.45], [W * 0.08, H * 0.08], [W * 0.24, H * 0.05], [W * 0.4, H * 0.3], [W * 0.62, H * 0.28], [W * 0.78, H * 0.04], [W * 0.94, H * 0.1], [W, H * 0.5], [W * 0.92, H * 0.92], [W * 0.76, H * 0.96], [W * 0.6, H * 0.72], [W * 0.4, H * 0.74], [W * 0.24, H * 0.96], [W * 0.07, H * 0.9]])]);
+  else if (style === 'egg') s.push(['p', ellipse(W / 2, H / 2, W / 2, H / 2)], inlay(smooth(range(11).map((i): Pt => { const t = (i / 11) * 6.283; const k = 0.7 + r() * 0.5; return [W * 0.66 + W * 0.13 * k * Math.cos(t), H * 0.44 + H * 0.24 * k * Math.sin(t)]; })), 'maria', 0.8));
   else if (style === 'top') s.push(['p', smooth([[W * 0.5, 0], [W * 0.72, H * 0.12], [W * 0.95, H * 0.42], [W, H * 0.5], [W * 0.95, H * 0.58], [W * 0.72, H * 0.88], [W * 0.5, H], [W * 0.28, H * 0.88], [W * 0.05, H * 0.58], [0, H * 0.5], [W * 0.05, H * 0.42], [W * 0.28, H * 0.12]], true, 0.12)]);
   else s.push(['p', lump(W / 2, H / 2, W / 2, H / 2)]);
   range(9).forEach(() => { const t = r() * 6.283; const q = r() * 0.62; const z = 14 + r() ** 2 * H * 0.13; s.push(...pit(W / 2 + (W / 2) * q * Math.cos(t), H / 2 + (H / 2) * q * Math.sin(t) * 0.86, z, z * 0.78)); });
@@ -221,25 +163,11 @@ export const comet = ({ part = 'tail' }: P): Art => {
   return { w: W, h: H, s, m: ['x', 0, 1] };
 };
 
-/** An orbit, a belt or a planetary system seen from above. */
-export const orbit = ({ style = 'orbit', body = 26, orbits = [0.2, 0.35, 0.5, 0.7, 0.85, 1] }: P, id: string): Art => {
-  const r = seeded(id);
-  const c = 500;
-  const s: Shape[] = [];
-  if (style === 'belt') range(260).forEach((i) => { const a = i < 4 ? (i * Math.PI) / 2 : r() * 6.283; const q = i < 4 ? 493 : 340 + r() * 153; s.push(['p', circle(c + q * Math.cos(a), c + q * Math.sin(a), 2 + r() * 5)]); });
-  else if (style === 'system') (orbits as number[]).map((q) => q * 482).forEach((q, i) => { const a = r() * 6.283; s.push(['s', circle(c, c, q), 4, 0.6], ['p', circle(c + q * Math.cos(a), c + q * Math.sin(a), 8 + (i % 3) * 5), '', 1, ['to', 'rust', 'sky'][i % 3]]); });
-  else if (style === 'bubble') s.push(['g', c, c, 500, [[0, 0.3], [0.9, 0.12], [1, 0.3]]], ['s', circle(c, c, 490), 18]);
-  else s.push(['s', circle(c, c, 500 - body), 9], on(circle(1000 - body, c, body), 'to'));
-  s.push(on(circle(c, c, style === 'system' ? 30 : 36), 'from'));
-  if (style === 'distance') return { w: 1000, h: 90, s: [['s', 'M30 45H970', 6, 0.7], on(circle(30, 45, 30), 'from'), on(circle(976, 45, 24), 'to')], m: ['x', 0.03, 0.976] };
-  // Once around a globe, rolled out: the ball is as wide as the line divided by π.
-  if (style === 'unrolled') {
-    const q = 1000 / Math.PI / 2;
-    const ball = (x: number): string => circle(x, q, q);
-    return { w: 1000 + 2 * q, h: 2 * q + 22, m: ['x', q / (1000 + 2 * q), 1 - q / (1000 + 2 * q)], s: [['p', rect(q, 2 * q + 6, 1000, 16, 3), '', 1, 'yellow'], on(ball(q), 'sea-ball'), on(scale((earth as unknown as Record<string, Record<string, string>>).afro.land, q / R), 'land'), ['k', line(0, q, 2 * q, q), 8, 'yellow'], ['s', circle(1000 + q, q, q - 4), 8, 0.6], ...range(9).map((i): Shape => ['p', rect(2 * q + 40 + i * 66, q - 4, 34, 8, 4), '', 0.8]), ['p', poly([[2 * q + 640, q - 20], [2 * q + 676, q], [2 * q + 640, q + 20]]), '', 0.8]] };
-  }
-  const edge = style === 'system' ? 0.018 : style === 'orbit' ? body / 1000 : 0;
-  return { w: 1000, h: 1000, s, m: ['x', edge, 1 - edge] };
+/** The equator rolled out: the ball is as wide as the line divided by π. */
+export const rolled = (): Art => {
+  const q = 1000 / Math.PI / 2;
+  const ball = (x: number): string => circle(x, q, q);
+  return { w: 1000 + 2 * q, h: 2 * q + 22, m: ['x', q / (1000 + 2 * q), 1 - q / (1000 + 2 * q)], s: [['p', rect(q, 2 * q + 6, 1000, 16, 3), '', 1, 'yellow'], on(ball(q), 'sea-ball'), on(scale((earth as unknown as Record<string, Record<string, string>>).afro.land, q / R), 'land'), ['k', line(0, q, 2 * q, q), 8, 'yellow'], ['s', circle(1000 + q, q, q - 4), 8, 0.6], ...range(9).map((i): Shape => ['p', rect(2 * q + 40 + i * 66, q - 4, 34, 8, 4), '', 0.8]), ['p', poly([[2 * q + 640, q - 20], [2 * q + 676, q], [2 * q + 640, q + 20]]), '', 0.8]] };
 };
 
 /** Particle accelerators, ring roads and circular machines from above. */
@@ -253,11 +181,29 @@ export const ring = ({ t = 0.03, style = 'ring' }: P): Art => {
 
 /** Impact craters from above. */
 export const crater = ({ style = 'simple' }: P, id: string): Art => {
+  // The rim measures 700 of the 1000 units; around it lies the ground with what the impact threw out.
   const r = seeded(id);
-  const rim: Pt[] = range(22).map((i) => { const t = (i / 22) * 6.283; const q = 470 + r() * 28; return [q * Math.cos(t), q * Math.sin(t)]; });
-  const s: Shape[] = [['p', smooth(fit(rim, 1000, 1000))], inlay(circle(500, 500, 400), 'shade', 0.55), inlay(circle(545, 545, 345), 'tint', 0.3), inlay(circle(515, 515, 270), 'floor')];
-  if (style === 'complex') s.push(['p', smooth(range(7).map((i): Pt => { const t = (i / 7) * 6.283; const q = 60 + r() * 40; return [500 + q * Math.cos(t), 500 + q * Math.sin(t)]; }))], ['s', circle(515, 515, 200), 14, 0.35]);
-  return { w: 1000, h: 1000, s, m: ['x', 0, 1] };
+  const rough = (q: number, k: number, n = 26, x = 500, y = 500): Pt[] => { const a = range(4).map(() => r() * 6.283); return range(n).map((i): Pt => { const t = (i / n) * 6.2832; const z = q * (1 + k * (0.5 * Math.sin(2 * t + a[0]) + 0.35 * Math.sin(5 * t + a[1]) + 0.35 * Math.sin(9 * t + a[2]) + 0.3 * (r() - 0.5))); return [x + z * Math.cos(t), y + z * Math.sin(t)]; }); };
+  const ring = (outer: string, inner: string) => outer + inner;
+  const s: Shape[] = [['p', smooth(fit(rough(480, 0.05), 1000, 1000))]];
+  range(34).forEach((i) => { const t = (i / 34) * 6.283 + r() * 0.12; const [a, b] = [360, 400 + r() * 96]; const w = 0.03 + r() * 0.05; s.push(inlay(poly([[500 + a * Math.cos(t - w), 500 + a * Math.sin(t - w)], [500 + b * Math.cos(t), 500 + b * Math.sin(t)], [500 + a * Math.cos(t + w), 500 + a * Math.sin(t + w)]]), 'ray', 0.3)); });
+  const rim = fit(rough(350, 0.018, 40), 700, 700).map(([x, y]): Pt => [x + 150, y + 150]);
+  const inner = (k: number, dx = 0) => rim.map(([x, y], i): Pt => { const z = k * (1 + (k < 0.99 ? 0.012 * Math.sin(i * 1.1 + k * 40) : 0)); return [500 + (x - 500) * z + dx, 500 + (y - 500) * z + dx]; });
+  // light on the outer slope and shade behind it
+  s.push(inlay(smooth(inner(1.09, -10)), '#ffffff', 0.13), inlay(smooth(inner(1.09, 16)), '#000000', 0.16), inlay(smooth(inner(1.02)), 'ray', 0.6));
+  s.push(inlay(smooth(rim), 'wall2'));
+  if (style === 'complex') {
+    // Slumped terraces, a flat floor and mountains in the middle
+    [0.93, 0.85, 0.78].forEach((k, i) => s.push(inlay(smooth(inner(k)), i % 2 ? 'wall2' : 'floor', 0.55), ['k', smooth(inner(k + 0.01, 3)), 3, 'shade']));
+    s.push(inlay(smooth(inner(0.7)), 'floor'));
+  } else { s.push(inlay(smooth(inner(0.72)), 'floor', 0.5), inlay(smooth(inner(0.34)), 'floor')); range(30).forEach((i) => { const t = (i / 30) * 6.283 + r() * 0.1; s.push(['k', line(500 + 335 * Math.cos(t), 500 + 335 * Math.sin(t), 500 + (150 + r() * 80) * Math.cos(t + 0.05), 500 + (150 + r() * 80) * Math.sin(t + 0.05)), 4 + r() * 5, 'shade']); }); }
+  // The sun stands at the top left: that wall hides from it, the opposite one shines.
+  const crescent = (k: number, dx: number, tone: string, alpha: number) => s.push(['c', ring(smooth(inner(k)), smooth(inner(k * 0.97, dx).reverse())), alpha, tone]);
+  [26, 50, 78, 108].forEach((dx) => crescent(1, dx, '#000000', 0.17));
+  [-22, -46, -72].forEach((dx) => crescent(1, dx, '#ffffff', 0.1));
+  range(style === 'complex' ? 26 : 12).forEach(() => { const t = r() * 6.283; const d = Math.sqrt(r()) * 460; const z = 3 + r() ** 3 * 17; if (Math.abs(d - 350) > z + 24) s.push(...pit(500 + d * Math.cos(t), 500 + d * Math.sin(t), z)); });
+  if (style === 'complex') range(9).forEach((i) => { const t = i * 2.4; const d = 14 * Math.sqrt(i); const [x, y, z] = [500 + d * 1.5 * Math.cos(t), 500 + d * Math.sin(t), 30 - i * 1.6 + r() * 8]; s.push(inlay(poly([[x - z, y + z * 0.7], [x - z * 0.2, y - z * 0.8], [x + z * 0.1, y - z], [x + z * 0.2, y + z * 0.8]]), 'peak'), inlay(poly([[x + z * 0.1, y - z], [x + z * 1.15, y + z * 0.75], [x + z * 0.2, y + z * 0.8]]), '#000000', 0.42)); });
+  return { w: 1000, h: 1000, s, m: ['x', 0.15, 0.85] };
 };
 
 /** Space probes with two long solar wings, metres: `span` across the wings, `panel` their depth, `body` [width, height], `dish` antenna diameter. */

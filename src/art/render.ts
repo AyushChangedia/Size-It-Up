@@ -44,7 +44,7 @@ const faces = (): HTMLCanvasElement => {
 const ROUND = /^M(-?[\d.]+) (-?[\d.]+)A([\d.]+) ([\d.]+) (-?[\d.]+) 1 1 (-?[\d.]+) (-?[\d.]+)A[^A]*z$/;
 
 /** The tag of a shape, such as "glass" or "wood"; undefined for the main surface. */
-export const toneOf = (s: Shape): string | undefined => (s[0] === 'p' || s[0] === 's' ? s[4] : s[0] === 'c' || s[0] === 'k' ? s[3] : undefined);
+export const toneOf = (s: Shape): string | undefined => (s[0] === 'p' || s[0] === 's' ? s[4] : s[0] === 'c' || s[0] === 'k' ? s[3] : s[0] === 'g' ? s[5] : undefined);
 
 /** Traces a painted region; `soft` returns a gradient that fades at its border. */
 function regionPath(where: Region, w: number, h: number): Path2D {
@@ -215,12 +215,18 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
         }
         break;
       case 'g': {
-        const [, x, y, r, stops] = s;
+        const [, x, y, r, stops, , ry = r] = s;
         glow ??= place(board(w, h));
-        const g = glow.createRadialGradient(x, y, 0, x, y, r);
-        for (const [at, a] of stops) g.addColorStop(at, withAlpha(look.tones.glow?.color ?? base.color, a));
+        const g = glow.createRadialGradient(0, 0, 0, 0, 0, r);
+        for (const [at, a] of stops) g.addColorStop(at, withAlpha(tone ? color : look.tones.glow?.color ?? base.color, a));
+        glow.save();
+        glow.translate(x, y);
+        glow.scale(1, ry / r);
         glow.fillStyle = g;
-        glow.fillRect(x - r, y - r, 2 * r, 2 * r);
+        glow.beginPath();
+        glow.arc(0, 0, r, 0, 6.2832);
+        glow.fill();
+        glow.restore();
         break;
       }
       case 't':
@@ -277,6 +283,7 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
     if (surface.material) { map.fillStyle = code(part); map.fill(path); }
   }
 
+  if (look.globe) for (const p of parts) { p.bump = 0.3; p.grain = (p.grain ?? MATERIALS[p.material].grain) * 0.42; p.thick = 9; }
   const layer: Layer = { w, h, rgba: paint.getImageData(0, 0, w, h).data };
   if (parts.length > 1) layer.parts = partsOf(map.getImageData(0, 0, w, h).data, w);
   if (cuts) layer.grooves = cuts.getImageData(0, 0, w, h).data;

@@ -190,6 +190,14 @@ export const flower = ({ petals = 5, core = 0.3, warts = 0 }: P, id: string): Ar
  * Measured from the middle of one end mark to the middle of the other.
  */
 export const route = ({ style = 'arc' }: P): Art => {
+  if (style === 'satellite' || style === 'station') {
+    // From the curved ground up to a satellite (drawn much larger than life)
+    const s: Shape[] = [on(`M0 1000V984Q200 936 400 984V1000z`, 'sea-ball'), on('M150 972Q190 950 262 962Q250 976 200 978z', 'land'), ['s', 'M0 976Q200 928 400 976', 7, 0.5, 'air']];
+    range(13).forEach((i) => s.push(['p', rect(192, 122 + i * 64, 16, 38, 8)]));
+    if (style === 'station') s.push(on(rect(20, 38, 360, 9), 'metal'), ...[24, 84, 276, 336].flatMap((x): Shape[] => [on(rect(x, 0, 40, 36), 'solar'), on(rect(x, 49, 40, 36), 'solar'), ['k', line(x + 20, 0, x + 20, 85), 3]]), on(rect(184, 8, 32, 70, 8), 'module'), on(rect(154, 34, 92, 18, 6), 'module'));
+    else s.push(on(rect(40, 38, 320, 8), 'metal'), ...[0, 262].flatMap((x): Shape[] => [on(rect(x, 12, 138, 60, 3), 'solar'), ...[1, 2, 3].map((i): Shape => ['k', line(x + i * 34.5, 12, x + i * 34.5, 72), 3]), ['k', line(x, 42, x + 138, 42), 3]]), on(rect(162, 6, 76, 72, 7), 'foil'), on('M166 88Q200 58 234 88z', 'dish'), on(rect(197, 76, 6, 22), 'metal'));
+    return { w: 400, h: 1000, s, m: ['y', 0.042, 0.96] };
+  }
   if (style === 'altitude') {
     const s: Shape[] = [on(rect(0, 976, 220, 24, 4), 'ground'), on(circle(110, 34, 34), 'goal'), ['p', poly([[110, 84], [146, 150], [74, 150]])]];
     range(12).forEach((i) => s.push(['p', rect(101, 176 + i * 66, 18, 40, 9)]));

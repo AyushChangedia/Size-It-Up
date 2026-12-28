@@ -12,8 +12,8 @@ export type Shape =
   | ['k', string, number, string?]
   /** drawn line: data, width, opacity, tag */
   | ['s', string, number, number?, string?]
-  /** soft glow: centre x, centre y, radius, [position, opacity] stops */
-  | ['g', number, number, number, [number, number][]]
+  /** soft glow behind everything: centre x, centre y, radius, [position, opacity] stops, tag of its colour, radius upwards if it is an oval */
+  | ['g', number, number, number, [number, number][], string?, number?]
   /** centred text: string, x, baseline y, size, painted as cut-out or ink */
   | ['t', string, number, number, number, ('cut' | 'ink')?];
 

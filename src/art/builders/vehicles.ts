@@ -145,37 +145,46 @@ export const train = ({ type = 'highspeed', cars = 8, a = 0.02, loco = 0.62, cou
  * Rockets in true proportions. `st`: stages bottom-up as [diameter, height] in
  * metres, `boost`: strap-ons as [diameter, height, count], `nose`: 'ogive' | 'capsule' | 'blunt'.
  */
-export const rocket = ({ h = 110.6, st = [[10.1, 42], [10.1, 24.9], [6.6, 17.8]], boost, nose = 'ogive', fins = 0, legs = 0 }: P): Art => {
+export const rocket = ({ h = 110.6, st = [[10.1, 42], [10.1, 24.9], [6.6, 17.8]], boost, nose = 'ogive', fins = 0, legs = 0, flaps = 0, pattern }: P): Art => {
+  // st = stages from the ground up: [diameter, height, diameter at the top if it narrows]
   const H = 1000;
   const k = H / h;
-  const maxD = Math.max(...(st as Pt[]).map((q) => q[0])) + (boost ? boost[0] * 2 : 0) + (fins ? fins * 2 : 0) + (legs ? legs * 2 : 0);
+  const stages = st as [number, number, number?][];
+  const maxD = Math.max(...stages.map((q) => q[0])) + Math.max(boost ? boost[0] * 2 : 0, fins * 2, legs * 2, flaps * 2);
   const W = maxD * k;
   const c = W / 2;
   const s: Shape[] = [];
   let y = H;
   const nz = H * 0.012;
-  const d0 = st[0][0] * k;
-  s.push(on(poly([[c - d0 * 0.2, H - nz], [c + d0 * 0.2, H - nz], [c + d0 * 0.3, H], [c - d0 * 0.3, H]]), 'nozzle'));
+  const d0 = stages[0][0] * k;
+  range(d0 > 60 ? 3 : 1).forEach((i, _, all) => { const q = all.length > 1 ? 0.15 : 0.24; const x = c + (all.length > 1 ? (i - 1) * d0 * 0.32 : 0); s.push(on(poly([[x - d0 * q * 0.7, H - nz], [x + d0 * q * 0.7, H - nz], [x + d0 * q, H], [x - d0 * q, H]]), 'nozzle')); });
   y -= nz;
-  (st as Pt[]).forEach(([d, q], i) => {
+  stages.forEach(([d, q, narrow = d], i) => {
     const r = (d * k) / 2;
+    const r1 = (narrow * k) / 2;
     const top = y - q * k;
-    const next = (st as Pt[])[i + 1];
-    s.push(['p', rect(c - r, top, r * 2, q * k + 0.5)]);
-    if (next && next[0] !== d) { const r2 = (next[0] * k) / 2; const t = Math.abs(r - r2) * 1.5; s.push(['p', poly([[c - r, top + 0.5], [c - r2, top - t], [c + r2, top - t], [c + r, top + 0.5]])]); y = top - t; } else y = top;
-    if (next) s.push(['k', line(c - r, y, c + r, y), 4]);
-    if (i === 0) s.push(inlay(rect(c - r, top + q * k * 0.16, r * 0.9, q * k * 0.1), 'dark'));
-    if (next) s.push(inlay(rect(c - r, top, r * 2, q * k * 0.035), 'dark'));
+    const next = stages[i + 1];
+    const tone = `stage${i + 1}`;
+    s.push(on(poly([[c - r, y + 0.5], [c - r1, top], [c + r1, top], [c + r, y + 0.5]]), tone));
+    if (next && next[0] !== narrow) { const r2 = (next[0] * k) / 2; const t = Math.abs(r1 - r2) * 1.5; s.push(['p', poly([[c - r1, top + 0.5], [c - r2, top - t], [c + r2, top - t], [c + r1, top + 0.5]]), '', 1, tone]); y = top - t; } else y = top;
+    if (next) s.push(['k', line(c - r1, y, c + r1, y), 4]);
+    // Black and white fields let cameras see how a rocket rolls.
+    if (pattern === 'check') range(4).forEach((j) => s.push(inlay(rect(j % 2 ? c : c - r, y + ((H - nz - y) * j) / 4, r, (H - nz - y) / 4), 'dark')));
+    else if (pattern === 'roll' && i < 2) s.push(inlay(rect(c - r * 0.55, top + q * k * 0.03, r * 0.5, q * k * 0.2), 'dark'), inlay(rect(c + r * 0.4, top + q * k * 0.03, r * 0.6, q * k * 0.2), 'dark'), ...(i ? [] : [inlay(rect(c - r, top + q * k * 0.78, r * 0.5, q * k * 0.22), 'dark'), inlay(rect(c + r * 0.05, top + q * k * 0.78, r * 0.5, q * k * 0.22), 'dark')]));
+    else if (pattern === 'tiles') { if (i) s.push(inlay(rect(c + r * 0.1, top - 1, r, q * k + 2), 'tiles3')); range(Math.round(q / 1.8)).forEach((j) => s.push(['k', line(c - r, top + j * 1.8 * k, c + r, top + j * 1.8 * k), 0.8, 'shade'])); }
+    else if (!pattern && i === 0) s.push(['k', line(c - r * 0.5, top + q * k * 0.06, c - r * 0.5, top + q * k * 0.94), 2.4, 'shade'], inlay(rect(c - r * 0.2, top + q * k * 0.3, r * 0.34, q * k * 0.3), 'decal'));
+    if (next && pattern !== 'tiles') s.push(inlay(rect(c - r, top, r * 2, q * k * (pattern === 'falcon' ? 0.1 : 0.035)), 'interstage'));
   });
-  const last = ((st as Pt[]).at(-1)?.[0] ?? 3) * k;
+  const last = (stages.at(-1)?.[2] ?? stages.at(-1)?.[0] ?? 3) * k;
   const r = last / 2;
   const n = Math.max(0, y);
   if (nose === 'capsule') s.push(['p', poly([[c - r, y + 0.5], [c - r * 0.35, y - Math.min(n * 0.45, r * 1.6)], [c - r * 0.12, y - Math.min(n * 0.5, r * 1.9)], [c - r * 0.1, 0], [c + r * 0.1, 0], [c + r * 0.12, y - Math.min(n * 0.5, r * 1.9)], [c + r * 0.35, y - Math.min(n * 0.45, r * 1.6)], [c + r, y + 0.5]]), '', 1, 'capsule']);
-  else if (nose === 'blunt') s.push(['p', `M${c - r} ${y + 0.5}Q${c - r} 0 ${c} 0Q${c + r} 0 ${c + r} ${y + 0.5}z`]);
-  else s.push(['p', `M${c - r} ${y + 0.5}Q${c - r * 0.9} ${y - n * 0.55} ${c} 0Q${c + r * 0.9} ${y - n * 0.55} ${c + r} ${y + 0.5}z`]);
-  if (boost) { const [d, q] = boost as Pt; const b = d * k; const t = H - q * k; for (const x of [c - d0 / 2 - b - 1, c + d0 / 2 + 1]) s.push(on(`M${x} ${H - nz}V${t + b * 1.4}Q${x + b * 0.1} ${t + b * 0.3} ${x + b / 2} ${t}Q${x + b * 0.9} ${t + b * 0.3} ${x + b} ${t + b * 1.4}V${H - nz}z`, 'booster'), on(poly([[x + b * 0.25, H - nz], [x + b * 0.75, H - nz], [x + b * 0.9, H], [x + b * 0.1, H]]), 'nozzle')); }
-  if (fins) { const q = fins * k; for (const d of [-1, 1]) s.push(['p', poly([[c + (d * d0) / 2, H * 0.86], [c + d * (d0 / 2 + q), H * 0.95], [c + d * (d0 / 2 + q), H], [c + (d * d0) / 2, H * 0.97]])]); }
-  if (legs) for (const d of [-1, 1]) s.push(['p', poly([[c + (d * d0) / 2, H * 0.8], [c + d * (d0 / 2 + legs * k), H], [c + d * (d0 / 2 + legs * k * 0.8), H], [c + (d * d0) / 2, H * 0.9]]), '', 1, 'metal']);
+  else s.push(on(`M${c - r} ${y + 0.5}Q${c - r * 0.9} ${y - n * 0.55} ${c} 0Q${c + r * 0.9} ${y - n * 0.55} ${c + r} ${y + 0.5}z`, 'nose'));
+  if (pattern === 'tiles') s.push(inlay(rect(c + r * 0.1, 0, r, n + 1), 'tiles3'));
+  if (flaps) { const z = flaps * k; const base = H - nz - stages[0][1] * k; for (const d of [-1, 1]) s.push(on(poly([[c + d * r, base - 9 * k], [c + d * (r + z), base - 6 * k], [c + d * (r + z), base - 1.5 * k], [c + d * r, base - 1.2 * k]]), 'flap'), on(poly([[c + d * r * 0.86, y - n * 0.5], [c + d * (r + z * 0.55), y - n * 0.28], [c + d * (r + z * 0.55), y + 1 * k], [c + d * r, y + 1.4 * k]]), 'flap'), on(rect(d > 0 ? c + r : c - r - z * 0.55, base + 3.5 * k, z * 0.55, 1.6 * k), 'interstage')); }
+  if (boost) { const [d, q] = boost as Pt; const b = d * k; const t = H - q * k; for (const x of [c - d0 / 2 - b - 1, c + d0 / 2 + 1]) s.push(on(`M${x} ${H - nz}V${t + b * 1.4}Q${x + b * 0.1} ${t + b * 0.3} ${x + b / 2} ${t}Q${x + b * 0.9} ${t + b * 0.3} ${x + b} ${t + b * 1.4}V${H - nz}z`, 'booster'), ...[0.25, 0.5, 0.75].map((a): Shape => ['k', line(x, t + b * 1.4 + (H - nz - t - b * 1.4) * a, x + b, t + b * 1.4 + (H - nz - t - b * 1.4) * a), 1.6, 'shade']), inlay(rect(x, H - nz - q * k * 0.12, b, q * k * 0.12), 'boost-skirt'), on(poly([[x + b * 0.25, H - nz], [x + b * 0.75, H - nz], [x + b * 0.9, H], [x + b * 0.1, H]]), 'nozzle')); }
+  if (fins) { const q = fins * k; for (const d of [-1, 1]) s.push(on(poly([[c + (d * d0) / 2, H * 0.86], [c + d * (d0 / 2 + q), H * 0.95], [c + d * (d0 / 2 + q), H], [c + (d * d0) / 2, H * 0.97]]), 'fin')); }
+  if (legs) for (const d of [-1, 1]) s.push(['p', poly([[c + (d * d0) / 2, H * 0.8], [c + d * (d0 / 2 + legs * k), H], [c + d * (d0 / 2 + legs * k * 0.8), H], [c + (d * d0) / 2, H * 0.9]]), '', 1, 'leg2']);
   return { w: W, h: H, s, m: ['y', 0, 1] };
 };
 

@@ -118,6 +118,8 @@ export interface Part {
   grain?: number;
   thick?: number;
   scale?: number;
+  /** strength of the relief compared with the material's own, 1 = the same */
+  bump?: number;
   /** direction of grain and fibres: lengthwise, upright or along the shape */
   run?: 'x' | 'y' | 'along';
 }
@@ -488,7 +490,7 @@ export function* reliefSteps({ w, h, rgba, parts: map, grooves, balls }: Layer, 
     const gloss = p.gloss ?? m.gloss ?? 0;
     looks.push({
       weave: m.weave, material: p.material, color: p.color, marks: p.marks, s,
-      grain: (p.grain ?? m.grain) * thin, gloss, mirror: m.mirror ?? 0, thick: p.thick ?? m.thick ?? 9, lamp: !!m.lamp, airy: m.airy ?? 0, deep: m.deep ?? 0,
+      grain: (p.grain ?? m.grain) * thin, gloss, mirror: m.mirror ?? 0, thick: p.thick ?? m.thick ?? 9, lamp: !!m.lamp, airy: m.airy ?? 0, deep: (m.deep ?? 0) * (p.bump ?? 1),
       seam: 'thick' in m || m.weave === 'none' ? 0.13 : 0.26,
       shine: Float32Array.from({ length: 257 }, (_, i) => (i / 256) ** tight * gloss),
       run: p.run ?? m.run ?? (m.weave === 'fibres' ? (w >= h ? 'x' : 'y') : 'along'),

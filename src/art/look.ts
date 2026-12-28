@@ -55,10 +55,14 @@ export const TONES: Record<string, string> = {
   strand2: '#4a86c8', pore: 'cell #e8dcc8', corona: 'cell #d8a25e', subunit: 'cell #5f8fc4', wall: 'cell #e0a898', redcell: 'cell #c3352f', deepwater: 'water #123c66', jet: 'cloud #e9eef0', stormcloud: 'cloud #5d666e',
   bond: 'plastic #9aa0a6', proton: 'atom #d5463c', neutron: 'atom #6f8fc4', 'light-chain': '#e0a040', strand: '#d8743a', spike: '#c8453c', nucleoid: '#e9dfa8',
   nucleus: 'cell #6a4a9a', nucleolus: 'cell #3f2a66', vacuole: 'cell #a9cfe0', cytoplasm: 'cell #cfe0a8', chloroplast: 'cell #4f8a34', organelle: 'cell #d8743a', fat: 'cell #efcf6a', dots: 'cell #3f7a2c', daughter: 'cell #5a9a3c',
+  decal: '#5a6068', tiles3: 'tiles #26282c', interstage: 'plain #24262a', 'rotor-blade': 'plastic #2b2e33', hatch: 'metal #9aa0a6', 'boost-skirt': '#d8dad6', leg2: 'plastic #2b2e33', module: 'paint #e6e8e8', dish: 'paint #eceeee', air: 'lamp #8fc8f0', radiator: 'paint #e8eaea', truss: 'metal #9aa1a7',
+  hydrogen: 'lamp #f0607a', hot: 'lamp #fff0d8', outer: 'mist #8a3038', deepsky: 'plain #1c2450', filament: 'lamp #8f7ae0', cmb: 'lamp #e08a4a', cmb2: 'lamp #6f8fe0', hole: 'plain #030304',
+  'heat-white': 'lamp #fff6e4', 'heat-yellow': 'lamp #ffd27a', 'heat-orange': 'lamp #ff9a3c', 'heat-red': 'lamp #c8481c', 'star-green': 'lamp #8fd8a0', 'sky-night': 'plain #121a33',
+  'cloud-belt': '#b9744a', penumbra: 'sun #b5672a', umbra: 'plain #1c0f0a', 'grain-rim': 'sun #c9772c', 'canyon-step': 'rock #8a4428', 'canyon-step2': 'rock #6a3220', 'canyon-floor': 'sand #4a2418', land2: 'land #7d7f4a',
   up: 'atom #e8684a', down: 'atom #4f86d8', force: 'plastic #e8d27a', sodium: 'atom #9a66d8', chlorine: 'atom #4bc04b', edge: 'plastic #7d858c',
   tails: 'plastic #e2c46a', plate: 'shell #eee9dc', veil: 'cell #a9c0e6', whip: 'cell #9fb4d8', eyespot: 'cell #d8402c', spark: 'lamp #7fd8ff', 'disc-stack': 'cell #2f6b28', fibre: 'hair #b9a67c', 'cell-plug': 'cell #8a6a48', embryo: 'cell #7a4a26',
   // space
-  'red-spot': '#b0503a', halo: '#efe0c8', ring: 'sand #cdb893', ring2: 'sand #a99470', crack: '#7a4a36', ray: '#dcdad4', 'nucleus-ice': 'rock #cfd6da',
+  'red-spot': 'gas #bf5538', zone: 'gas #efe2c8', 'belt-dark': 'gas #a56a48', 'belt-mid': 'gas #c79a72', 'belt-deep': 'gas #7d4a34', 'belt-grey': 'gas #a89a8a', festoon: 'gas #7f8fa0', ring: 'plain #d8c7a2', ring2: 'plain #bfac88', ring3: 'plain #6e6250', ring4: 'plain #e9dcba', wall2: 'rock #8f8a84', peak: 'rock #b5afa6', crack: '#7a4a36', ray: '#dcdad4', 'nucleus-ice': 'rock #cfd6da',
   'star-white': 'lamp #f4f1ea', 'star-blue': 'lamp #a9c6ff', 'star-gold': 'lamp #ffd98a', 'star-pink': 'lamp #ffb3b8', lane: 'mist #3a2418', shell: 'mist #e0704a', inner: 'mist #7fd0c8', disc: 'mist #d9d3ff', node: 'lamp #ffd98a',
   from: 'moon #4f86c4', to: 'moon #b5b1a8', 'sea-ball': 'moon #2f6ea8', hall: 'paint #d8743a', floor: '#8a7a62',
   // animals: "far" is the shaded far side of anything
@@ -99,11 +103,13 @@ export interface Look {
   regions: { where: Region; surface: Surface }[];
   tones: Record<string, Surface>;
   /** settings of the main surface */
-  tune: Pick<Part, 'gloss' | 'grain' | 'thick' | 'scale' | 'run'>;
+  tune: Pick<Part, 'gloss' | 'grain' | 'thick' | 'scale' | 'bump' | 'run'>;
   /** share of the size up to which gaps close to dark seams */
   seam?: number;
   /** painted regions fade into each other */
   soft?: boolean;
+  /** a world seen from space: hills and waves are too small to see */
+  globe?: boolean;
   /** every disc in the drawing is a ball of its own */
   balls?: boolean;
 }
@@ -165,7 +171,7 @@ function extend(look: Look, text: string): Look {
         else out.regions.push({ where: { kind: head }, surface: surface(words, clause) });
         break;
       case 'plain-regions': out.regions = []; break;
-      case 'gloss': case 'grain': case 'thick': case 'scale': out.tune[head] = number(words.shift(), clause); break;
+      case 'gloss': case 'grain': case 'thick': case 'scale': case 'bump': out.tune[head] = number(words.shift(), clause); break;
       case 'round': out.tune.thick = 9; break;
       case 'flat': out.tune.thick = 0.01; break;
       case 'run': out.tune.run = words.shift() as Part['run']; break;
@@ -174,6 +180,7 @@ function extend(look: Look, text: string): Look {
       case 'soft': out.soft = true; break;
       case 'hard': out.soft = false; break;
       case 'balls': out.balls = true; break;
+      case 'globe': out.globe = true; break;
       default:
         if (!head.endsWith(':')) throw new Error(`"${head}" in "${clause}" is not understood`);
         out.tones[head.slice(0, -1)] = surface(words, clause);
