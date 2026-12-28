@@ -2,7 +2,7 @@
 
 ## Drawings
 
-Nearly everything on the board was drawn for this game: 1045 of the 1097 silhouettes in `scripts/art/*.mjs`, and all the
+Nearly everything on the board was drawn for this game: 1051 of the 1103 silhouettes in `scripts/art/*.mjs`, and all the
 towers, bridges, planets, galaxies, molecules, ships, aircraft, cars and many more that the code in `src/art/builders/`
 draws. The other 52 silhouettes come from open icon collections. They were trimmed, sometimes turned or cut down to one
 part, measured for this game and given colours and materials.

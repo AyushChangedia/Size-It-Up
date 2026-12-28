@@ -9,12 +9,6 @@ const both = (make) => [make((pts) => pts, 1), make(flip, -1)];
 /** A jointed insect leg from points [x, y, half width]. */
 const limb = (...pts) => [tube(pts), ...pts.slice(1).map(([x, y, r]) => dot(x, y, r, false))];
 
-/** Membrane, arm and finger bones of a wing in percent of the wingspan, for the right side; `on` mirrors it. */
-const batWing = (on) => [
-  as('membrane', f(on('2.4,5 9,4 15,0 20,-4! 28,-5.4 38,-3.6 46,1 50,7.4! 45,9 41.6,12 38.6,17.4! 33,15.4 27.6,17.8 23.6,23.4! 17.6,20 10,20.4 5.4,24.4! 4,20 3,12'))),
-  as('shade', k(on('20,-3.6 22,10 23.6,23'), 0.34), k(on('20,-3.6 32,4 38.6,17'), 0.34), k(on('10.4,9.6 9,15 5.6,24'), 0.3)),
-  as('fingers', l(on('2.6,5 6.4,7.4 10.4,9.6'), 1.5), l(on('10.4,9.6 15,3.4 20,-3.8'), 1.1), l(on('20,-3.8 34,-3.8 44,0.4 49.8,7.2'), 0.5), l(on('20,-3.8 31,3.6 38.4,17'), 0.45), l(on('20,-3.8 22.4,9.6 23.5,23'), 0.45), l(on('20,-4 20.6,-6.4 22.2,-7.2'), 0.6)),
-];
 
 /** Cricket and weta from the side, in percent of the body: a heavy jumping leg, long feelers. */
 const hopper = (winged) => [
@@ -76,11 +70,6 @@ export const winged = {
   weta: { at: { body: ['x', 0, 100] }, shapes: hopper(false) },
   // Emperor dragonfly from above, in millimetres.
   // A bat with spread wings, in percent of the wingspan.
-  bat: { at: { wingspan: ['x', -50, 50], length: ['y', 0, 21] }, sym: true, shapes: [
-    ...both((on) => batWing(on)), as('fingers', ...both((on) => [l(on('1.8,19 3,22 3.6,24.6'), 0.8), l(on('3.6,24.4 3.2,26.2'), 0.4), l(on('3.6,24.4 4.4,26'), 0.4)])),
-    body('0,3 2.6,4 4.6,7 5,12 4,17 2.2,20.4 0,21'), as('hood', body('0,2 2.4,2.6 3.9,5.4 3.6,8 1.8,9.4 0,9.8')), as('ear', ...both((on) => f(on('0.8,0.9 1.2,-2 2.6,-4! 3.4,-1.4 2.9,1.6')))), as('lip', ...both((on) => f(on('1.4,0.6 1.7,-1.4 2.5,-2.8! 2.8,-0.8 2.4,1')))),
-    as('hood', body('0,0 1.7,0.4 2.8,2 2.5,3.9 1.2,5.2 0,5.5')), as('dark', ...both((on) => dot(Number(on('1.3,2').split(',')[0]), 2.1, 0.36, false)), ell(0, 3.7, 0.55, 0.36), k('-0.8,4.5 0,4.8 0.8,4.5', 0.18)),
-  ] },
   // Yi qi gliding, seen from above: skin wings on a rod from the wrist, feathers on body and arms.
   yi: { at: { wingspan: ['x', -50, 50] }, sym: true, shapes: [
     ...both((on) => [as('membrane', f(on('3,12 12,9 22,5 30,2.4 40,4 47,8 50,13.6! 45,18.6 40,24.4! 32,24.6 25,29! 17,27.6 9,31.6 4,34!'))), as('shade', k(on('30,3 38,12 40,24'), 0.4), k(on('24,6 25,18 25,28.6'), 0.4)), as('fingers', l(on('3,12 10,11.6 16,13 24,7 31,3'), 1.2), l(on('31,3 42,5 49.6,13.4'), 0.6), l(on('24,7 27,18 40,24'), 0.5), l(on('31,3 33,-1 32.4,-3.6'), 0.5), l(on('30,3.4 30,-0.6 28.4,-2.4'), 0.5)), ...range(9).map((i) => as('plume', l(on(`${5 + i * 2.6},${12.4 - i * 0.6} ${5.6 + i * 2.5},${19.6 - i * 0.7}`), 0.9)))]),
