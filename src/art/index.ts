@@ -1,4 +1,5 @@
 import * as fishes from './builders/fishes';
+import * as cars from './builders/cars';
 import * as flat from './builders/flat';
 import * as micro from './builders/micro';
 import * as nature from './builders/nature';
@@ -26,6 +27,7 @@ export const builders: Record<string, Builder> = {
   ...(tiny as unknown as Record<string, Builder>),
   ...(heavens as unknown as Record<string, Builder>),
   ...(gadgets as unknown as Record<string, Builder>),
+  ...(cars as unknown as Record<string, Builder>),
 };
 
 interface Glyph {

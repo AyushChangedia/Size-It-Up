@@ -206,7 +206,8 @@ export function flatten(art: Art, look: Look, k: number, pad: number): { layer: 
           paint.globalCompositeOperation = map.globalCompositeOperation = 'source-atop';
           paint.lineWidth = map.lineWidth = s[2];
           paint.stroke(path!);
-          if (part) map.stroke(path!);
+          // A line of a few pixels is only a colour: with joints on both sides it would look ragged.
+          if (part && s[2] * k > 3) map.stroke(path!);
         } else {
           if (!cuts) { cuts = place(board(w, h)); cuts.setTransform(1, 0, 0, 1, 0, 0); cuts.fillStyle = '#000'; cuts.fillRect(0, 0, w, h); place(cuts); }
           cuts.strokeStyle = '#f00';

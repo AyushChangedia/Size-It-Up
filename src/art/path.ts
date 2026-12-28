@@ -86,3 +86,22 @@ export const seeded = (text: string): (() => number) => {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 };
+
+/** Curve through the points, straight into and out of the corners. */
+export const outline = (pts: Pt[], corner: boolean[], closed = true): string => {
+  const c = pts.length;
+  const at = (i: number) => (closed ? ((i % c) + c) % c : Math.max(0, Math.min(c - 1, i)));
+  let d = `M${n(pts[0][0])} ${n(pts[0][1])}`;
+  for (let i = 0; i < (closed ? c : c - 1); i++) {
+    const [a, b, e, f] = [at(i - 1), i, at(i + 1), at(i + 2)];
+    const lean = (p: number, q: number, r: number, dir: number): Pt => (corner[q] ? pts[q] : [pts[q][0] + dir * (pts[r][0] - pts[p][0]) * 0.17, pts[q][1] + dir * (pts[r][1] - pts[p][1]) * 0.17]);
+    d += `C${[lean(a, b, e, 1), lean(b, e, f, -1), pts[e]].flat().map(n).join(' ')}`;
+  }
+  return closed ? `${d}z` : d;
+};
+
+/** The same for points written as "x,y x,y!", where ! makes a corner. */
+export const through = (text: string, at: (x: number, y: number) => Pt = (x, y) => [x, y], closed = true): string => {
+  const words = text.trim().split(/\s+/);
+  return outline(words.map((q) => at(...(q.replace('!', '').split(',').map(Number) as Pt))), words.map((q) => q.endsWith('!')), closed);
+};

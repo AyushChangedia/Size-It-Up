@@ -1,4 +1,4 @@
-import { ellipse, rect, smooth, type Pt } from '../path';
+import { type Pt, ellipse, outline, rect, smooth } from '../path';
 import type { Shape } from '../types';
 
 /**
@@ -244,17 +244,4 @@ export const scene = (name: string, x: number, y: number, w: number, h: number):
     }
     return strokes;
   });
-};
-
-/** A closed curve through the points, straight into and out of the corners. */
-const outline = (pts: Pt[], corner: boolean[]): string => {
-  const c = pts.length;
-  const at = (i: number) => ((i % c) + c) % c;
-  let d = `M${pts[0].map((v) => +v.toFixed(1)).join(' ')}`;
-  for (let i = 0; i < c; i++) {
-    const [a, b, e, f] = [at(i - 1), i, at(i + 1), at(i + 2)];
-    const lean = (p: number, q: number, r: number, sharp: boolean, dir: number): Pt => (sharp ? [pts[q][0], pts[q][1]] : [pts[q][0] + dir * (pts[r][0] - pts[p][0]) * 0.17, pts[q][1] + dir * (pts[r][1] - pts[p][1]) * 0.17]);
-    d += `C${[lean(a, b, e, corner[b], 1), lean(b, e, f, corner[e], -1), pts[e]].flat().map((v) => +v.toFixed(1)).join(' ')}`;
-  }
-  return `${d}z`;
 };
