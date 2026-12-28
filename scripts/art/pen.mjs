@@ -57,10 +57,14 @@ export const limb = (pts) => [dot(...pts[0], false), ...tail(pts)];
 export const stripes = (...bands) => as('black', ...bands.map((pts) => ({ ...tube(pts), kind: 'c' })));
 /** Bands around a leg: [from, to, height], a little lower in the middle. */
 export const rings = (list, w) => stripes(...list.map(([a, b, y]) => [[a - 1, y - 0.6, w * 0.7], [(a + b) / 2, y + 0.9, w], [b + 1, y - 0.6, w * 0.7]]));
+/** A soft stain on what is there already, strongest in the middle of an ellipse and gone at its edge: light, shade or colour without a border. */
+export const soft = (tone, x, y, rx, ry = rx, alpha = 0.5) => ({ ...ell(x, y, rx, ry), kind: 'g', tone, alpha });
+/** The same as a brush stroke along [x, y, radius]. */
+export const brush = (tone, pts, alpha = 0.4) => pts.slice(0, -1).flatMap(([x, y, r], i) => { const [u, v, q] = pts[i + 1]; const n = Math.max(1, Math.round(Math.hypot(u - x, v - y) / (Math.min(r, q) * 0.7))); return range(n + (i === pts.length - 2 ? 1 : 0)).map((j) => soft(tone, x + ((u - x) * j) / n, y + ((v - y) * j) / n, r + ((q - r) * j) / n, r + ((q - r) * j) / n, alpha)); });
 /** A steady stand-in for chance: always the same number from 0 to 1 for the same i. */
 export const chance = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
-/** An outline whose edge runs out into locks of hair: every stretch gets points that lie `out` further from the middle. */
-export const locks = (pts, out) => {
+/** An outline whose edge runs out into locks of hair: every stretch gets points that lie `out` further from the middle. With `hang` they hang down and the upper edge stays smooth. */
+export const locks = (pts, out, hang = false) => {
   const q = pts.split(' ').map((v) => v.split(',').map(Number));
   const [cx, cy] = [q.reduce((s, v) => s + v[0], 0) / q.length, q.reduce((s, v) => s + v[1], 0) / q.length];
   return q.flatMap(([x, y], i) => {
@@ -70,8 +74,8 @@ export const locks = (pts, out) => {
       const [a, b] = [x + (u - x) * t, y + (v - y) * t];
       const [c, d] = [x + (u - x) * (t + 0.12 + m * 0.18), y + (v - y) * (t + 0.12 + m * 0.18)];
       const r = Math.hypot(c - cx, d - cy);
-      const far = out * (0.45 + n * 0.95);
-      return [`${a.toFixed(1)},${b.toFixed(1)}`, `${(c + ((c - cx) / r) * far).toFixed(1)},${(d + ((d - cy) / r) * far + far * 0.35).toFixed(1)}!`];
+      const far = out * (0.45 + n * 0.95) * (hang ? Math.max(0.08, (d - cy) / r) : 1);
+      return hang ? [`${a.toFixed(1)},${b.toFixed(1)}`, `${(c + ((c - cx) / r) * far * 0.3).toFixed(1)},${(d + far).toFixed(1)}!`] : [`${a.toFixed(1)},${b.toFixed(1)}`, `${(c + ((c - cx) / r) * far).toFixed(1)},${(d + ((d - cy) / r) * far + far * 0.35).toFixed(1)}!`];
     });
   }).join(' ');
 };

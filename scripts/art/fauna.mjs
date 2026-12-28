@@ -11,7 +11,6 @@ const strider = (hx, hy, ax, ay, fx, fy, t = 1) => [
 ];
 
 export const fauna = {
-  // ───────── birds, bill tip to tail tip ─────────
 
   // ───────── birds, standing height ─────────
   'terror-bird': { m: y(0, 1), shapes: [

@@ -44,6 +44,7 @@ import { titans } from './titans.mjs';
 import { pterosaurs } from './pterosaurs.mjs';
 import { crocs } from './crocs.mjs';
 import { seadragons } from './seadragons.mjs';
+import { hoofedOnes } from './hoofed.mjs';
 import { shores } from './shores.mjs';
 import { pantry } from './pantry.mjs';
 import { closeups } from './closeups.mjs';
@@ -131,7 +132,7 @@ function normalise(shapes, opt) {
   if (opt.only) list = list.filter((_, i) => opt.only.includes(i));
   let b = [Infinity, Infinity, -Infinity, -Infinity];
   for (const s of list) {
-    if (s.kind === 'k' || s.kind === 'c') continue; // cut marks never extend the silhouette
+    if (s.kind === 'k' || s.kind === 'c' || s.kind === 'g') continue; // cut marks and stains never extend the silhouette
     const q = bbox(s.segs);
     const pad = (s.stroke || 0) / 2;
     b = [Math.min(b[0], q[0] - pad), Math.min(b[1], q[1] - pad), Math.max(b[2], q[2] + pad), Math.max(b[3], q[3] + pad)];
@@ -145,6 +146,10 @@ function normalise(shapes, opt) {
     k,
     b,
     s: list.map((s) => {
+      if (s.kind === 'g') {
+        const [x0, y0, x1, y1] = bbox(transform(s.segs, [k, 0, 0, k, -b[0] * k, -b[1] * k])).map(Math.round);
+        return ['g', Math.round((x0 + x1) / 2), Math.round((y0 + y1) / 2), Math.max(1, Math.round((x1 - x0) / 2)), s.alpha, s.tone, Math.max(1, Math.round((y1 - y0) / 2))];
+      }
       const d = toCompact(transform(s.segs, [k, 0, 0, k, -b[0] * k, -b[1] * k]));
       if (s.kind === 'c') return ['c', d, ...(s.tone ? [s.alpha ?? 1, s.tone] : [])];
       if (s.kind === 'k') return ['k', d, +(s.stroke * k).toFixed(1), ...(s.tone ? [s.tone] : [])];
@@ -185,7 +190,7 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals, winged, music, goods, sights, growth, beasts, hunters, hounds, hides, deep, insects, bugs, armour, slippery, saurians, titans, pterosaurs, crocs, seadragons, shores, pantry, worthies, primates, furry, waterside, skyscrapers, closeups].flatMap(Object.entries)) {
+for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals, winged, music, goods, sights, growth, beasts, hunters, hounds, hides, deep, insects, bugs, armour, slippery, saurians, titans, pterosaurs, crocs, seadragons, hoofedOnes, shores, pantry, worthies, primates, furry, waterside, skyscrapers, closeups].flatMap(Object.entries)) {
   const g = normalise(dr.shapes.flat(4), dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;

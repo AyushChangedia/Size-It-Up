@@ -61,6 +61,17 @@ export const setGeo = (outlines: Record<string, GeoOutline>): void => {
 const cache = new Map<string, Art>();
 const FALLBACK: Art = { w: 1000, h: 1000, s: [['p', 'M500 0A500 500 0 1 1 499 0z']] };
 
+/** Shapes of silhouettes are stored a little shorter; soft stains as centre, half width, strength, name, half height. */
+const unpack = (one: unknown): Shape => {
+  const [kind, ...rest] = one as [string, ...any[]];
+  if (kind === 'g') {
+    const [x, y, rx, a, tone, ry] = rest;
+    return ['g', x, y, rx, [[0, a], [0.25, a * 0.86], [1, 0]], tone, ry, true];
+  }
+  const [d, x, a, tone] = rest;
+  return (kind === 'p' ? ['p', d, x === 'e' ? 'e' : '', a ?? undefined, tone] : [kind, d, x ?? undefined, a ?? undefined, tone]) as Shape;
+};
+
 export type Dimension = 'length' | 'height' | 'width' | 'diameter' | 'depth' | 'wingspan';
 
 export function resolveArt(ref: ArtRef, id: string): Art {
@@ -70,7 +81,7 @@ export function resolveArt(ref: ArtRef, id: string): Art {
   let art: Art;
   if (typeof ref === 'string') {
     const g = glyphs[key];
-    art = g ? { ...g, s: g.s.map((s) => { const [t, d, x, a, tone] = s as [string, string, any, any, string?]; return (t === 'p' ? ['p', d, x === 'e' ? 'e' : '', a ?? undefined, tone] : [t, d, x ?? undefined, a ?? undefined, tone]) as Shape; }) } : FALLBACK;
+    art = g ? { ...g, s: g.s.map(unpack) } : FALLBACK;
   } else if (ref.k === 'geo') {
     const o = geo[ref.id as string];
     art = o ? { w: o[0], h: o[1], s: [...(o[6] ? [['p', o[6], '', 1, 'open-sea'], ['k', o[2], 26, 'shallows']] as Shape[] : []), ['p', o[2], 'e'], ...Object.entries(o[5] ?? {}).map(([zone, d]): Shape => ['c', d, 1, zone])] } : FALLBACK;

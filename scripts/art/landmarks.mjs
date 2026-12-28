@@ -5,7 +5,6 @@ import { F, R, T, arch, body, dome, dot, f, hl, k, mirror, p, pc, pk, pl, vl } f
 const y = { sym: true };
 
 export const landmarks = {
-  // ───────── people ─────────
   // ───────── more animals ─────────
   dolphin: {
     shapes: [

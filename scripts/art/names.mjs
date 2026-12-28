@@ -3,10 +3,6 @@
 // The numbers are those of the pieces in drawing order; "strokes", "fills", "cuts", "lines" and "rest" name many at once (pieces.mjs).
 export const names = {
   // animals
-  moose: 'far 0 1, antler 4 5',
-  goat: 'far 0 1, horn 4 5',
-  antelope: 'far 0 1, horn 4 5',
-  okapi: 'white 0 1 12-19',
   tapir: 'white 0, far 3 4',
   sloth: 'trunk 0 1 6, black 4 5',
   mole: 'paw 0 2 3 5',
