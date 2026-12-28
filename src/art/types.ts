@@ -4,14 +4,14 @@
  * Coordinates use the drawing's own units: origin top-left, y pointing down.
  */
 export type Shape =
-  /** filled path: data, 'e' for the even-odd rule, opacity */
-  | ['p', string, ('e' | '')?, number?]
-  /** cut-out: shows the background, strength 0–1 */
-  | ['c', string, number?]
-  /** cut line: data, width */
-  | ['k', string, number]
-  /** drawn line: data, width, opacity */
-  | ['s', string, number, number?]
+  /** filled path: data, 'e' for the even-odd rule, opacity, tag of its surface such as "wood" (see look.ts) */
+  | ['p', string, ('e' | '')?, number?, string?]
+  /** cut-out: shows the background, strength 0–1, tag of the surface seen instead, such as "glass" */
+  | ['c', string, number?, string?]
+  /** cut line: data, width, tag */
+  | ['k', string, number, string?]
+  /** drawn line: data, width, opacity, tag */
+  | ['s', string, number, number?, string?]
   /** soft glow: centre x, centre y, radius, [position, opacity] stops */
   | ['g', number, number, number, [number, number][]]
   /** centred text: string, x, baseline y, size, painted as cut-out or ink */

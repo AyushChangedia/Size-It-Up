@@ -59,7 +59,7 @@ export function resolveArt(ref: ArtRef, id: string): Art {
   let art: Art;
   if (typeof ref === 'string') {
     const g = glyphs[key];
-    art = g ? { ...g, s: g.s.map((s) => { const [t, d, x, a] = s as [string, string, any, number?]; return (t === 'p' ? ['p', d, x === 'e' ? 'e' : '', a] : t === 'c' ? ['c', d] : [t, d, x, a]) as Shape; }) } : FALLBACK;
+    art = g ? { ...g, s: g.s.map((s) => { const [t, d, x, a, tone] = s as [string, string, any, any, string?]; return (t === 'p' ? ['p', d, x === 'e' ? 'e' : '', a ?? undefined, tone] : [t, d, x ?? undefined, a ?? undefined, tone]) as Shape; }) } : FALLBACK;
   } else if (ref.k === 'geo') {
     const o = geo[ref.id as string];
     art = o ? { w: o[0], h: o[1], s: [['p', o[2], 'e']] } : FALLBACK;
