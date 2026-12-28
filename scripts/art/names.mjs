@@ -21,7 +21,6 @@ export const names = {
   'whale-shark': 'far 2, pale 5-28',
   'great-white': 'far 2 3',
   hammerhead: 'far 2',
-  'crown-of-thorns': 'spike strokes',
   tuna: 'far 2 6',
   marlin: 'far 3',
   coelacanth: 'far 5',

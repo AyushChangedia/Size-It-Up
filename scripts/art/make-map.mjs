@@ -4,7 +4,6 @@ import fs from 'node:fs';
 const G = 'game-icons', P = 'pinhead', F = 'fa7-solid', M = 'mdi', H = 'healthicons';
 const L = `
 camel G:camel
-spider3 H:animal-spider
 tick H:animal-tick {"rot":90}
 starfish G:sea-star
 seahorse G:seahorse

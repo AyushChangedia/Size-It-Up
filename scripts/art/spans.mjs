@@ -9,10 +9,10 @@ export const spans = {
   camel: { hump: up(0.02) }, 'christ-redeemer': { figure: y(0, 0.79), armspan: x(0, 1) }, 
   copepod: { body: x(0, 1) }, 'empire-state': { roof: up(0.14) },
   'hot-dog': { bun: x(0.0427, 0.9573) }, kidneys: { length: y(0, 0.81) },
-  mantis: { body: x(0, 1) }, millipede: { body: x(0, 0.95) },
+  mantis: { body: x(0, 1) }, 
   narwhal: { body: x(0, 0.714) }, nose: { length: y(0, 0.76) }, paraceratherium: { shoulder: up(0.29) },
   'patch-cable': { thickness: y(0.2436, 0.7564) }, 
-  sloth: { hb: x(0.07, 1) }, snail: { shell: x(0.04, 0.74) }, spider3: { legspan: x(0, 1), body: y(0.25, 0.88) },
+  sloth: { hb: x(0.07, 1) }, snail: { shell: x(0.04, 0.74) }, 
   'statue-of-liberty': { figure: y(0, 0.54), total: y(0, 1) }, 'stick-insect': { total: x(0, 1) }, stingray: { disc: x(0, 1) },
   tapir: { hb: x(0, 0.97) }, teacup: { height: y(0, 1) }, 'thin-vessel': { inner: y(0.1277, 0.8723) }, tick: { body: x(0, 0.86) }, tortoise: { shell: x(0, 0.76) },
   

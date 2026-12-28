@@ -340,16 +340,35 @@ function body(ctx: CanvasRenderingContext2D, thing: Subject, b: Box, ground: num
 
 interface Mark { left: number; right: number; y: number }
 
+/** The same line, `d` pixels to the left of its way: outside the curve it follows. */
+const beside = (line: [number, number][], d: number): [number, number][] =>
+  line.map(([x, y], i) => {
+    const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [x + (d * (b[1] - a[1])) / len, y - (d * (b[0] - a[0])) / len];
+  });
+
 /** Dimension line along the measured stretch, with its size above the shape. */
 function caption(ctx: CanvasRenderingContext2D, s: Scene, b: Body, box: Box, lensTop: number, label: string, color: string, before?: Mark, avoid?: { x: number; y: number }): Mark {
-  const [axis, p, q] = b.span;
+  const [axis, p, q, curve] = b.span;
   const tiny = Math.max(box.w, box.h) < TINY;
   let top = tiny ? lensTop : box.y;
+  let [m0, m1] = axis === 'x' && !tiny ? [box.x + p * box.w, box.x + q * box.w] : [box.x, box.x + box.w];
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
   if (!tiny) {
     ctx.beginPath();
-    if (axis === 'x') {
+    if (curve) {
+      const line = beside(curve.map(([u, v]) => [box.x + u * box.w, box.y + v * box.h]), 11);
+      line.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      for (const [end, next] of [[line[0], line[1]], [line[line.length - 1], line[line.length - 2]]]) {
+        const d = Math.hypot(next[0] - end[0], next[1] - end[1]) || 1;
+        const [nx, ny] = [((next[1] - end[1]) / d) * 4.5, ((end[0] - next[0]) / d) * 4.5];
+        ctx.moveTo(end[0] - nx, end[1] - ny); ctx.lineTo(end[0] + nx, end[1] + ny);
+      }
+      [m0, m1] = [Math.min(...line.map((o) => o[0])), Math.max(...line.map((o) => o[0]))];
+      top = Math.min(...line.map((o) => o[1]));
+    } else if (axis === 'x') {
       const [x0, x1] = [box.x + Math.min(p, q) * box.w, box.x + Math.max(p, q) * box.w];
       const y = Math.max(box.y - 11, 26);
       ctx.moveTo(x0, y - 4.5); ctx.lineTo(x0, y + 4.5); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.moveTo(x1, y - 4.5); ctx.lineTo(x1, y + 4.5);
@@ -366,7 +385,6 @@ function caption(ctx: CanvasRenderingContext2D, s: Scene, b: Body, box: Box, len
   if (!label) return { left: 0, right: -1, y: 0 };
   ctx.font = `650 15px ${FONT}`;
   const w = ctx.measureText(label).width;
-  const [m0, m1] = axis === 'x' && !tiny ? [box.x + p * box.w, box.x + q * box.w] : [box.x, box.x + box.w];
   const x = clamp((m0 + m1) / 2, w / 2 + 10, s.w - w / 2 - 10);
   let y = Math.max(18, top - 10);
   if (avoid && x + w / 2 > avoid.x - 20 && x - w / 2 < avoid.x + 20 && y > avoid.y - 22 && y - 12 < avoid.y + 18) y = avoid.y > 44 ? avoid.y - 23 : avoid.y + 32;

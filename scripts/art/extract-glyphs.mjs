@@ -47,6 +47,9 @@ import { seadragons } from './seadragons.mjs';
 import { hoofedOnes } from './hoofed.mjs';
 import { trunkedOnes } from './trunked.mjs';
 import { marsupials } from './marsupials.mjs';
+import { remains } from './remains.mjs';
+import { crawlers } from './crawlers.mjs';
+import { drifters } from './drifters.mjs';
 import { shores } from './shores.mjs';
 import { pantry } from './pantry.mjs';
 import { closeups } from './closeups.mjs';
@@ -124,6 +127,19 @@ function shapesFromBody(body) {
   return shapes;
 }
 
+/** Solid strokes that follow each other and look the same become one: hundreds of bristles are then a single piece. */
+function merged(list) {
+  const out = [];
+  for (const s of list) {
+    const last = out.at(-1);
+    const [kind, , ...how] = s;
+    const solid = kind === 'k' || (kind === 's' && (s[3] ?? 1) === 1);
+    if (solid && last?.[0] === kind && String(last.slice(2)) === String(how)) last[1] += s[1];
+    else out.push([...s]);
+  }
+  return out;
+}
+
 /** Rotate / flip / crop / scale so that the longest side is SIZE units. */
 function normalise(shapes, opt) {
   let m = [1, 0, 0, 1, 0, 0];
@@ -192,13 +208,20 @@ for (const [id, spec] of Object.entries(map)) {
   if (opt.sym) rec.y = 1; // symmetric: never mirrored
   out[id] = rec;
 }
-for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals, winged, music, goods, sights, growth, beasts, hunters, hounds, hides, deep, insects, bugs, armour, slippery, saurians, titans, pterosaurs, crocs, seadragons, hoofedOnes, trunkedOnes, marsupials, shores, pantry, worthies, primates, furry, waterside, skyscrapers, closeups].flatMap(Object.entries)) {
+for (const [id, dr] of [drawings, landmarks, bridges, things, household, people, wild, wildlife, marvels, products, aircraft, creatures, critters, fauna, flora, trees, places, mammals, winged, music, goods, sights, growth, beasts, hunters, hounds, hides, deep, insects, bugs, armour, slippery, saurians, titans, pterosaurs, crocs, seadragons, hoofedOnes, trunkedOnes, marsupials, remains, crawlers, drifters, shores, pantry, worthies, primates, furry, waterside, skyscrapers, closeups].flatMap(Object.entries)) {
   const g = normalise(dr.shapes.flat(4), dr);
   const rec = { w: g.w, h: g.h, s: g.s, by: 'own' };
   if (dr.m) rec.m = dr.m;
   if (dr.ms) rec.ms = dr.ms;
-  // `at` gives the measured stretches in the units of the drawing itself.
-  if (dr.at) rec.ms = Object.fromEntries(Object.entries(dr.at).map(([name, [axis, from, to]]) => { const i = axis === 'x' ? 0 : 1; const t = (v) => +((v - g.b[i]) / (g.b[i + 2] - g.b[i])).toFixed(4); return [name, [axis, t(from), t(to)]]; }));
+  // `at` gives the measured stretches in the units of the drawing itself: ['x', from, to], or ['along', points] for what is measured along a curve.
+  if (dr.at) {
+    const share = (v, i) => +((v - g.b[i]) / (g.b[i + 2] - g.b[i])).toFixed(4);
+    rec.ms = Object.fromEntries(Object.entries(dr.at).map(([name, [axis, from, to]]) => {
+      if (axis === 'along') return [name, ['x', 0, +(from.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - from[i][0], y - from[i][1]), 0) / (g.b[2] - g.b[0])).toFixed(4), from.map(([x, y]) => [share(x, 0), share(y, 1)])]];
+      const i = axis === 'x' ? 0 : 1;
+      return [name, [axis, share(from, i), share(to, i)]];
+    }));
+  }
   if (dr.sym) rec.y = 1;
   if (out[id]) problems.push(`${id}: defined twice`);
   out[id] = rec;
@@ -211,6 +234,7 @@ for (const [id, text] of Object.entries(names)) {
   if (!out[id]) { problems.push(`names for unknown glyph ${id}`); continue; }
   try { out[id] = namePieces(out[id], text); } catch (e) { problems.push(`${id}: ${e.message}`); }
 }
+for (const one of Object.values(out)) one.s = merged(one.s);
 const file = path.join(here, '../../src/art/glyphs.json');
 const broken = Object.keys(out).filter((name) => /NaN|undefined|Infinity/.test(JSON.stringify(out[name]))); if (broken.length) throw new Error(`Broken paths in ${broken.join(', ')}`);
 fs.writeFileSync(file, `{\n${Object.entries(out).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n')}\n}\n`);

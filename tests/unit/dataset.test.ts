@@ -58,9 +58,9 @@ describe('drawings', () => {
       if (!hasArt(o.art)) return 'no drawing';
       const art = resolveArt(o.art, o.id);
       if (!(art.w > 0 && art.h > 0) || !art.s.length) return 'empty drawing';
-      const [axis, a, b] = measuredSpan(art, o.art, o.dimension);
+      const [axis, a, b, curve] = measuredSpan(art, o.art, o.dimension);
       if (axis !== 'x' && axis !== 'y') return 'no axis';
-      if (!(a >= -0.02 && b <= 1.02 && b - a > 0.02)) return `span ${a}–${b}`;
+      if (!(a >= -0.02 && (b <= 1.02 || curve) && b - a > 0.02)) return `span ${a}–${b}`; // along a curve it can be longer than the drawing is wide
       const { w, h } = extent({ art, span: [axis, a, b] }, o.meters);
       if (!(w > 0 && h > 0 && Number.isFinite(w / h))) return 'no extent';
       if (JSON.stringify(art.s).match(/NaN|undefined|Infinity/)) return 'broken path';

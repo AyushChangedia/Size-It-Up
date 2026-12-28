@@ -74,7 +74,7 @@
 @media (min-width: 900px) {
   .play-bar { padding-inline: 18px; gap: 14px; }
   .play-where { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 22px; }
-  .controls { grid-template-columns: minmax(200px, 1fr) minmax(440px, 660px) minmax(200px, 1fr); gap: 28px; padding: 6px 32px 22px; align-items: start; }
+  .controls { grid-template-columns: minmax(min(200px, 21vw), 1fr) minmax(0, 660px) minmax(min(200px, 21vw), 1fr); gap: 28px; padding: 6px 32px 22px; align-items: start; }
   .caption { padding-block-start: 8px; }
   .caption.yours { order: 3; text-align: end; flex-direction: row-reverse; }
   .caption.yours .value { justify-content: flex-end; }

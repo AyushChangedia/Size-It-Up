@@ -572,7 +572,7 @@ export const tests = [
     name: 'fits every screen',
     async run({ page, url, shot }) {
       await home(page, url);
-      for (const [w, h] of [[320, 568], [360, 640], [412, 915], [768, 1024], [844, 390], [1024, 700], [1920, 1080]]) {
+      for (const [w, h] of [[320, 568], [360, 640], [412, 915], [768, 1024], [844, 390], [900, 600], [1024, 700], [1920, 1080]]) {
         await page.setViewportSize({ width: w, height: h });
         await page.goto(url);
         assert.equal(await overflow(page), 0, `home at ${w} by ${h}`);

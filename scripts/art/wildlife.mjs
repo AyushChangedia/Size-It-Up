@@ -5,7 +5,6 @@ import { shade } from './upright.mjs';
 const flip = (pts, c) => pts.trim().split(/\s+/).map((q) => { const [x, y] = q.split(','); return `${x},${+(2 * c - Number(String(y).replace('!', ''))).toFixed(2)}${q.endsWith('!') ? '!' : ''}`; }).join(' ');
 /** The same shape above and below the axis y = c. */
 const both = (pts, c, tool = f) => [tool(pts), tool(flip(pts, c))];
-const inlay = (tone, ...shapes) => as(tone, ...shapes.map((s) => ({ ...s, kind: 'c' })));
 const eye = (x, y, r) => [as('white', dot(x, y, r, false)), as('dark', dot(x + r * 0.2, y, r * 0.62, false))];
 /** Share of the box between two heights or two places along it. */
 const y = (top, box0, box1) => ['y', +((top - box0) / (box1 - box0)).toFixed(4), 1];
@@ -40,14 +39,6 @@ export const wildlife = {
       ],
     };
   })(),
-  jellyfish: {
-    ms: { bell: ['x', 0, 1], total: ['y', 0, 1] },
-    shapes: [
-      ...range(19).map((i) => { const a = 5 + i * 5; const e = 112 + 26 * Math.abs(Math.sin(i * 2.1)); return l(`${a},46 ${a + 3 * Math.sin(i)},70 ${a - 3 * Math.sin(i * 1.7)},94 ${n1(a + 3 * Math.cos(i * 2.2))},${n1(e)}`, 0.9); }),
-      as('far', f('30,48 25,68 32,88 27,108 34,130! 38,108 35,88 41,68 42,48'), f('44,48 42,72 47,94 43,118 49,146! 54,118 50,94 55,72 55,48'), f('58,48 60,68 66,86 62,106 69,128! 73,106 72,86 71,66 70,48')),
-      f('0,44 4,26 16,10 34,2 50,0 66,2 84,10 96,26 100,44! 94,50 88,45 81,51 74,46 66,52 58,47 50,53 42,47 34,52 26,46 19,51 12,45 6,50'), inlay('gonad', ell(37, 21, 8, 6), ell(63, 21, 8, 6), ell(43, 31, 7, 4.6), ell(57, 31, 7, 4.6)), ...range(11).map((i) => k(`${8 + i * 8.4},42! ${22 + i * 5.6},${n1(33 + 5 * Math.abs(i - 5) / 5)}`, 0.8)),
-    ],
-  },
   // Swordfish in percent of its whole length: flat sword a third as long as the fish, one tall stiff fin right behind the head, no
   // belly fins, a single keel in front of the crescent of the tail.
   swordfish: { ms: { length: ['x', 0, 1] }, shapes: [
@@ -56,10 +47,6 @@ export const wildlife = {
     soft('fair', 54, 6.6, 26, 4.4, 0.8), soft('fair', 26, 4.6, 18, 2.6, 0.7), soft('tint', 48, -6, 26, 3, 0.25), shade(k('70.4,0.7! 67.6,1.4 64.6,2.6', 0.35), k('61.6,-4.8 58.8,-0.6 60.4,4.4', 0.4), k('60.4,-4.4 57.6,-0.2 59,4.2', 0.2), k('100,-0.1! 88,-0.3 74,-0.5', 0.16)),
     ...near(f('4.4,0! 7.6,-0.7 12,0! 7.6,0.7'), 0.25), ...near(f('59.6,3 56.4,6 50.6,12 44.6,18.4! 47.6,11.4 51.4,5.8 55.4,2.2'), 0.35), as('dark', dot(65.6, -1.2, 1.55, false)), as('blueeye', dot(65.6, -1.2, 1.3, false)), as('dark', dot(65.7, -1.2, 0.8, false)), as('gleam', dot(65.2, -1.7, 0.32, false)),
   ].flat(Infinity) },
-  'sea-urchin': {
-    ms: { shell: x(20, 80, 0, 100) },
-    shapes: [...range(72).map((i) => { const a = (i / 72) * 6.2832; const q = i % 9 === 0 ? 50 : 41 + 9 * Math.abs(Math.sin(i * 7.3)); return l(`${n1(50 + 24 * Math.cos(a))},${n1(50 + 24 * Math.sin(a))}! ${n1(50 + (q - 0.7) * Math.cos(a))},${n1(50 + (q - 0.7) * Math.sin(a))}!`, 1.4); }), dot(50, 50, 30, false), ...range(46).map((i) => { const a = i * 2.39996; const q = 25 * Math.sqrt((i + 0.5) / 46); return as('tint', l(`${n1(50 + q * Math.cos(a))},${n1(50 + q * Math.sin(a))}! ${n1(50 + (q * 1.24 + 1.4) * Math.cos(a))},${n1(50 + (q * 1.24 + 1.4) * Math.sin(a))}!`, 1.3)); })],
-  },
   ladybug: beetle([as('black', dot(73, 30, 5.4, false), ...[13, 47].map((a) => dot(58, a, 5.2, false)), ...[21, 39].map((a) => dot(37, a, 5.8, false)), ...[13, 47].map((a) => dot(19, a, 4.6, false)))]),
   nautilus: {
     m: ['x', 0, 1],

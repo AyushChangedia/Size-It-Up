@@ -1,11 +1,9 @@
 // Fruit, leaves, shells and a few odd shapes, laid out straight so that their published length or
 // height runs along one side of the drawing.
-import { F, body, c, dot, ell, f, k, l, mirror, range, tube } from './pen.mjs';
+import { F, body, c, dot, ell, f, k, l, mirror, range } from './pen.mjs';
 
 const x = (a, b) => ['x', a, b];
 const y = (a, b) => ['y', a, b];
-const at = (cx, cy, r, a) => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
-const TURN = Math.PI * 2;
 
 export const flora = {
   // ───────── fruit and leaves ─────────
@@ -30,10 +28,6 @@ export const flora = {
   'conch-shell': { m: x(0, 1), shapes: [
     f('0,41! 7,35 11,27! 16,31 20,20! 26,25 31,10! 38,15 44,3! 54,8 68,1 82,3 93,12 98,26 97,37 91,44 100,50! 93,57 80,61 64,64 50,71 45,77! 40,67 33,66! 30,58 22,58! 19,51 9,48'),
     c('40,45 50,33 64,24 79,21 90,25 92,32 84,39 72,45 60,51 48,53'), k('13,29 10,39 13,48', 1.6), k('23,23 19,38 24,57', 1.7), k('35,14 29,36 36,65', 1.8), k('46,8 56,14 70,12 84,15', 1.4), k('56,60 72,53 88,50', 1.4)] },
-  'crown-of-thorns': { m: x(0, 1), sym: true, shapes: [
-    ell(0, 0, 29, 29), ...range(16).map((i) => { const a = (i / 16) * TURN; return tube([[22 * Math.cos(a), 22 * Math.sin(a), 5.6], [36 * Math.cos(a), 36 * Math.sin(a), 4.2], [46 * Math.cos(a), 46 * Math.sin(a), 2.2], [50 * Math.cos(a), 50 * Math.sin(a), 0.5]]); }),
-    ...range(16).flatMap((i) => { const a = (i / 16) * TURN; return [34.5, 40.5].flatMap((r, j) => [-1, 1].map((s) => l(`${at(0, 0, r, a)}! ${at(0, 0, r + 5, a + s * (0.165 - j * 0.03))}!`, 1))); }),
-    ...range(26).map((i) => { const r = 6 + 18 * Math.sqrt((i + 0.5) / 26); const a = i * 2.4; return k(`${at(0, 0, r, a)}! ${at(0, 0, r + 4.6, a + 0.1)}!`, 1.4); }), dot(0, 0, 2.4)] },
   'mermaids-wineglass': { m: y(0, 1), shapes: [
     f('-12,9 -10.6,4.6 -5,1.4 0,0.4 5,1.4 10.6,4.6 12,9 9,12.4 3.4,14 0,14.6 -3.4,14 -9,12.4'), ...range(11).map((i) => { const a = Math.PI * (0.06 + i * 0.088); return k(`0,7.6! ${-12 * Math.cos(a)},${7.4 + 6.8 * Math.sin(a)}!`, 0.55); }), k('-11,8 -5,5 0,4.4 5,5 11,8', 0.6),
     f('-1,13! 1,13! 1.1,50 1.2,94! -1.2,94! -1.1,50'), ...[[-7, 99.6], [-3.4, 99.8], [0.4, 100], [4, 99.8], [7.4, 99.4]].map(([a, b]) => l(`${a * 0.12},92! ${a * 0.55},96.4 ${a},${b - 0.5}!`, 1))] },

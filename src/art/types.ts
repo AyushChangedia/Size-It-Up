@@ -17,8 +17,11 @@ export type Shape =
   /** centred text: string, x, baseline y, size, painted as cut-out or ink */
   | ['t', string, number, number, number, ('cut' | 'ink')?];
 
-/** A measured stretch of a drawing: axis plus start/end as fractions of its box. */
-export type Span = ['x' | 'y', number, number];
+/**
+ * A measured stretch of a drawing: axis plus start/end as fractions of its box. What is measured along a curve
+ * adds that curve as points in fractions of the box; the stretch is then as long as the curve and may exceed the box.
+ */
+export type Span = [axis: 'x' | 'y', from: number, to: number, curve?: [number, number][]];
 
 export interface Art {
   w: number;

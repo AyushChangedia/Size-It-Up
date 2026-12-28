@@ -47,13 +47,30 @@ describe('true size', () => {
   it('holds for a part, too: every measured stretch lies inside the drawing', () => {
     const wrong = data.objects.flatMap((o) => {
       const art = resolveArt(o.art, o.id);
-      const [axis, from, to] = measuredSpan(art, o.art, o.dimension);
+      const [axis, from, to, curve] = measuredSpan(art, o.art, o.dimension);
+      if (curve) return [];
       const [x0, y0, x1, y1] = inkOf(o);
       const [a, b] = axis === 'x' ? [x0 / art.w, x1 / art.w] : [y0 / art.h, y1 / art.h];
       const allowed = isGalaxy(o) ? 0.02 : 0.01 * (to - from);
       return from < a - allowed || to > b + allowed ? [`${o.id}: ${percent(from)}–${percent(to)} of ${percent(a)}–${percent(b)}`] : [];
     });
     expect(wrong).toEqual([]);
+  });
+
+  it('follows the curve of a claw or a tusk that is measured along it', () => {
+    const curved = data.objects.flatMap((o) => {
+      const art = resolveArt(o.art, o.id);
+      const [axis, from, to, curve] = measuredSpan(art, o.art, o.dimension);
+      return curve ? [{ o, art, axis, stretch: to - from, curve }] : [];
+    });
+    expect(curved.map(({ o }) => o.id)).toEqual(expect.arrayContaining(['woolly-mammoths-tusk', 'african-elephants-tusk', 'velociraptors-sickle-claw']));
+    for (const { o, art, axis, stretch, curve } of curved) {
+      expect(o.measured, `${o.id} says so`).toMatch(/along the /i);
+      const length = curve.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot((x - curve[i][0]) * art.w, (y - curve[i][1]) * art.h), 0) / (axis === 'x' ? art.w : art.h);
+      expect(length / stretch, `${o.id} is as long as its curve`).toBeCloseTo(1, 2);
+      const [x0, y0, x1, y1] = inkOf(o);
+      for (const [x, y] of curve) expect(x * art.w >= x0 - 12 && x * art.w <= x1 + 12 && y * art.h >= y0 - 12 && y * art.h <= y1 + 12, `${o.id}: the curve lies on the drawing`).toBe(true);
+    }
   });
 
   it('is not spoilt by parts that stick out of the picture', () => {
