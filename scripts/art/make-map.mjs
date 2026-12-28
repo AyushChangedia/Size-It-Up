@@ -4,8 +4,6 @@ import fs from 'node:fs';
 const G = 'game-icons', P = 'pinhead', T = 'temaki', F = 'fa7-solid', M = 'mdi', H = 'healthicons';
 const L = `
 horse-rider G:mounted-knight
-seated-king G:throne-king
-seated-figure G:throne-king {"sub":[-1,-2,-3]}
 ant G:ant {"rot":90,"m":["x",0.05,0.81]}
 armadillo G:armadillo
 bee G:bee
@@ -151,7 +149,6 @@ bathtub F:bathtub
 book P:book
 open-book P:open-book
 alarm-clock G:alarm-clock
-clock T:clock
 cuckoo-clock G:cuckoo-clock
 padlock P:locked-lock
 screw G:screw {"rot":45}
@@ -196,7 +193,6 @@ xylophone G:xylophone
 piano-keys P:piano-keys
 
 surfboard G:surf-board {"rot":45}
-ice-skate P:ice-skate
 roller-skate G:roller-skate
 football-helmet G:american-football-helmet
 motorbike-helmet G:full-motorcycle-helmet
@@ -216,7 +212,6 @@ bow P:archery-bow {"rot":45}
 pineapple M:fruit-pineapple
 watermelon G:watermelon
 carrot G:carrot {"rot":-45}
-corn P:corn-cob
 pumpkin P:pumpkin
 egg P:egg
 baguette T:bread {"rot":45}
@@ -241,7 +236,6 @@ chilli G:chili-pepper {"rot":45}
 broccoli G:broccoli
 pea-pod G:peas {"rot":45}
 peanut G:peanut {"rot":45}
-almond G:almond {"rot":45}
 grapes P:grapes
 orange-fruit G:orange
 peach G:peach
@@ -294,7 +288,6 @@ magnet G:magnet {"rot":45}
 stethoscope G:stethoscope
 capsule G:pill {"rot":45}
 observatory G:observatory
-apollo-capsule G:apollo-capsule
 rover G:mars-curiosity
 space-suit G:space-suit
 satellite F:satellite {"rot":45}
@@ -349,7 +342,6 @@ person P:person-standing
 person-side G:person
 person-dress P:person-standing-wearing-dress
 person-arms H:body
-child F:child
 baby P:baby
 baby-crawl P:baby-crawling
 wheelchair F:wheelchair
@@ -367,7 +359,6 @@ femur H:bone-long {"rot":-45}
 skull G:death-skull
 trex-skull G:t-rex-skull
 sperm H:sperm {"rot":45}
-egg-cell H:egg-cell
 blood-cells H:blood-cells
 virus H:virus
 bacteria H:bacteria
@@ -443,7 +434,6 @@ castle P:castle
 castle-tower P:castle-keep
 maya-pyramid G:mayan-pyramid
 step-pyramid P:mesoamerican-pyramid
-louvre G:louvre-pyramid
 pagoda G:pagoda
 greek-temple G:greek-temple
 church G:church
@@ -463,13 +453,11 @@ oil-rig G:oil-rig
 factory G:factory
 silo P:silo
 house G:house
-family-house G:family-house
 row-house P:row-houses
 hut P:thatched-roof-hut
 barn P:barn
 tent P:a-frame-tent
 big-tent P:army-tent
-igloo F:igloo
 
 treehouse G:treehouse
 doghouse G:dog-house
@@ -480,7 +468,6 @@ ferris-wheel P:ferris-wheel
 roller-coaster P:roller-coaster
 carousel P:carousel
 stonehenge P:megalith
-gopuram F:gopuram
 dam G:dam
 cable-car P:aerial-gondola
 watermill G:water-mill
@@ -500,8 +487,6 @@ shamrock G:shamrock
 maple-leaf M:leaf-maple
 monstera G:monstera-leaf
 fern G:fern
-wheat G:wheat
-venus-flytrap G:venus-flytrap
 lily-pad G:lily-pads
 snowflake2 G:snowflake-1
 iceberg G:iceberg
@@ -513,7 +498,6 @@ palm P:palm-tree
 broadleaf P:broadleaved-tree
 oak-tree G:oak
 bonsai G:bonsai-tree
-geyser P:fountain-from-ground
 ufo G:ufo
 turtle-shell G:turtle-shell {"rot":90}
 dino-egg G:dinosaur-egg

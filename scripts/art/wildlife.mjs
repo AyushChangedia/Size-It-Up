@@ -75,7 +75,6 @@ export const wildlife = {
     shapes: [...range(72).map((i) => { const a = (i / 72) * 6.2832; const q = i % 9 === 0 ? 50 : 41 + 9 * Math.abs(Math.sin(i * 7.3)); return l(`${n1(50 + 24 * Math.cos(a))},${n1(50 + 24 * Math.sin(a))}! ${n1(50 + (q - 0.7) * Math.cos(a))},${n1(50 + (q - 0.7) * Math.sin(a))}!`, 1.4); }), dot(50, 50, 30, false), ...range(46).map((i) => { const a = i * 2.39996; const q = 25 * Math.sqrt((i + 0.5) / 46); return as('tint', l(`${n1(50 + q * Math.cos(a))},${n1(50 + q * Math.sin(a))}! ${n1(50 + (q * 1.24 + 1.4) * Math.cos(a))},${n1(50 + (q * 1.24 + 1.4) * Math.sin(a))}!`, 1.3)); })],
   },
   ladybug: beetle([as('black', dot(73, 30, 5.4, false), ...[13, 47].map((a) => dot(58, a, 5.2, false)), ...[21, 39].map((a) => dot(37, a, 5.8, false)), ...[13, 47].map((a) => dot(19, a, 4.6, false)))]),
-  'potato-beetle': beetle([as('black', ...[5.4, 11, 16.6, 22.4, 27.6].flatMap((a, i) => both(`${74 - i * -1},${a + 3} 50,${a} ${24 - (4 - i) * -3},${a + 1.4 + (4 - i)}`, 30, (q) => l(q, 2.5))))]),
   'canada-goose': {
     m: ['x', 0, 1],
     shapes: [
