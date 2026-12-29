@@ -97,6 +97,11 @@ How the numbers came about, plainly:
 - Nearly every size outside geography was then written down a second time without looking at the first list. Where the two
   disagreed, the entry was checked again and corrected if it was wrong. This comparison of more than 2,400 sizes is now an
   automatic test. It finds slips, but not an error made both times.
+- In December 2026 a script compared every object that has an English Wikipedia article (3,184 of them) with that
+  article. 2,083 articles contain a matching size (within 10 percent where the game says "about"). The others give a
+  different one, often of something else, or none at all, as for most household things. Outside geography those were gone
+  through by eye, and about a dozen sizes and weights were corrected. Where published figures of a place or a galaxy
+  differ, the game shows both ends.
 - Several dozen records, new buildings and doubtful figures were looked up online in December 2026. Records get broken, so
   some will age.
 - Countries, islands and lakes were measured on the globe from [Natural Earth](https://www.naturalearthdata.com) maps

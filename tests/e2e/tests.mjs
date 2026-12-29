@@ -569,6 +569,28 @@ export const tests = [
     },
   },
   {
+    name: 'a wild guess is revealed without heavy drawing', motion: true,
+    async run({ page, url }) {
+      // Counts the pixels copied from one hidden canvas to another: that is how the outline of the guess is made.
+      await page.addInitScript(() => {
+        const draw = CanvasRenderingContext2D.prototype.drawImage;
+        window.copied = 0;
+        CanvasRenderingContext2D.prototype.drawImage = function (image, ...at) {
+          if (image instanceof HTMLCanvasElement && at.length === 2) window.copied += image.width * image.height;
+          return draw.call(this, image, ...at);
+        };
+      });
+      await home(page, url);
+      await stage(page, url, { reference: 'buckingham-palace', target: 'baby-cot', start: 513 });
+      await page.locator('.stage-canvas[data-waiting="0"]').waitFor();
+      await page.evaluate(() => { window.copied = 0; });
+      await round(page, { keys: 0 });
+      await page.waitForTimeout(800);
+      const millions = await page.evaluate(() => window.copied / 1e6);
+      assert(millions > 1 && millions < 250, `${Math.round(millions)} million pixels copied for the outline of the guess`);
+    },
+  },
+  {
     name: 'start page has room for its text at every width',
     async run({ page, url, shot }) {
       await home(page, url);

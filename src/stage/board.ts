@@ -202,6 +202,7 @@ export class Board {
     if (phase === 'guess') return scene;
     const t = ease(this.clock);
     scene.guess = this.guess;
+    scene.moving = phase === 'reveal';
     scene.fill = t;
     scene.head = this.head * (1 - t);
     // A guess that is far too big slides off the board, so that the true pair stays large.

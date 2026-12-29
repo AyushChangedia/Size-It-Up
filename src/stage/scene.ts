@@ -43,6 +43,8 @@ export interface Scene {
   start: number;
   /** the locked guess, drawn as an outline */
   guess?: number;
+  /** the camera is moving, so speed matters more than a perfect line */
+  moving?: boolean;
   /** another size the camera should keep on the board */
   also?: number;
   fill?: number;
@@ -188,14 +190,14 @@ function silhouette(p: Picture, color: string, scale: number, margin: number): H
   return c;
 }
 
-/** A line around a picture and a breath of colour inside it. Kept for the last few zooms, since a round is drawn many times a second. */
-interface Outline { scale: number; margin: number; line: HTMLCanvasElement; veil: HTMLCanvasElement }
-const outlines = new WeakMap<Picture, Map<number, Outline>>();
-function outline(p: Picture, scale: number, d: number): Outline {
-  const known = outlines.get(p) ?? new Map<number, Outline>();
-  outlines.set(p, known);
-  let o = known.get(scale);
-  if (o) return o;
+/**
+ * A line around a picture and a breath of colour inside it: `k` pixels to the unit, made from a picture with `from` pixels to the
+ * unit, with a line for `d` pixels per unit of the screen. Costly to make, so there is one for each thing, used as long as it fits.
+ */
+interface Outline { k: number; from: number; d: number; pad: number; margin: number; line: HTMLCanvasElement; veil: HTMLCanvasElement }
+const outlines = new WeakMap<object, Outline>();
+function outline(p: Picture, k: number, d: number): Outline {
+  const scale = k / p.k;
   const margin = Math.ceil(4 * d);
   const veil = silhouette(p, COLOR.guess, scale, margin);
   const sheet = (): CanvasRenderingContext2D => {
@@ -205,7 +207,10 @@ function outline(p: Picture, scale: number, d: number): Outline {
     return c.getContext('2d')!;
   };
   // Copies pushed outwards in every direction make a shape thicker.
-  const swell = (x: CanvasRenderingContext2D, shape: HTMLCanvasElement, r: number) => { for (let i = 0; i < 12; i++) x.drawImage(shape, r * d * Math.cos(i * 0.5236), r * d * Math.sin(i * 0.5236)); };
+  const swell = (x: CanvasRenderingContext2D, shape: HTMLCanvasElement, r: number) => {
+    const n = r * d < 3 ? 8 : 12;
+    for (let i = 0; i < n; i++) x.drawImage(shape, r * d * Math.cos((i * 2 * Math.PI) / n), r * d * Math.sin((i * 2 * Math.PI) / n));
+  };
   const grown = sheet();
   swell(grown, veil, 2);
   // Swelling the surroundings as well brings the border back to where it was, but gaps too small for a line (in lattice, between legs) stay closed.
@@ -222,13 +227,16 @@ function outline(p: Picture, scale: number, d: number): Outline {
   inside.drawImage(veil, 0, 0);
   // What the thicker shape has more than the shape itself is a line around it, set off by a dark rim.
   const line = sheet();
-  swell(line, silhouette(p, COLOR.void, scale, margin), 3.4);
+  swell(line, veil, 3.4);
+  line.globalCompositeOperation = 'source-in';
+  line.fillStyle = COLOR.void;
+  line.fillRect(0, 0, veil.width, veil.height);
+  line.globalCompositeOperation = 'source-over';
   line.drawImage(grown.canvas, 0, 0);
   line.globalCompositeOperation = 'destination-out';
   line.drawImage(inside.canvas, 0, 0);
-  known.set(scale, (o = { scale, margin, line: line.canvas, veil: inside.canvas }));
-  if (known.size > 6) known.delete(known.keys().next().value!);
-  return o;
+  for (const c of [veil, grown.canvas, around.canvas]) c.width = 0;
+  return { k, from: p.k, d, pad: p.pad / p.k, margin, line: line.canvas, veil: inside.canvas };
 }
 
 /** The guess stays on the board as an outline. */
@@ -237,12 +245,15 @@ function ghost(ctx: CanvasRenderingContext2D, s: Scene, g: Box, ground: number):
   if (!p) return;
   // Two pixels per unit are plenty for a line, even on phones that have three.
   const d = Math.min(2, density(ctx));
-  // The line keeps its width on the screen, so it is drawn anew when the zoom has changed by more than a tenth, though never far beyond the size of the board.
-  const wanted = (g.k * d) / p.k;
-  const most = (2 * Math.max(s.w, s.h) * d) / Math.max(p.image.width, p.image.height);
-  const { scale, margin, line, veil } = outline(p, Math.min(2 ** (Math.round(Math.log2(wanted) * 4) / 4), Math.max(0.05, most)), d);
-  const q = wanted / scale / d;
-  const [x, y] = [g.x - p.pad * (g.k / p.k) - margin * q, g.y - p.pad * (g.k / p.k) - margin * q];
+  // A guess can be far larger than the board. Its outline is then made smaller, with a finer line, and stretched.
+  const k = Math.min(g.k * d, p.k * Math.sqrt((s.moving ? 0.8e6 : 1.2e6) / (p.image.width * p.image.height)));
+  let o = outlines.get(s.target.art);
+  const width = o ? (o.d * g.k) / o.k : 0;
+  const fits = o && Math.abs(Math.log2(k / o.k)) < (s.moving ? 0.8 : 0.3) && width > 0.6 && (width < 1.6 || o.d === 0.5) && !(o.k > o.from && p.k > o.from * 1.3);
+  if (!o || !fits) outlines.set(s.target.art, (o = outline(p, k, clamp(k / g.k, 0.5, d))));
+  const { line, veil } = o;
+  const q = g.k / o.k;
+  const [x, y] = [g.x - o.pad * g.k - o.margin * q, g.y - o.pad * g.k - o.margin * q];
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, s.w, ground + 2);
