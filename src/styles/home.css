@@ -71,4 +71,8 @@
 .foot { display: flex; flex-wrap: wrap; gap: 4px 26px; padding: 18px var(--gutter) max(26px, env(safe-area-inset-bottom)); border-block-start: 1.5px solid var(--line); color: var(--ash); }
 .foot button { min-block-size: 44px; }
 .foot button:hover { color: var(--chalk); }
-@media (min-width: 1300px) { .modes, .shelf, .foot, .hero-text, .hero-nav { padding-inline: max(var(--gutter), calc((100vw - 1240px) / 2)); } }
+@media (min-width: 1300px) {
+  .home { --edge: max(var(--gutter), calc((100vw - 1240px) / 2)); }
+  .modes, .shelf, .foot, .hero-nav { padding-inline: var(--edge); }
+  .hero-text { max-inline-size: calc(var(--edge) + 660px); padding-inline: var(--edge) 0; }
+}

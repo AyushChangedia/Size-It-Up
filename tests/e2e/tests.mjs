@@ -569,6 +569,27 @@ export const tests = [
     },
   },
   {
+    name: 'start page has room for its text at every width',
+    async run({ page, url, shot }) {
+      await home(page, url);
+      for (const [w, h] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1299, 800], [1300, 800], [1536, 730], [1707, 960], [1920, 950], [2560, 1300], [3840, 2000]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForFunction((width) => innerWidth === width, w);
+        await page.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
+        const at = `at ${w} by ${h}`;
+        const lines = (sel) => page.locator(sel).evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+        for (const [sel, most] of [['.tagline', 2], ['.hero .lead', 4]]) {
+          const n = await lines(sel);
+          assert(n <= most, `${sel} takes ${n} lines ${at}`);
+        }
+        const cut = await page.locator('.hero-actions').evaluate((box) => [...box.querySelectorAll('button')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+        assert.deepEqual(cut, [], `buttons cut off ${at}`);
+        assert.equal(await overflow(page), 0, `no sideways scrolling ${at}`);
+        await shot(`12-home-${w}`);
+      }
+    },
+  },
+  {
     name: 'fits every screen',
     async run({ page, url, shot }) {
       await home(page, url);
