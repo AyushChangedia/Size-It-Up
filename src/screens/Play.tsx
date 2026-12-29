@@ -13,7 +13,7 @@ import type { Dataset, GameObject } from '../engine/types';
 import { formatPublished } from '../engine/units';
 import { sound } from '../lib/sound';
 import { useValue } from '../lib/value';
-import { actualLabel, measuredText, question, verdict } from '../lib/words';
+import { actualLabel, measuredText, oneOfAKind, question, verdict } from '../lib/words';
 import { Board, guessText, sizeText } from '../stage/board';
 import { Dial } from '../stage/Dial';
 import { bodyOf } from '../stage/scene';
@@ -241,7 +241,7 @@ function Outcome({ data, round, reference, target, children }: { data: Dataset; 
         </dl>
         <p className="why">{round.why ? <b>{round.why}</b> : <Compared target={target} reference={reference} kind={round.kind} yours />}</p>
         <p>{target.description}</p>
-        {range && <p className="note">Usually between {range[0]} and {range[1]}.</p>}
+        {range && <p className="note">{oneOfAKind(target) ? `Published figures range from ${range[0]} to ${range[1]}` : `Usually between ${range[0]} and ${range[1]}`}.</p>}
         <SourceList data={data} o={target} />
       </div>
       <div className="outcome-next">{children}</div>

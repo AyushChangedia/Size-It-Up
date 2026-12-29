@@ -68,3 +68,6 @@ export function comparison(a: GameObject, b: GameObject, kind: Quantity): string
 }
 
 export const plural = (n: number, one: string, many = `${one}s`): string => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+
+/** A place or a heavenly body has one size; where a range is given, the published figures differ. A cat has a usual range. */
+export const oneOfAKind = (o: GameObject): boolean => o.category === 'geography' || o.category === 'space';

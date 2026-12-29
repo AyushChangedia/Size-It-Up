@@ -1,7 +1,7 @@
 import type { Concept, Dataset, GameObject } from '../engine/types';
 import { categoryName } from '../engine/modes';
 import { formatPublished } from '../engine/units';
-import { measuredText } from '../lib/words';
+import { measuredText, oneOfAKind } from '../lib/words';
 import { sizeText } from '../stage/board';
 import { useSettings } from '../state/settings';
 import { Compared } from './Compared';
@@ -38,7 +38,7 @@ export function ThingDialog({ data, o, onClose }: { data: Dataset; o: GameObject
       <p>{o.description}</p>
       <dl className="facts">
         <div><dt>{dimension}</dt><dd>{sizeText(o, 'size', system)}{detail && <span className="note">{detail}</span>}</dd></div>
-        {range && <div><dt>Usual range</dt><dd>{range[0]} to {range[1]}</dd></div>}
+        {range && <div><dt>{oneOfAKind(o) ? 'Published figures' : 'Usual range'}</dt><dd>{range[0]} to {range[1]}</dd></div>}
         {o.mass && <div><dt>Mass</dt><dd>{sizeText(o, 'mass', system)}</dd></div>}
         <div><dt>Category</dt><dd>{categoryName(o.category)}</dd></div>
       </dl>
