@@ -1,6 +1,6 @@
 # Vastly
 
-**How big is it, really?** Two things meet on one board. One has its true size. The other one, in the yellow frame, is
+**Trust your eye. Then check it.** Two things meet on one board. One has its true size. The other one, in the yellow frame, is
 yours to resize until it looks right. Then you see how close you were.
 
 ![Home screen: the word "vastly" growing from small to huge, with a giraffe, a woman and a cat to scale behind it](docs/images/home.webp)
