@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="76" viewBox="0 0 360 76" role="img" aria-label="Play Vastly">
+  <rect width="360" height="76" rx="20" fill="#e6ff2b"/>
+  <path d="M94 24.5v27a3 3 0 0 0 4.6 2.5l21.2-13.5a3 3 0 0 0 0-5L98.600 22a3 3 0 0 0-4.600 2.500z" fill="#08090a"/>
+  <text x="138" y="47" font-family="-apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="800" fill="#08090a" textLength="136">Play Vastly</text>
+</svg>

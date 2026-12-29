@@ -1,0 +1,52 @@
+# Builds the game after every push and puts it on GitHub Pages:
+# https://ayushchangedia.github.io/Size-It-Up/
+# Needs one setting: Settings → Pages → Build and deployment → Source: GitHub Actions
+name: Put the game online
+
+on:
+  push:
+    branches: [claude/bold-babbage-mj1p0t, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Check that the game answers at its address
+        env:
+          ADDRESS: ${{ steps.pages.outputs.page_url }}
+        run: |
+          curl -fsS --retry 8 --retry-delay 5 --retry-all-errors "$ADDRESS" -o page.html
+          grep -q '<title>Vastly</title>' page.html
+          script=$(grep -o 'assets/index-[^"]*\.js' page.html | head -1)
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null -w '%{http_code} %{size_download} bytes\n' "$ADDRESS$script"

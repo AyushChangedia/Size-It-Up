@@ -1,7 +1,11 @@
 # Vastly
 
-**Trust your eye. Then check it.** Two things meet on one board. One has its true size. The other one, in the yellow frame, is
-yours to resize until it looks right. Then you see how close you were.
+<a href="https://ayushchangedia.github.io/Size-It-Up/"><img src="docs/images/play.svg" alt="Play Vastly" width="300"></a>
+
+**Play it here: <https://ayushchangedia.github.io/Size-It-Up/>** (free, on a phone or a computer, nothing to install)
+
+**Trust your eye. Then check it.** Two things meet on one board. One has its true size. The other one, in the yellow
+frame, is yours to resize until it looks right. Then you see how close you were.
 
 ![Home screen: the word "vastly" growing from small to huge, with a giraffe, a woman and a cat to scale behind it](docs/images/home.webp)
 
@@ -30,7 +34,10 @@ npm run build
 npm run preview
 ```
 
-`dist/` then holds the whole game as plain files that work from any folder of any web host. Opening `index.html` straight
+Every push to GitHub also builds the game and puts it online, see
+[.github/workflows/pages.yml](.github/workflows/pages.yml).
+
+`dist/` holds the whole game as plain files that work from any folder of any web host. Opening `index.html` straight
 from the disk does not work, because browsers block that. Nothing is sent anywhere: progress, history and settings stay in
 the player's browser.
 
